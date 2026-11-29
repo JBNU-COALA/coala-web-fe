@@ -1,66 +1,63 @@
 .reconsent-homepage { height: 100dvh; overflow: hidden; }
 .reconsent-modal {
   box-sizing: border-box;
-  width: min(420px, calc(100vw - 32px));
+  width: min(380px, calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
   margin: auto;
-  padding: 26px;
+  padding: 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid #e5e5e5;
-  border-radius: 18px;
+  border-radius: 14px;
   background: #fff;
   color: #262626;
   box-shadow: 0 20px 80px #0003;
   font-family: inherit;
 }
 .reconsent-modal::backdrop { background: rgb(15 23 18 / 45%); backdrop-filter: blur(3px); }
-.reconsent-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 14px; font-weight: 750; letter-spacing: .03em; }
-.reconsent-logo { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #e5e9e4; border-radius: 12px; background: #f5f7f3; }
-.reconsent-logo img { display: block; width: 30px; height: 30px; object-fit: contain; }
-.reconsent-brand small { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0; color: #737373; }
-.reconsent-heading h1 { margin: 0 0 8px; font-size: 21px; line-height: 1.35; letter-spacing: -.035em; font-weight: 750; outline: none; }
-.reconsent-heading p { margin: 0; font-size: 13px; line-height: 1.65; color: #737373; word-break: keep-all; }
-.reconsent-fields { min-width: 0; border: 0; padding: 0; margin: 20px 0 12px; }
-.reconsent-modal .auth-agreements { margin: 0; padding: 12px 14px; border: 1px solid #e8e8e8; border-radius: 10px; background: #fafafa; }
-.reconsent-modal .auth-agreement-all { padding-bottom: 10px; }
-.reconsent-modal .auth-agreement-items { padding-top: 9px; gap: 3px; }
-.reconsent-modal .auth-agreement-copy { font-size: 12px; }
+.reconsent-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; font-weight: 750; letter-spacing: .03em; }
+.reconsent-brand small { display: block; margin-top: 2px; font-size: 9px; font-weight: 400; letter-spacing: 0; color: #737373; }
+.reconsent-heading h1 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; letter-spacing: -.035em; font-weight: 750; outline: none; box-shadow: none; }
+.reconsent-heading p { margin: 0; font-size: 12px; line-height: 1.55; color: #737373; word-break: keep-all; }
+.reconsent-fields { min-width: 0; border: 0; padding: 0; margin: 14px 0 8px; }
+.reconsent-modal .auth-agreements { margin: 0; padding: 9px 11px; border: 1px solid #e8e8e8; border-radius: 10px; background: #fafafa; }
+.reconsent-modal .auth-agreement-all { min-height: 24px; padding-bottom: 6px; gap: 8px; font-size: 12px; }
+.reconsent-modal .auth-agreement-items { padding-top: 5px; gap: 0; }
+.reconsent-modal .auth-agreement-row { min-height: 26px; gap: 8px; }
+.reconsent-modal .auth-agreement-copy { padding-block: 3px; font-size: 11px; line-height: 1.5; }
 .reconsent-modal .auth-agreement-copy button { text-decoration-color: #bbb; text-decoration-thickness: 1px; }
-.reconsent-modal .auth-agreement-policy-link { margin-top: 6px; padding-top: 6px; }
-.reconsent-modal .auth-agreement-policy-link button { font-size: 10px; color: #737373; }
+.reconsent-modal .auth-agreement-policy-link { margin-top: 4px; padding-top: 4px; }
+.reconsent-modal .auth-agreement-policy-link button { min-height: 22px; font-size: 10px; color: #737373; }
 .reconsent-modal .auth-agreements input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; flex-basis: 16px; margin: 0; border-width: 1px; }
-.reconsent-modal .reconsent-note { margin: 0; color: #737373; font-size: 11px; line-height: 1.7; word-break: keep-all; }
+.reconsent-modal .reconsent-note { margin: 0; color: #737373; font-size: 10px; line-height: 1.6; word-break: keep-all; }
 .reconsent-modal [role="alert"] { color: #a12a24; font-size: 12px; line-height: 1.6; margin: 12px 0; }
-.reconsent-actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 20px; }
-.reconsent-modal .reconsent-actions button { min-height: 40px; padding: 9px 14px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: #737373; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.reconsent-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+.reconsent-modal .reconsent-actions button { min-height: 32px; padding: 6px 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: #737373; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .reconsent-modal .reconsent-actions .reconsent-submit { background: #262626; border-color: #262626; color: #fff; }
 .reconsent-modal .reconsent-actions button:disabled { background: #f1f1f1; border-color: #eee; color: #a3a3a3; cursor: not-allowed; }
 .reconsent-modal button:focus-visible { outline: 2px solid #737373; outline-offset: 3px; }
 @media (max-width: 480px) {
   .reconsent-modal {
-    width: min(380px, calc(100vw - 24px));
+    width: min(360px, calc(100vw - 24px));
     max-height: calc(100dvh - 24px);
-    padding: 18px 16px;
+    padding: 16px;
     border-radius: 14px;
     scroll-padding-block: 12px;
   }
   .reconsent-brand { gap: 8px; margin-bottom: 14px; font-size: 12px; }
-  .reconsent-logo { width: 32px; height: 32px; border-radius: 10px; }
-  .reconsent-logo img { width: 26px; height: 26px; }
   .reconsent-brand small { font-size: 9px; }
-  .reconsent-heading h1 { margin-bottom: 6px; font-size: 19px; }
+  .reconsent-heading h1 { margin-bottom: 6px; font-size: 18px; }
   .reconsent-heading p { font-size: 12px; line-height: 1.55; }
-  .reconsent-fields { margin: 14px 0 9px; }
+  .reconsent-fields { margin: 12px 0 8px; }
   .reconsent-modal .auth-agreements { padding: 10px; border-radius: 8px; }
-  .reconsent-modal .auth-agreement-all { min-height: 26px; padding-bottom: 7px; font-size: 12px; }
-  .reconsent-modal .auth-agreement-items { gap: 1px; padding-top: 6px; }
-  .reconsent-modal .auth-agreement-row { gap: 8px; min-height: 28px; }
+  .reconsent-modal .auth-agreement-all { min-height: 24px; padding-bottom: 6px; font-size: 12px; }
+  .reconsent-modal .auth-agreement-items { gap: 0; padding-top: 4px; }
+  .reconsent-modal .auth-agreement-row { gap: 8px; min-height: 26px; }
   .reconsent-modal .auth-agreement-copy { font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
   .reconsent-modal .auth-agreement-policy-link { margin-top: 5px; padding-top: 4px; }
   .reconsent-modal .reconsent-note { font-size: 10px; line-height: 1.6; }
   .reconsent-actions { gap: 7px; margin-top: 14px; }
-  .reconsent-modal .reconsent-actions button { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+  .reconsent-modal .reconsent-actions button { min-height: 34px; padding: 6px 11px; font-size: 11px; }
 }
 @media (max-height: 600px) {
   .reconsent-modal { max-height: calc(100dvh - 16px); padding-block: 16px; }

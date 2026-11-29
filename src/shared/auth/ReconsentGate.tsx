@@ -66,7 +66,7 @@ export function ReconsentGate({ onComplete, onLogout }: { onComplete: () => Prom
   return <dialog ref={dialogRef} className="reconsent-modal coala-content--auth" aria-labelledby="reconsent-title" aria-describedby="reconsent-description"
     onCancel={event => event.preventDefault()}>
     <header className="reconsent-heading">
-      <div className="reconsent-brand"><span className="reconsent-logo"><img src="/coala-logo.svg" alt="" /></span><span>COALA<small>함께 배우고, 함께 성장하는 공간</small></span></div>
+      <div className="reconsent-brand"><span>COALA<small>함께 배우고, 함께 성장하는 공간</small></span></div>
       <h1 ref={headingRef} tabIndex={-1} id="reconsent-title">이용 동의 확인</h1>
       <p id="reconsent-description">계속 이용하려면 약관과 개인정보 이용 내용을 확인해주세요.</p>
     </header>
