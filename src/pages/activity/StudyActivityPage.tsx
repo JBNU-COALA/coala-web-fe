@@ -224,7 +224,6 @@ function ActivityContent({
               <h1>{record.title}</h1>
               <div className="study-detail-meta">
                 <time dateTime={record.date}>{formattedDate(record.date)}</time>
-                {canEdit && <ActivityRecordActions record={record} search={search} back={back} />}
               </div>
             </header>
             <div className={`study-detail-layout${record.attendance.length ? '' : ' study-detail-layout--standalone'}`}>
@@ -247,6 +246,7 @@ function ActivityContent({
               <h2>활동 내용</h2>
               <MDEditor.Markdown source={rewriteMarkdownImageUrls(prepareMarkdownForDisplay(record.content), resolveApiAssetUrl)} skipHtml />
             </article>
+            {canEdit && <ActivityRecordActions record={record} search={search} back={back} />}
           </>
         )
       ) : (

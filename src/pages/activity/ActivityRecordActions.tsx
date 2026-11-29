@@ -29,12 +29,12 @@ export function ActivityRecordActions({ record, search, back }: {
   }
   return <div className="study-record-actions">
     <div role="group" aria-label="출석 기록 관리">
-      <Link className="study-action" aria-label="수정" title="수정" to={routes.community.activityRecordEditor(record.id) + search}>
-        <span aria-hidden="true">✏️</span>
-      </Link>
-      <button type="button" className="study-action study-action--danger" aria-label={deleting ? '삭제 중' : '삭제'} title="삭제" disabled={deleting} onClick={() => setConfirmOpen(true)}>
-        <span aria-hidden="true">🗑️</span>
+      <button type="button" className="study-action study-action--danger" disabled={deleting} onClick={() => setConfirmOpen(true)}>
+        {deleting ? '삭제 중...' : '삭제하기'}
       </button>
+      <Link className="study-action" to={routes.community.activityRecordEditor(record.id) + search}>
+        편집하기
+      </Link>
     </div>
     <ConfirmDialog open={confirmOpen} title="출석 기록 삭제" description="이 출석 기록과 인증 사진을 삭제할까요?"
       confirmLabel="삭제" cancelLabel="취소" onConfirm={() => void remove()} onCancel={() => setConfirmOpen(false)} />
