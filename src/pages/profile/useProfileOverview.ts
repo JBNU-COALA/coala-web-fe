@@ -4,6 +4,11 @@ import type { ProfileOverview } from './profileOverview'
 
 export function useProfileOverview(userId: string, viewerId?: number | string) {
   const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') setRevision(value => value + 1) }
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [])
   const key = `${viewerId ?? ''}:${userId}:${revision}`
   const [result, setResult] = useState<{ key: string; data?: ProfileOverview; error?: string }>()
   useEffect(() => {

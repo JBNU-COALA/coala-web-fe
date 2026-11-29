@@ -25,6 +25,7 @@ import { ProfileTasks } from './ProfileTasks'
 import { ProfileActivityList } from './ProfileActivityList'
 import { useProfileOverview } from './useProfileOverview'
 import { authoredItems } from './profileOverview'
+import { InterestSettings } from './InterestSettings'
 
 type ProfileTab = 'overview' | 'activity' | 'awards' | 'posts' | 'services'
 
@@ -1091,6 +1092,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
             <ProfileActivityList {...overview} items={authoredContents} emptyText="작성한 내용이 없습니다." />
           </div>
         ) : null}
+        {isOwnProfile && tab === 'overview' && !editing && <InterestSettings key={effectiveProfileUserId} />}
         {tab === 'services' && <section className="profile-section-card profile-services">
           <div className="profile-section-title-row"><h3 className="profile-section-title"><Icon name="server-color" size={20} />서비스{isOwnProfile ? ' · 신청 내역' : ''}</h3>
             <Link to={routes.services.user}>서비스 둘러보기<Icon name="chevron-right" size={14} /></Link>

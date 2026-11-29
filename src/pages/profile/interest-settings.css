@@ -1,0 +1,12 @@
+.interest-settings { margin-top: 28px; }
+.interest-settings > p, .interest-settings small { color: #737373; font-size: 13px; line-height: 1.8; }
+.interest-settings form { display: grid; gap: 14px; margin-top: 20px; }
+.interest-settings label { display: grid; gap: 8px; font-size: 13px; }
+.interest-settings textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #d4d4d4; border-radius: 6px; font: inherit; resize: vertical; }
+.interest-settings fieldset { padding: 14px; border: 1px solid #e5e5e5; border-radius: 6px; }
+.interest-settings legend { font-size: 13px; padding-inline: 6px; }
+.interest-settings .interest-toggle, .interest-categories label { display: flex; align-items: center; gap: 8px; line-height: 1.6; }
+.interest-categories { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+.interest-settings button { justify-self: start; padding: 9px 14px; border: 1px solid #d4d4d4; border-radius: 6px; background: white; cursor: pointer; }
+.interest-settings [role=alert] { color: #a3372b; }
+.profile-learning-links { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid #e5e5e5; padding-top: 20px; margin-top: 24px; font-size: 13px; }
