@@ -33,3 +33,45 @@
   .coala-content--recruit .recruit-application-footer { flex-wrap: wrap; gap: 8px; }
   .coala-content--recruit .recruit-card-actions { flex-wrap: wrap; }
 }
+
+/* Compact detail layout, scoped away from recruitment lists and forms. */
+.coala-content--recruit.recruit-detail-page { padding: 20px 24px 48px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-shell { width: 100%; max-width: 1400px; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-back { margin-bottom: 12px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-hero-card { padding-bottom: 22px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-badges { margin-bottom: 12px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-title { max-width: none; font-size: 28px; line-height: 1.35; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-summary { margin: 10px 0 0; font-size: 14px; line-height: 1.65; }
+.coala-content--recruit.recruit-detail-page .recruit-manage-actions { margin-top: 12px; gap: 8px; }
+.coala-content--recruit.recruit-detail-page .recruit-manage-actions button { min-height: 34px; padding: 6px 12px; font-size: 12px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-meta { margin: 16px 0 0; gap: 10px; flex-wrap: wrap; font-size: 11px; }
+.coala-content--recruit.recruit-detail-page .recruit-meta-item { white-space: nowrap; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-facts { margin-top: 18px; gap: 12px 24px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-fact dd { font-size: 13px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-section-card { padding: 24px 0; }
+.coala-content--recruit.recruit-detail-page .recruit-content-title { margin-bottom: 14px; font-size: 18px; }
+.coala-content--recruit.recruit-detail-page .recruit-content-para { max-width: none; font-size: 14px; line-height: 1.8; margin-bottom: 10px; }
+.coala-content--recruit.recruit-detail-page .recruit-process-section { margin-top: 20px; }
+.coala-content--recruit.recruit-detail-page .recruit-detail-sidebar { padding-left: 24px; margin-top: 46px; }
+.coala-content--recruit.recruit-detail-page .study-connections { margin: 0 0 18px; padding: 0 0 18px; border-top: 0; }
+.coala-content--recruit.recruit-detail-page .study-connections h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.coala-content--recruit.recruit-detail-page .study-group-create { gap: 8px; margin-top: 12px; }
+.coala-content--recruit.recruit-detail-page .study-group-create label { gap: 6px; font-size: 12px; }
+.coala-content--recruit.recruit-detail-page .study-group-create input { box-sizing: border-box; min-height: 36px; padding: 8px 10px; font-size: 12px; }
+.coala-content--recruit.recruit-detail-page .study-group-create button { min-height: 36px; font-size: 13px; }
+.coala-content--recruit.recruit-detail-page .study-group-create p { margin: 6px 0 0; font-size: 11px; line-height: 1.6; }
+.coala-content--recruit.recruit-detail-page .study-participants { padding-top: 16px; font-size: 13px; }
+.coala-content--recruit.recruit-detail-page .study-participants h3 { margin: 0 0 12px; font-size: 15px; }
+.coala-content--recruit.recruit-detail-page .recruit-participation-card { padding-bottom: 18px; }
+.coala-content--recruit.recruit-detail-page .recruit-host-card { padding-top: 18px; }
+.coala-content--recruit.recruit-detail-page :is(.recruit-apply-button, .recruit-interest-button) { min-height: 36px; padding: 8px 12px; font-size: 13px; }
+@media (max-width: 1120px) {
+  .coala-content--recruit.recruit-detail-page .recruit-detail-shell { grid-template-columns: 1fr; gap: 0; }
+  .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar { margin-top: 18px; padding: 18px 0; gap: 18px; }
+}
+@media (max-width: 760px) {
+  .coala-content--recruit.recruit-detail-page { padding: 16px 16px 32px; }
+  .coala-content--recruit.recruit-detail-page .recruit-detail-title { font-size: 23px; }
+  .coala-content--recruit.recruit-detail-page .recruit-detail-section-card { padding: 20px 0; }
+  .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar { grid-template-columns: 1fr; }
+}

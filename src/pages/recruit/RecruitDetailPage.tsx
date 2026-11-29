@@ -167,11 +167,11 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             {canManageRecruit ? (
               <div className="recruit-manage-actions">
                 <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing((value) => !value) }}>
-                  <Icon name="edit" size={14} />
+                  <Icon name="pencil-color" size={14} />
                   {isEditing ? '수정 취소' : '수정'}
                 </button>
                 <button type="button" className="ghost-button" disabled={saving} onClick={handleDeleteRecruit}>
-                  <Icon name="file" size={14} />
+                  <Icon name="trash-color" size={14} />
                   삭제
                 </button>
               </div>
@@ -238,17 +238,17 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
 
             <p className="recruit-detail-meta">
               <span className="recruit-meta-item">
-                <Icon name="calendar" size={12} />
+                <Icon name="calendar-color" size={12} />
                 작성일 {item.createdAt}
               </span>
               <span className="dot-divider" />
               <span className="recruit-meta-item">
-                <Icon name="eye" size={12} />
+                <Icon name="eye-color" size={12} />
                 조회수 {item.views.toLocaleString()}
               </span>
               <span className="dot-divider" />
               <span className="recruit-meta-item">
-                <Icon name="message" size={12} />
+                <Icon name="heart-color" size={12} />
                 북마크 {item.bookmarks}
               </span>
             </p>
@@ -408,7 +408,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
                 }
               }}
             >
-              <Icon name="heart" size={16} />
+              <Icon name="heart-color" size={16} />
               {saved ? '관심 공고 저장됨' : '관심 공고 저장'}
             </button>
             {bookmarks.error && <LoadErrorState message={bookmarks.error} onRetry={bookmarks.retry} />}
