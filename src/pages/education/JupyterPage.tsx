@@ -56,7 +56,7 @@ export function JupyterPage() {
   return <section className="education-empty" aria-labelledby="jupyter-workspace-heading">
     <span className="education-empty-symbol"><Icon name="file" size={24} /></span>
     <h2 id="jupyter-workspace-heading">내 실습 노트북</h2>
-    <p>{launchUrl ? 'COALA 계정으로 개인 JupyterLab을 열 수 있습니다.' : 'CPU 노트북 시범 운영을 준비 중입니다.'}</p>
+    <p>{launchUrl ? '인증된 COALA 회원은 개인 JupyterLab을 계정당 하나씩 실행할 수 있습니다.' : 'Jupyter 실행 환경을 준비 중입니다.'}</p>
     {launchUrl && <div className="education-empty-action">
       {!isLoggedIn
         ? <Link className="education-button is-primary" to="/login" state={{ from: location }}>COALA 로그인</Link>

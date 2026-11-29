@@ -64,10 +64,10 @@ describe('database-backed education', () => {
     expect(headerSubNavItems.education?.[0].children?.every((item) => item.path.startsWith('/education/hacking/'))).toBe(true)
     expect(screen.getByRole('link', { name: /Jupyter 노트북/ }).getAttribute('href')).toBe('/education/jupyter')
   })
-  it('shows the Jupyter pilot without a launch link until configured', async () => {
+  it('shows Jupyter without a launch link until configured', async () => {
     renderAt('/education/jupyter')
     expect(await screen.findByRole('heading', { name: 'Jupyter 노트북', level: 1 })).toBeTruthy()
-    expect(await screen.findByText('CPU 노트북 시범 운영을 준비 중입니다.')).toBeTruthy()
+    expect(await screen.findByText('Jupyter 실행 환경을 준비 중입니다.')).toBeTruthy()
     expect(screen.queryByRole('link', { name: '노트북 열기' })).toBeNull()
     expect(screen.queryByRole('button', { name: '노트북으로 계속' })).toBeNull()
   })
