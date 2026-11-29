@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, within, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ChatPage } from './ChatPage'
 import { chatApi, type ChatRoom } from '../../shared/api/chat'
@@ -26,4 +26,26 @@ it('retries uncertain sends with the same UUID and body', async () => {
   await waitFor(() => expect(chatApi.send).toHaveBeenCalledTimes(2))
   expect(vi.mocked(chatApi.send).mock.calls[0]).toEqual(vi.mocked(chatApi.send).mock.calls[1])
   expect(vi.mocked(chatApi.send).mock.calls[0][2]).toBe('안녕하세요')
+})
+
+it('filters conversations by kind, unread count and search without selecting a room', () => {
+  mocks.chat.rooms = [room, { ...room, id: 'group', name: '스터디', kind: 'GROUP', unreadCount: 0 }]
+  render(<ChatPage />)
+  const sidebar = within(screen.getByRole('complementary', { name: '채팅방 목록' }))
+  fireEvent.click(sidebar.getByRole('button', { name: '그룹' }))
+  expect(sidebar.queryByRole('button', { name: /테스트 대화/ })).toBeNull()
+  expect(sidebar.getByRole('button', { name: /스터디/ })).toBeTruthy()
+  fireEvent.click(sidebar.getByRole('checkbox', { name: '안 읽은 메시지만 보기' }))
+  expect(sidebar.queryByRole('button', { name: /스터디/ })).toBeNull()
+  fireEvent.click(sidebar.getByRole('button', { name: '전체' }))
+  expect(sidebar.getByRole('button', { name: /테스트 대화/ })).toBeTruthy()
+  fireEvent.change(sidebar.getByRole('textbox', { name: '대화 검색' }), { target: { value: '없는 이름' } })
+  expect(sidebar.getByText('검색 결과가 없습니다.')).toBeTruthy()
+})
+it('shows the Koala Talk mascot when no conversation is selected', () => {
+  mocks.chat.active = null
+  render(<ChatPage />)
+  expect(screen.getByRole('heading', { name: /코알라톡/ , level: 1 })).toBeTruthy()
+  expect(screen.getByAltText('주황색 말풍선을 안고 있는 코알라')).toBeTruthy()
+  expect(screen.queryByText('COALA COMMUNITY')).toBeNull()
 })

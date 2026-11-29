@@ -351,6 +351,7 @@ function AppSession() {
     activeRoute === 'signup' ||
     activeRoute === 'verifyEmail' ||
     activeRoute === 'passwordReset'
+  const isChatRoute = location.pathname === '/chat'
   const isAdminRoute = location.pathname.startsWith(routes.admin)
   const sidebarSection = headerNavItems.find((item) => item.id === activeRoute)
   const sidebarItems = !isAuthRoute && !isAdminRoute && sidebarSection ? headerSubNavItems[sidebarSection.id] ?? [] : []
@@ -879,7 +880,7 @@ function AppSession() {
   )
 
   return (
-    <div className={isAdminRoute ? 'coala-app coala-app--admin' : 'coala-app'}>
+    <div className={isAdminRoute ? 'coala-app coala-app--admin' : isChatRoute ? 'coala-app coala-app--chat' : 'coala-app'}>
       <header ref={headerRef} className="coala-header">
         <div className="coala-header-inner">
           <button type="button" className="coala-brand coala-brand--wordmark" aria-label="코알라 커뮤니티 홈" onClick={() => navigate('/portal')}>
@@ -1041,8 +1042,8 @@ function AppSession() {
             </button>
             {isLoggedIn ? (
               <>
-                <button type="button" className="header-icon-button" aria-label={`채팅 ${unreadChatCount}개 안 읽음`} title="채팅" onClick={() => navigate('/chat')}>
-                  <Icon name="message" size={28} strokeWidth={1.8} />
+                <button type="button" className="header-icon-button" aria-label={`코알라톡 ${unreadChatCount}개 안 읽음`} title="코알라톡" onClick={() => navigate('/chat')}>
+                  <Icon name="message-color" size={28} strokeWidth={1.8} />
                   {unreadChatCount > 0 && <span className="header-notification-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}
                 </button>
                 <div className="header-notification-menu">
@@ -1179,7 +1180,7 @@ function AppSession() {
 
       <main
         ref={mainRef}
-        className={isAdminRoute ? 'coala-shell coala-shell--admin' : isAuthRoute ? 'coala-shell coala-shell--auth' : 'coala-shell'}
+        className={isAdminRoute ? 'coala-shell coala-shell--admin' : isAuthRoute ? 'coala-shell coala-shell--auth' : isChatRoute ? 'coala-shell coala-shell--chat' : 'coala-shell'}
       >
         {sidebarItems.length > 0 ? (
           <div className="coala-section-layout">
@@ -1214,9 +1215,9 @@ function AppSession() {
           </div>
         ) : appRoutes}
       </main>
-      {isLoggedIn && user && <PracticeWidget key={user.id} />}
+      {!isChatRoute && isLoggedIn && user && <PracticeWidget key={user.id} />}
 
-      <PublicFooter />
+      {!isChatRoute && <PublicFooter />}
     </div>
   )
 }
