@@ -248,3 +248,31 @@
 .coala-app .ctf-workspace .select-control.custom-select > .select-control-menu { animation: none; transform-origin: top center; transform: translateY(-7px) scale(.97); transition: opacity 200ms ease, transform 220ms cubic-bezier(.2,.7,.2,1), visibility 0s linear 220ms; }
 .coala-app .ctf-workspace .select-control.custom-select > .select-control-menu.is-open { transform: translateY(0) scale(1); transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .coala-app .ctf-workspace .select-control.custom-select > .select-control-menu { transition: none; transform: none; } }
+/* 실습환경 카드가 없는 문제는 본문이 전체 폭을 쓴다. */
+.ctf-detail-layout:not(:has(> .ctf-environment)) { grid-template-columns: minmax(0, 1fr); }
+
+/* 실습환경 준비 게이지: 점점 차오르다 완료되면 접속 버튼으로 바뀐다. */
+.ctf-launch-progress { display: grid; gap: 8px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #ececec; border-radius: 10px; background: #fafafa; animation: ctf-fade-up 220ms ease-out both; }
+.ctf-launch-progress-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #6b7178; }
+.ctf-launch-progress-head strong { color: #1f2328; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ctf-launch-progress-track { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: #e9ebee; }
+.ctf-launch-progress-track > span { position: absolute; inset: 0; border-radius: inherit; background: #1f2328; transform-origin: left center; transition: transform 400ms cubic-bezier(.2,.7,.2,1); }
+.ctf-launch-progress-track > span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff55, transparent); animation: ctf-progress-shine 1.4s ease-in-out infinite; }
+.ctf-launch-progress.is-done .ctf-launch-progress-track > span::after { animation: none; }
+.ctf-launch-progress.is-done { animation: ctf-fade-out 260ms ease-in 440ms both; }
+
+/* 접속 버튼: 작은 검정 버튼 + 컬러 모니터 아이콘, 등장할 때 살짝 떠오른다. */
+.coala-app .ctf-environment .ctf-instance-status > a.ctf-open-button,
+.coala-app .ctf-open-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; justify-self: start; height: 34px; padding: 0 14px; border-radius: 8px; background: #111; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; animation: ctf-fade-up 260ms ease-out both; transition: background 150ms, transform 150ms; }
+.coala-app .ctf-open-button:hover { background: #333; transform: translateY(-1px); }
+.coala-app .ctf-open-button:focus-visible { outline: 2px solid #737373; outline-offset: 2px; }
+.coala-app .ctf-open-button svg { flex-shrink: 0; }
+
+@keyframes ctf-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ctf-fade-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes ctf-progress-shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ctf-launch-progress, .ctf-launch-progress.is-done, .coala-app .ctf-open-button { animation: none; }
+  .ctf-launch-progress-track > span { transition: none; }
+  .ctf-launch-progress-track > span::after { animation: none; }
+}

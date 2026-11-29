@@ -73,11 +73,10 @@ it('shows a login action to guests without requesting private environments', asy
   await waitFor(() => expect(api.instances).not.toHaveBeenCalled())
 })
 
-it('explains static problems without offering a fake runtime', async () => {
+it('renders no environment card for static problems', async () => {
   const api = createCtfApi(); vi.spyOn(api, 'instances')
-  render(<MemoryRouter><ChallengeEnvironment api={api} session={session} challenge={{ ...challenge, type: 'static', instance: { ...challenge.instance, required: false } }} /></MemoryRouter>)
-  expect(screen.getByText('실습환경 생성 불필요')).toBeTruthy()
-  expect(screen.getByRole('link', { name: '문제 내용 확인' }).getAttribute('href')).toBe('#ctf-problem')
+  const { container } = render(<MemoryRouter><ChallengeEnvironment api={api} session={session} challenge={{ ...challenge, type: 'static', instance: { ...challenge.instance, required: false } }} /></MemoryRouter>)
+  expect(container.querySelector('.ctf-environment')).toBeNull()
   expect(screen.queryByRole('link', { name: '내 실습환경' })).toBeNull()
   expect(screen.queryByRole('button', { name: '실습환경 시작' })).toBeNull()
   await waitFor(() => expect(api.instances).not.toHaveBeenCalled())

@@ -1,17 +1,35 @@
 .practice-widgets { position: fixed; z-index: 80; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); width: 300px; max-width: calc(100vw - 32px); display: grid; gap: 8px; }
-.practice-widget { border: 1px solid #dce6e0; border-radius: 12px; background: #fff; color: #252b28; box-shadow: 0 8px 32px #102f2726; overflow: hidden; }
-.coala-app .practice-widget-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; background: #173e33; color: #fff; cursor: pointer; font-size: 13px; }
-.practice-widget-toggle strong { flex: 1; text-align: left; }
-.practice-widget-time { font-variant-numeric: tabular-nums; font-size: 13px; }
-.practice-widget-chevron { display: flex; transform: rotate(180deg); }
-.practice-widget-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #86e0a8; }
-.practice-widget-panel { padding: 16px; }
-.practice-widget-problem { display: flex; align-items: center; justify-content: space-between; color: #253b32; text-decoration: none; font-size: 13px; font-weight: 600; }
-.practice-widget-panel p { font-size: 12px; line-height: 1.7; margin: 12px 0; color: #68736d; }
+
+/* 떠 있는 실습환경 카드: 흰 카드 + 컬러 아이콘, 펼치면 아래로 부드럽게 열린다. */
+.practice-widget { overflow: hidden; border: 1px solid #e6e8eb; border-radius: 14px; background: #fff; color: #1f2328; box-shadow: 0 12px 36px #1b263024, 0 2px 6px #1b26300d; animation: practice-widget-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.coala-app .practice-widget-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 150ms; }
+.coala-app .practice-widget-toggle:hover { background: #fafbfb; }
+.coala-app .practice-widget-toggle:focus-visible { outline: 2px solid #737373; outline-offset: -2px; }
+.practice-widget-icon { position: relative; display: grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #eef3fc; }
+.practice-widget-dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #34c37a; animation: practice-widget-pulse 2s ease-in-out infinite; }
+.practice-widget-heading { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
+.practice-widget-heading strong { font-size: 13px; font-weight: 700; }
+.practice-widget-heading small { color: #8a9098; font-size: 11px; }
+.practice-widget-time { padding: 4px 8px; border-radius: 999px; background: #f2f3f5; color: #3f454c; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.practice-widget-chevron { display: flex; color: #9aa0a6; transform: rotate(180deg); transition: transform 200ms ease; }
+.practice-widget-chevron.is-open { transform: none; }
+
+.practice-widget-panel { padding: 4px 14px 14px; border-top: 1px solid #f0f1f3; animation: practice-panel-in 220ms cubic-bezier(.2,.8,.2,1) both; }
+.coala-app .practice-widget-problem { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f7f8f9; color: #1f2328; font-size: 12px; font-weight: 600; text-decoration: none; transition: background 150ms; }
+.coala-app .practice-widget-problem:hover { background: #eef0f2; }
+.practice-widget-panel p { margin: 10px 2px; color: #7a8088; font-size: 11px; line-height: 1.6; }
 .practice-widget-panel p[role=alert] { color: #a52b23; }
-.practice-widget-actions { display: flex; gap: 8px; }
-.coala-app .practice-widget-actions > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 40px; padding: 8px; border: 1px solid #dce6e0; border-radius: 6px; font-size: 12px; background: #fff; color: #37473f; text-decoration: none; cursor: pointer; }
-.coala-app .practice-widget-actions > a { background: #173e33; color: #fff; border-color: #173e33; }
+.practice-widget-actions { display: flex; gap: 6px; }
+.coala-app .practice-widget-actions > :is(a, button) { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #dcdfe3; border-radius: 8px; background: #fff; color: #3f454c; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 150ms, border-color 150ms, transform 150ms; }
+.coala-app .practice-widget-actions > a { border-color: #111; background: #111; color: #fff; }
+.coala-app .practice-widget-actions > a:hover { background: #333; transform: translateY(-1px); }
+.coala-app .practice-widget-actions > button:hover:not(:disabled) { border-color: #9aa0a6; }
 .coala-app .practice-widget-actions > button:disabled { opacity: .6; cursor: wait; }
-.practice-widget-all { display: block; margin-top: 14px; text-align: center; color: #68736d; font-size: 11px; }
+.coala-app .practice-widget-all { display: block; margin-top: 10px; color: #8a9098; font-size: 11px; text-align: center; text-decoration: none; }
+.coala-app .practice-widget-all:hover { color: #1f2328; }
+
+@keyframes practice-widget-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes practice-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes practice-widget-pulse { 0%, 100% { box-shadow: 0 0 0 0 #34c37a55; } 50% { box-shadow: 0 0 0 4px #34c37a00; } }
+@media (prefers-reduced-motion: reduce) { .practice-widget, .practice-widget-panel, .practice-widget-dot { animation: none; } .practice-widget-chevron, .coala-app .practice-widget-actions > :is(a, button) { transition: none; } }
 @media (max-width: 600px) { .practice-widgets { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 270px; } }

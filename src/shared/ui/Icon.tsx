@@ -17,6 +17,7 @@ export type IconName =
   | 'logout'
   | 'server'
   | 'server-color'
+  | 'monitor-color'
   | 'globe-color'
   | 'apply-color'
   | 'file-color'
@@ -115,6 +116,17 @@ const iconShape = (name: IconName) => {
           <circle cx="6" cy="7" r="1.3" fill="#bcebd1" /><circle cx="6" cy="17" r="1.3" fill="#bcebd1" />
           <rect x="10" y="6" width="8" height="2" rx="1" fill="#dce8ff" />
           <rect x="10" y="16" width="8" height="2" rx="1" fill="#dce8ff" />
+        </g>
+      )
+    case 'monitor-color':
+      return (
+        <g stroke="none">
+          <rect x="2" y="3" width="20" height="14" rx="2.5" fill="#4f7ed8" />
+          <rect x="4" y="5" width="16" height="10" rx="1.2" fill="#dce8ff" />
+          <path d="m6.5 8.5 2 1.5-2 1.5" fill="none" stroke="#315aaf" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="10" y="11" width="4" height="1.4" rx=".7" fill="#315aaf" />
+          <rect x="10.5" y="17" width="3" height="3" fill="#315aaf" />
+          <rect x="7" y="19.5" width="10" height="2" rx="1" fill="#315aaf" />
         </g>
       )
     case 'globe-color':

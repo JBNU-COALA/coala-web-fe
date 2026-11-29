@@ -9,6 +9,7 @@ import type { CtfChallengeDetail } from './types'
 import { useCtfResource } from './useCtfResource'
 import { ctfErrorMessage } from './api'
 import { CtfInstancePanel } from './CtfUi'
+import { LaunchProgress } from './LaunchProgress'
 
 export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace & { challenge: CtfChallengeDetail }) {
   const [revision, setRevision] = useState(0)
@@ -43,22 +44,16 @@ export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace &
     finally { setBusy(null); setRevision((value) => value + 1) }
   }
   const status = !session ? '로그인 필요' : busy === 'launch' || busy === 'switch' ? '준비 중' : busy === 'stop' ? '종료 중' : resource.loading ? '확인 중' : own ? '실행 중' : other ? '다른 문제 실행 중' : resource.error ? '확인 실패' : '시작 전'
-  if (!challenge.instance.required) return <aside className="ctf-environment ctf-file-guide" aria-labelledby="ctf-environment-title">
-    <div className="ctf-environment-heading"><h3 id="ctf-environment-title"><Icon name="file" size={18} />풀이 안내</h3></div>
-    <strong className="ctf-file-guide-label">실습환경 생성 불필요</strong>
-    <p className="ctf-environment-copy">이 문제는 별도 서버에 접속하지 않고 {challenge.files.length ? '첨부 파일을 내려받아 분석하는' : '제시된 내용과 힌트를 분석하는'} 문제입니다.</p>
-    <ol className="ctf-file-guide-steps"><li>문제 설명{challenge.files.length ? '과 첨부 파일' : '과 힌트'} 확인</li><li>분석해서 플래그 찾기</li><li>이 페이지의 플래그 제출란에 정답 입력</li></ol>
-    <a className="education-button ctf-environment-action" href={challenge.files.length ? '#ctf-files' : '#ctf-problem'}>{challenge.files.length ? '첨부 파일 확인' : '문제 내용 확인'}</a>
-    <p className="ctf-environment-footnote">이 문제에서는 실습환경을 생성하지 않습니다.</p>
-  </aside>
+  // 실습환경이 필요 없는 문제는 안내 카드 없이 본문만 넓게 보여준다.
+  if (!challenge.instance.required) return null
   return <aside className="ctf-environment" aria-labelledby="ctf-environment-title">
     <div className="ctf-environment-heading"><h3 id="ctf-environment-title"><Icon name="server" size={18} />실습환경</h3><span className={`ctf-environment-badge${own ? ' is-running' : ''}`} role="status">{status}</span></div>
       <p className="ctf-environment-problem">{challenge.title}</p>
       <p className="ctf-environment-copy">서버 접속이 필요한 문제입니다. 아래에서 이 문제의 실습환경을 생성하세요.</p>
       <dl className="ctf-environment-spec"><div><dt>이용 시간</dt><dd>{challenge.instance.ttl_minutes ?? 30}분</dd></div><div><dt>동시 실행</dt><dd>계정당 1개</dd></div></dl>
-      {own && <CtfInstancePanel instance={own} />}
+      {own && busy !== 'launch' && busy !== 'switch' && <CtfInstancePanel instance={own} />}
       {other && <div className="ctf-environment-notice"><strong>다른 문제를 실습하고 있어요</strong><p>계정당 1개만 실행할 수 있습니다. 아래 버튼으로 기존 환경을 종료하고 이 문제로 전환할 수 있습니다.</p><Link to={routes.education.hacking.challenge(other.challenge_id)}>실행 중인 문제 보기 <Icon name="chevron-right" size={14} /></Link></div>}
-      {(busy === 'launch' || busy === 'switch') && <p className="ctf-environment-notice" role="status">{busy === 'switch' ? '기존 환경을 종료하고 이 문제의 환경을 준비하고 있습니다.' : '환경을 준비하고 있습니다.'} 준비가 끝나면 여기에 접속 버튼이 표시됩니다.</p>}
+      <LaunchProgress active={busy === 'launch' || busy === 'switch'} label={busy === 'switch' ? '기존 환경 종료 후 준비 중' : '실습환경 준비 중'} />
       {(error || resource.error) && <p className="ctf-environment-error" role="alert">{error || resource.error}</p>}
       {!session ? <PracticeAccessLink className="education-button is-primary ctf-environment-action" action="시작하기" />
         : resource.error ? <button className="education-button ctf-environment-action" onClick={() => setRevision((value) => value + 1)}>상태 다시 확인</button>

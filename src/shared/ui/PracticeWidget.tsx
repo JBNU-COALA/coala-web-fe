@@ -53,13 +53,21 @@ export function PracticeWidget() {
   return <>
     <section className="practice-widget" aria-label="실행 중인 내 실습환경">
       <button type="button" className="practice-widget-toggle" aria-expanded={expanded} aria-controls="practice-widget-panel" onClick={() => setExpanded(!expanded)}>
-        <span className="practice-widget-dot" aria-hidden="true" /><Icon name="server" size={17} /><strong>내 실습환경</strong><span className="practice-widget-time">{remaining}</span><span className={expanded ? '' : 'practice-widget-chevron'}><Icon name="chevron-down" size={16} /></span>
+        <span className="practice-widget-icon" aria-hidden="true"><Icon name="monitor-color" size={18} /><span className="practice-widget-dot" /></span>
+        <span className="practice-widget-heading"><strong>내 실습환경</strong><small>실행 중</small></span>
+        <span className="practice-widget-time" aria-label={`남은 시간 ${remaining}`}>{remaining}</span>
+        <span className={`practice-widget-chevron${expanded ? ' is-open' : ''}`} aria-hidden="true"><Icon name="chevron-down" size={16} /></span>
       </button>
       {expanded && <div id="practice-widget-panel" className="practice-widget-panel">
-        <Link className="practice-widget-problem" to={routes.education.hacking.challenge(instance.challenge_id)}>실행 중인 문제로 이동 <Icon name="chevron-right" size={14} /></Link>
-        <p>페이지를 이동해도 계속 실행됩니다.<br />남은 시간이 끝나면 자동 종료됩니다.</p>
+        <Link className="practice-widget-problem" to={routes.education.hacking.challenge(instance.challenge_id)}>
+          <span>실행 중인 문제로 이동</span><Icon name="chevron-right" size={14} />
+        </Link>
+        <p>페이지를 이동해도 계속 실행되고, 시간이 끝나면 자동 종료돼요.</p>
         {error && <p role="alert">{error}</p>}
-        <div className="practice-widget-actions">{href && <a href={href} target="_blank" rel="noopener noreferrer">실습환경 접속 <Icon name="link" size={14} /></a>}<button type="button" disabled={busy} onClick={() => setConfirm(true)}>{busy ? '종료 중…' : '환경 종료'}</button></div>
+        <div className="practice-widget-actions">
+          {href && <a href={href} target="_blank" rel="noopener noreferrer" aria-label="실습환경 접속 (새 탭)"><Icon name="monitor-color" size={15} />접속</a>}
+          <button type="button" disabled={busy} onClick={() => setConfirm(true)}>{busy ? '종료 중…' : '환경 종료'}</button>
+        </div>
         <Link className="practice-widget-all" to={routes.education.hacking.instances}>내 실습환경 관리</Link>
       </div>}
     </section>

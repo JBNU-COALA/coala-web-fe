@@ -26,7 +26,7 @@ export function CtfInstancePanel({ instance }: { instance: CtfInstance }) {
     <strong>{instance.dry_run ? '개발 모드 · 실제 실습 환경 없음' : expired ? '만료된 실습 환경' : '실습 환경 실행 중'}</strong>
     <span>{Number.isFinite(seconds) ? `남은 시간 ${Math.floor(seconds / 60)}분 ${seconds % 60}초` : '만료 시간 확인 불가'}</span>
     {!instance.dry_run && !expired && (href
-      ? <a className="education-text-link" href={href} target="_blank" rel="noopener noreferrer">실습 환경 열기 <span className="sr-only">(새 탭)</span><Icon name="link" size={14} /></a>
+      ? <a className="ctf-open-button" href={href} target="_blank" rel="noopener noreferrer"><Icon name="monitor-color" size={16} />실습 환경 열기<span className="sr-only">(새 탭)</span></a>
       : instance.kind === 'tcp' ? <code className="ctf-connection">{`nc ${instance.host} ${instance.port}`}</code> : null)}
   </div>
 }
