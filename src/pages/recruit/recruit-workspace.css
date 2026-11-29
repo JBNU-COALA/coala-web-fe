@@ -130,3 +130,88 @@
 .coala-content--recruit.recruit-detail-page .recruit-qa-submit { height: 34px; min-height: 34px; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .coala-content--recruit.recruit-detail-page .recruit-process-empty { margin: 0; color: #8a8f96; font-size: 13px; }
 .coala-content--recruit.recruit-detail-page .recruit-member-count { font-size: 20px; font-weight: 700; }
+
+/* 남은 기본 셀렉트도 로그인 화면과 같은 커스텀 피커와 화살표 여백을 쓴다. */
+.coala-app .coala-content--recruit select { cursor: pointer; }
+@supports (appearance: base-select) {
+  .coala-app .coala-content--recruit select,
+  .coala-app .coala-content--recruit select::picker(select) { appearance: base-select; }
+  .coala-app .coala-content--recruit select { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 10px 12px !important; background: #fff; }
+  .coala-app .coala-content--recruit select::picker-icon {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: #737373;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate 150ms ease;
+  }
+  .coala-app .coala-content--recruit select:open::picker-icon { rotate: 180deg; }
+  .coala-app .coala-content--recruit select::picker(select) { margin-top: 5px; padding: 5px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; box-shadow: 0 8px 28px #00000014; }
+  .coala-app .coala-content--recruit select option { min-height: 28px; padding: 5px 8px; border-radius: 7px; color: #525252; font-size: 12px; }
+  .coala-app .coala-content--recruit select option:is(:hover, :focus, :checked) { background: #f5f5f5; color: #111; outline: none; }
+  .coala-app .coala-content--recruit select option::checkmark { display: none; }
+}
+@supports not (appearance: base-select) {
+  .coala-app .coala-content--recruit select {
+    appearance: none;
+    padding-right: 32px !important;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .coala-app .coala-content--recruit select::picker-icon { transition: none; } }
+
+/* 사이드바 구분선은 섹션 사이 한 줄만 둔다. 각 섹션이 따로 그리던 위·아래 선은 지운다. */
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar > * { margin: 0; padding-block: 18px; border: 0; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar > :first-child { padding-top: 0; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar > :last-child { padding-bottom: 0; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar > * + * { border-top: 1px solid var(--coala-line, #e5e5e5); }
+@media (max-width: 1120px) {
+  /* 본문 위 카드가 이미 아래 선을 그리므로 사이드바 위 선은 겹치지 않게 뺀다. */
+  .coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar { display: flex; flex-direction: column; gap: 0; border-top: 0; }
+  .coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar > * { padding-inline: 0; }
+}
+
+/* 모집 카드: 남은 인원 게이지와 오른쪽 날짜. */
+.coala-app .coala-content--recruit .recruit-capacity { display: flex; align-items: center; gap: 10px; max-width: 320px; margin-top: 2px; }
+.coala-app .coala-content--recruit .recruit-capacity-track { position: relative; flex: 1 1 auto; height: 5px; min-width: 80px; overflow: hidden; border-radius: 999px; background: #eceef0; }
+.coala-app .coala-content--recruit .recruit-capacity-fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #7fcfae, #4fa883); transform-origin: left center; transition: transform 300ms cubic-bezier(.2,.7,.2,1); }
+.coala-app .coala-content--recruit .recruit-capacity-text { display: inline-flex; align-items: baseline; gap: 6px; flex-shrink: 0; color: #8a8f96; font-size: 11px; white-space: nowrap; }
+.coala-app .coala-content--recruit .recruit-capacity-text strong { color: #3f454c; font-weight: 600; }
+.coala-app .coala-content--recruit .recruit-capacity-text .is-full { color: #b4535f; }
+.coala-app .coala-content--recruit .recruit-card-date { color: #8a8f96; font-size: 11px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .coala-app .coala-content--recruit .recruit-capacity-fill { transition: none; } }
+
+/* 모집 목록 카드 (레퍼런스: 배지 + 굵은 제목 + 메타 줄, 오른쪽 대표 이미지) */
+.coala-app .coala-content--recruit .recruit-listing { display: grid; gap: 12px; }
+.coala-app .coala-content--recruit .recruit-listing-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 24px; padding: 22px 24px; border: 1px solid #eceef0; border-radius: 14px; background: #fff; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.coala-app .coala-content--recruit .recruit-listing-card:hover { border-color: #dfe3e6; box-shadow: 0 10px 28px #1b26301a; transform: translateY(-1px); }
+.coala-app .coala-content--recruit .recruit-listing-card:has(.recruit-listing-hitarea:focus-visible) { outline: 2px solid #4fa883; outline-offset: 2px; }
+.coala-app .coala-content--recruit .recruit-listing-hitarea { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.coala-app .coala-content--recruit .recruit-listing-hitarea:focus-visible { outline: none; }
+.coala-app .coala-content--recruit .recruit-listing-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.coala-app .coala-content--recruit .recruit-listing-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.coala-app .coala-content--recruit .recruit-listing-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: #f0f1f3; color: #5d636b; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.coala-app .coala-content--recruit .recruit-listing-pill--open { background: #d8f0fb; color: #1f6c8f; }
+.coala-app .coala-content--recruit .recruit-listing-pill--closing { background: #fdeccf; color: #9a5b0b; }
+.coala-app .coala-content--recruit .recruit-listing-pill--closed { background: #eeeff1; color: #8a8f96; }
+.coala-app .coala-content--recruit .recruit-listing-pill--category { font-weight: 500; }
+.coala-app .coala-content--recruit .recruit-listing-date { margin-left: auto; color: #9aa0a6; font-size: 12px; white-space: nowrap; }
+.coala-app .coala-content--recruit .recruit-listing-title { overflow: hidden; color: #17191c; font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
+.coala-app .coala-content--recruit .recruit-listing-summary { display: -webkit-box; margin: 0; overflow: hidden; color: #80868d; font-size: 14px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.coala-app .coala-content--recruit .recruit-listing-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; color: #9aa0a6; font-size: 12px; }
+.coala-app .coala-content--recruit .recruit-listing-meta .recruit-capacity { flex: 0 1 220px; max-width: 220px; margin: 0; }
+.coala-app .coala-content--recruit .recruit-capacity-text { color: #3f9ac0; font-weight: 700; }
+.coala-app .coala-content--recruit .recruit-listing-stat { display: inline-flex; align-items: center; gap: 4px; }
+.coala-app .coala-content--recruit .recruit-listing-actions { display: inline-flex; align-items: center; gap: 8px; }
+.coala-app .coala-content--recruit .recruit-listing-action { position: relative; z-index: 2; height: 28px; padding: 0 11px; border: 1px solid #dcdfe3; border-radius: 6px; background: #fff; color: #3f454c; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.coala-app .coala-content--recruit .recruit-listing-action:hover { border-color: #9aa0a6; }
+.coala-app .coala-content--recruit .recruit-listing-meta .recruit-application-status { position: relative; z-index: 2; }
+.coala-app .coala-content--recruit .recruit-listing-cover { width: 132px; aspect-ratio: 1; border-radius: 10px; background: #f4f1ec center / cover no-repeat; }
+@media (max-width: 640px) {
+  .coala-app .coala-content--recruit .recruit-listing-card { grid-template-columns: minmax(0, 1fr) 76px; gap: 14px; padding: 16px; }
+  .coala-app .coala-content--recruit .recruit-listing-cover { width: 76px; }
+  .coala-app .coala-content--recruit .recruit-listing-title { font-size: 16px; white-space: normal; }
+  .coala-app .coala-content--recruit .recruit-listing-summary { font-size: 13px; }
+  .coala-app .coala-content--recruit .recruit-listing-meta .recruit-capacity { flex-basis: 100%; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .coala-app .coala-content--recruit .recruit-listing-card { transition: none; } .coala-app .coala-content--recruit .recruit-listing-card:hover { transform: none; } }

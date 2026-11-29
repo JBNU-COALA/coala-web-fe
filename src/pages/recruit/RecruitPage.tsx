@@ -10,26 +10,25 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { SearchField } from '../../shared/ui/SearchField'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { ListingControls } from '../../shared/ui/ListingControls'
 import { SelectControl } from '../../shared/ui/SelectControl'
 import { routes } from '../../shared/routes'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { isSameUserId } from '../../shared/auth/userIdentity'
 import { isAdminUser } from '../../shared/auth/adminAccess'
-import { extractFirstContentImage, toPlainContentPreview } from '../../shared/contentPreview'
 import {
   recruitsApi,
   type RecruitCategory,
   type RecruitFilterId,
   type RecruitItem,
-  type RecruitStatus,
   type RecruitApplication,
 } from '../../shared/api/recruits'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
-import { applicationStatusLabel, useRecruitApplications } from './useRecruitApplications'
+import { useRecruitApplications } from './useRecruitApplications'
 import './recruit-workspace.css'
 import { TechStackPicker } from '../../shared/ui/TechStackPicker'
+import { RecruitTagField } from './RecruitTagField'
+import { RecruitCard, type RecruitCardVariant } from './RecruitCard'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import posthog, { isPostHogConfigured } from '../../posthog'
 
@@ -39,7 +38,7 @@ type RecruitPageProps = {
 }
 
 type RecruitMode = 'list' | 'applied' | 'saved' | 'manage' | 'write'
-type RecruitListVariant = 'public' | 'applied' | 'managed'
+type RecruitListVariant = RecruitCardVariant
 
 const categories: { id: RecruitCategory | 'all'; label: string }[] = [
   { id: 'all', label: '전체' },
@@ -67,18 +66,6 @@ const defaultRecruitDraft: RecruitDraft = {
   meetingType: '', expectedDuration: '', tags: '', detailContent: '', processList: '',
 }
 
-const getStatusLabel = (status: RecruitStatus) => {
-  if (status === 'open') return '모집중'
-  if (status === 'closing-soon') return '마감 임박'
-  return '마감'
-}
-
-const getStatusClass = (status: RecruitStatus) => {
-  if (status === 'open') return 'recruit-status--open'
-  if (status === 'closing-soon') return 'recruit-status--closing'
-  return 'recruit-status--closed'
-}
-
 type RecruitListProps = {
   items: RecruitItem[]
   variant: RecruitListVariant
@@ -87,14 +74,9 @@ type RecruitListProps = {
   emptyIcon?: 'search' | 'file' | 'heart' | 'users'
   emptyActionLabel?: string
   onEmptyAction?: () => void
-  appliedIds: Set<string>
-  savedIds: Set<string>
   applications: RecruitApplication[]
-  isBookmarkPending: (id: string) => boolean
-  bookmarksUnavailable: boolean
   onSelectRecruit: (id: string) => void
   onOpenApplication: (id: string) => void
-  onToggleSaved: (id: string) => void
 }
 
 function RecruitList({
@@ -105,137 +87,17 @@ function RecruitList({
   emptyIcon = 'search',
   emptyActionLabel,
   onEmptyAction,
-  appliedIds,
-  savedIds,
   applications,
-  isBookmarkPending,
-  bookmarksUnavailable,
   onSelectRecruit,
   onOpenApplication,
-  onToggleSaved,
 }: RecruitListProps) {
   return (
-    <ul className={`recruit-card-grid recruit-card-grid--${variant}`}>
-      {items.map((item) => {
-        const isOpen = item.status === 'open'
-        const isClosingSoon = item.status === 'closing-soon'
-        const application = applications.find((entry) => entry.recruitId === item.id)
-        const canApply = (isOpen || isClosingSoon) && application?.status !== 'accepted'
-        const isApplied = appliedIds.has(item.id)
-        const previewSource = [item.shortDesc, ...item.detailContent].join('\n')
-        const previewImageUrl = extractFirstContentImage(previewSource) || '/recruit-card-default.webp'
-        const summary = toPlainContentPreview(item.shortDesc) || toPlainContentPreview(item.detailContent.join(' '))
-        const techPreview = item.techStack.slice(0, 4)
-        const rolePreview = item.roles.slice(0, 3)
-
-        return (
-          <li key={item.id} className={`recruit-card recruit-card--page recruit-card--${item.category} surface-card`}>
-            <button
-              type="button"
-              className="recruit-card-hitarea"
-              aria-label={`${item.title} 상세 모집 공고 보기`}
-              onClick={() => onSelectRecruit(item.id)}
-            />
-            <div className="recruit-card-open recruit-card-open--with-image">
-              <span
-                className="recruit-card-cover"
-                style={{ backgroundImage: `url(${previewImageUrl})` }}
-                aria-hidden="true"
-              />
-              <div className="recruit-card-copy">
-              <span className="recruit-card-topline">
-                <span className={`recruit-status-pill ${getStatusClass(item.status)}`}>
-                  <span className="recruit-status-dot" />
-                  {getStatusLabel(item.status)}
-                </span>
-                <span className={`recruit-category-chip recruit-category-chip--${item.category}`}>
-                  {recruitCategoryLabel[item.category]}
-                </span>
-              </span>
-              <strong className="recruit-card-title">{item.title}</strong>
-              <span className="recruit-card-desc">{summary}</span>
-              <span className="recruit-card-author">
-                <CharacterAvatar
-                  name={item.authorName || item.host}
-                  seed={item.authorId ?? item.id}
-                  size="xs"
-                />
-                <span>작성자 {item.authorName || item.host}</span>
-              </span>
-
-              <span className="recruit-card-meta-row" aria-label="모집 요약">
-                <span>{item.currentMembers}/{item.maxMembers}명</span>
-                <span>{item.createdAt}</span>
-                <span>{item.meetingType}</span>
-              </span>
-
-              <span className="recruit-card-techs" aria-label="기술 스택">
-                {techPreview.map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
-              </span>
-
-              <span className="recruit-card-role-preview" aria-label="모집 역할">
-                {rolePreview.map((role) => (
-                  <span key={role.label}>
-                    {role.label} {role.current}/{role.max}
-                  </span>
-                ))}
-              </span>
-
-              <span className="recruit-card-members">
-                {item.expectedDuration}
-              </span>
-            </div>
-
-            </div>
-            <div className="recruit-card-actions recruit-card-actions--footer">
-              {variant === 'managed' ? (
-                <button
-                  type="button"
-                  className="recruit-save-chip"
-                  onClick={() => onSelectRecruit(item.id)}
-                >
-                  관리
-                </button>
-              ) : variant === 'applied' ? (
-                <>
-                  <span className={`recruit-application-status recruit-application-status--${application?.status}`}>
-                    {application ? applicationStatusLabel(application.status) : '지원 완료'}
-                  </span>
-                  {canApply && <button type="button" className="recruit-save-chip" onClick={() => onOpenApplication(item.id)}>지원서 수정</button>}
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className={savedIds.has(item.id) ? 'recruit-save-chip recruit-save-chip--active' : 'recruit-save-chip'}
-                    aria-pressed={savedIds.has(item.id)}
-                    disabled={bookmarksUnavailable || isBookmarkPending(item.id)}
-                    onClick={() => onToggleSaved(item.id)}
-                  >
-                    {savedIds.has(item.id) ? '관심 중' : '관심'}
-                  </button>
-                  <button
-                    type="button"
-                    className={
-                      canApply
-                        ? 'recruit-apply-chip'
-                        : 'recruit-apply-chip recruit-apply-chip--closed'
-                    }
-                    disabled={!canApply}
-                    onClick={() => {
-                      if (canApply) onOpenApplication(item.id)
-                    }}
-                  >
-                    {application?.status === 'accepted' ? '승인 완료' : canApply ? (isApplied ? '지원서 수정' : '지원하기') : '마감'}
-                  </button>
-                </>
-              )}
-            </div>
-          </li>
-        )
-      })}
+    <ul className={`recruit-card-grid recruit-card-grid--${variant} recruit-listing`}>
+      {items.map((item) => (
+        <RecruitCard key={item.id} item={item} variant={variant} categoryLabel={recruitCategoryLabel[item.category]}
+          application={applications.find((entry) => entry.recruitId === item.id)}
+          onSelect={onSelectRecruit} onOpenApplication={onOpenApplication} />
+      ))}
 
       {items.length === 0 ? (
         <li className="recruit-card-empty">
@@ -270,12 +132,10 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
   const applications = useRecruitApplications()
   const bookmarks = useRecruitBookmarks()
   const appliedIds = new Set(applications.items.map((application) => application.recruitId))
-  const savedIds = bookmarks.savedIds
   const [draft, setDraft] = useState<RecruitDraft>(defaultRecruitDraft)
   const [creating, setCreating] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [draftError, setDraftError] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
   const [remoteRecruitItems, setRemoteRecruitItems] = useState<RecruitItem[]>([])
   const [listLoading, setListLoading] = useState(true)
   const [listError, setListError] = useState('')
@@ -328,17 +188,6 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
     if (!item) return
 
     navigate(routes.community.recruitApplicationNew(id))
-  }
-
-  const toggleSaved = async (id: string) => {
-    setActionError(null)
-    try {
-      const result = await bookmarks.toggle(id)
-      if (result) setRemoteRecruitItems((items) => items.map((item) => item.id === id
-        ? result.item ?? { ...item, bookmarks: Math.max(0, item.bookmarks - 1) } : item))
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : '관심 공고를 변경하지 못했습니다.')
-    }
   }
 
   const updateDraft = <Key extends keyof RecruitDraft>(key: Key, value: RecruitDraft[Key]) => {
@@ -401,7 +250,6 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
         </button>
       </div>}
       <div ref={panelRef}>
-      {actionError ? <p className="auth-error" role="alert">{actionError}</p> : null}
 
       {mode === 'write' ? (
         <form className="surface-card recruit-write-panel" onSubmit={handleCreateRecruit}>
@@ -457,15 +305,7 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
                 placeholder="6주"
               />
             </label>
-            <label className="jcloud-field recruit-write-wide">
-              <span className="jcloud-label">태그</span>
-              <input
-                className="jcloud-input"
-                value={draft.tags}
-                onChange={(event) => updateDraft('tags', event.target.value)}
-                placeholder="프로젝트, 커뮤니티, GitHub"
-              />
-            </label>
+            <RecruitTagField value={draft.tags} onChange={(value) => updateDraft('tags', value)} />
             <label className="jcloud-field recruit-write-wide">
               <span className="jcloud-label">모집 소개</span>
               <textarea
@@ -515,14 +355,9 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
             emptyIcon={mode === 'applied' ? 'file' : 'heart'}
             emptyActionLabel="모집 공고 보기"
             onEmptyAction={() => changeMode('list')}
-            appliedIds={appliedIds}
-            savedIds={savedIds}
             applications={applications.items}
-            isBookmarkPending={bookmarks.isPending}
-            bookmarksUnavailable={bookmarks.loading || Boolean(bookmarks.error)}
             onSelectRecruit={onSelectRecruit}
             onOpenApplication={openApplication}
-            onToggleSaved={toggleSaved}
           />
         </section>
       ) : mode === 'manage' ? (
@@ -535,14 +370,9 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
             emptyIcon="users"
             emptyActionLabel="공고 등록"
             onEmptyAction={() => changeMode('write')}
-            appliedIds={appliedIds}
-            savedIds={savedIds}
             applications={applications.items}
-            isBookmarkPending={bookmarks.isPending}
-            bookmarksUnavailable={bookmarks.loading || Boolean(bookmarks.error)}
             onSelectRecruit={onSelectRecruit}
             onOpenApplication={openApplication}
-            onToggleSaved={toggleSaved}
           />
         </section>
       ) : (
@@ -590,14 +420,9 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
               setSortMode('latest')
               setQuery('')
             }}
-            appliedIds={appliedIds}
-            savedIds={savedIds}
             applications={applications.items}
-            isBookmarkPending={bookmarks.isPending}
-            bookmarksUnavailable={bookmarks.loading || Boolean(bookmarks.error)}
             onSelectRecruit={onSelectRecruit}
             onOpenApplication={openApplication}
-            onToggleSaved={toggleSaved}
           />
         </>
       )}

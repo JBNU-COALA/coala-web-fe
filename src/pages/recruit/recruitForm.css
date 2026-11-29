@@ -70,3 +70,12 @@
 .coala-app .coala-content :is(.recruit-write-panel, .recruit-edit-form) .recruit-role-count input { padding-right: 34px; }
 .coala-app .recruit-role-count > span { top: 50%; transform: translateY(-50%); }
 .coala-app .recruit-role-remove { height: 34px; min-height: 34px; }
+.coala-app .recruit-edit-form .jcloud-field .select-control { width: 100%; background: #fff; }
+.coala-app .recruit-edit-form .jcloud-field .select-control-menu { left: 0; right: auto; }
+
+/* 태그 입력: 입력칸 안에 #태그 배지가 쌓인다. */
+.coala-app .recruit-tag-field .writer-tag-input { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; box-sizing: border-box; min-height: 34px; padding: 3px 8px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; transition: border-color 150ms; }
+.coala-app .recruit-tag-field .writer-tag-input:focus-within { border-color: #171717; }
+.coala-app .recruit-tag-field .writer-tag-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 5px; background: #f1f1f1; color: #444; font-size: 11px; }
+.coala-app .recruit-tag-field .writer-tag-chip button { padding: 0 2px; border: 0; background: transparent; color: #777; font: inherit; cursor: pointer; }
+.coala-app .recruit-tag-field .writer-tag-input .writer-tag-text-input { flex: 1 1 130px; width: 130px; min-width: 80px; height: 26px; min-height: 26px; margin: 0; padding: 0 !important; border: 0 !important; background: transparent; box-shadow: none !important; outline: none !important; font: inherit; font-size: 12px; }

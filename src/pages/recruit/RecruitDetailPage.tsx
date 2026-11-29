@@ -1,6 +1,5 @@
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
-import { RecruitRoleFields } from './RecruitRoleFields'
 import { buildRecruitPayload, itemToDraft, type RecruitDraft } from './recruitDraft'
 import { mutationError } from '../../shared/api/mutationError'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -9,8 +8,6 @@ import {
   recruitsApi,
   type RecruitComment,
   type RecruitItem,
-  type RecruitCategory,
-  type RecruitStatus,
 } from '../../shared/api/recruits'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { isSameUserId } from '../../shared/auth/userIdentity'
@@ -22,6 +19,7 @@ import { RecruitParticipants } from './RecruitParticipants'
 import { routes } from '../../shared/routes'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
 import './recruit-workspace.css'
+import { RecruitEditForm } from './RecruitEditForm'
 
 type RecruitDetailPageProps = {
   recruitId: string
@@ -144,6 +142,11 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
   return (
     <section className="coala-content coala-content--recruit recruit-detail-page">
       <div className="recruit-detail-shell">
+        {isEditing && editDraft ? (
+          <RecruitEditForm draft={editDraft} saving={saving} error={actionError}
+            onChange={updateEditDraft} onSubmit={handleUpdateRecruit}
+            onCancel={() => { setIsEditing(false); setActionError(null) }} />
+        ) : <>
         <div className="recruit-detail-main">
           <button type="button" className="recruit-detail-back" onClick={onBack}>
             <Icon name="chevron-left" size={14} />
@@ -164,64 +167,6 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             <h1 className="recruit-detail-title">{item.title}</h1>
             <p className="recruit-detail-summary">{item.shortDesc}</p>
 
-            {isEditing && editDraft ? (
-              <form className="recruit-edit-form" onSubmit={handleUpdateRecruit}>
-                <label className="jcloud-field">
-                  <span className="jcloud-label">제목</span>
-                  <input autoFocus className="jcloud-input" value={editDraft.title} onChange={(event) => updateEditDraft('title', event.target.value)} />
-                </label>
-                <label className="jcloud-field">
-                  <span className="jcloud-label">한 줄 소개</span>
-                  <input className="jcloud-input" value={editDraft.shortDesc} onChange={(event) => updateEditDraft('shortDesc', event.target.value)} />
-                </label>
-                <div className="jcloud-field-row">
-                  <label className="jcloud-field">
-                    <span className="jcloud-label">분류</span>
-                    <select className="jcloud-input" value={editDraft.category} onChange={(event) => updateEditDraft('category', event.target.value as RecruitCategory)}>
-                      <option value="study">스터디</option>
-                      <option value="project">프로젝트</option>
-                      <option value="tutoring">멘토링</option>
-                    </select>
-                  </label>
-                  <label className="jcloud-field">
-                    <span className="jcloud-label">상태</span>
-                    <select className="jcloud-input" value={editDraft.status} onChange={(event) => updateEditDraft('status', event.target.value as RecruitStatus)}>
-                      <option value="open">모집중</option>
-                      <option value="closing-soon">마감 임박</option>
-                      <option value="closed">마감</option>
-                    </select>
-                  </label>
-                </div>
-                <RecruitRoleFields roles={editDraft.roles} onChange={(roles) => updateEditDraft('roles', roles)} />
-                <label className="jcloud-field">
-                  <span className="jcloud-label">기술 스택</span>
-                  <input className="jcloud-input" value={editDraft.techStack} onChange={(event) => updateEditDraft('techStack', event.target.value)} />
-                </label>
-                <div className="jcloud-field-row">
-                  <label className="jcloud-field">
-                    <span className="jcloud-label">진행 방식</span>
-                    <input className="jcloud-input" value={editDraft.meetingType} onChange={(event) => updateEditDraft('meetingType', event.target.value)} />
-                  </label>
-                  <label className="jcloud-field">
-                    <span className="jcloud-label">예상 기간</span>
-                    <input className="jcloud-input" value={editDraft.expectedDuration} onChange={(event) => updateEditDraft('expectedDuration', event.target.value)} />
-                  </label>
-                </div>
-                <label className="jcloud-field">
-                  <span className="jcloud-label">태그</span>
-                  <input className="jcloud-input" value={editDraft.tags} onChange={(event) => updateEditDraft('tags', event.target.value)} />
-                </label>
-                <label className="jcloud-field">
-                  <span className="jcloud-label">모집 소개</span>
-                  <textarea className="jcloud-textarea" rows={4} value={editDraft.detailContent} onChange={(event) => updateEditDraft('detailContent', event.target.value)} />
-                </label>
-                <label className="jcloud-field">
-                  <span className="jcloud-label">진행 프로세스</span>
-                  <textarea className="jcloud-textarea" rows={3} value={editDraft.processList} onChange={(event) => updateEditDraft('processList', event.target.value)} />
-                </label>
-                <button type="submit" className="jcloud-submit-button" disabled={saving}>{saving ? '저장 중...' : '저장하기'}</button>
-              </form>
-            ) : null}
 
             <p className="recruit-detail-meta">
               <span className="recruit-meta-item">
@@ -297,7 +242,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
 
           <article className="recruit-detail-card recruit-detail-section-card recruit-qa-card">
             <h3 className="recruit-content-title">
-              질문과 답변
+              댓글
             </h3>
 
             {isLoggedIn ? (
@@ -343,8 +288,8 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             <button type="button" className="ghost-button" disabled={saving} onClick={handleDeleteRecruit}>
               삭제하기
             </button>
-            <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing((value) => !value) }}>
-              {isEditing ? '편집 취소' : '편집하기'}
+            <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing(true); window.scrollTo({ top: 0 }) }}>
+              편집하기
             </button>
           </footer>}
         </div>
@@ -436,6 +381,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             </div>
           </section>
         </aside>
+        </>}
       </div>
     </section>
   )
