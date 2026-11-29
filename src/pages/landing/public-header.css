@@ -37,15 +37,13 @@
 /* Keep the mobile logo and navigation on one compact baseline. */
 @media (max-width: 480px) {
   .jungle-site.jungle-site .jungle-header,
-  .recruiting-site.recruiting-site .recruiting-header { height: 48px; min-height: 48px; flex-wrap: nowrap; gap: 12px; padding: 6px 10px; }
+  .recruiting-site.recruiting-site .recruiting-header { height: 60px; min-height: 60px; flex-wrap: nowrap; gap: 12px; padding: 8px 12px; }
   .jungle-site.jungle-site .jungle-header img.public-header-symbol,
-  .recruiting-site.recruiting-site .recruiting-header .recruiting-brand img.public-header-symbol { width: 18px; height: 22px; }
+  .recruiting-site.recruiting-site .recruiting-header .recruiting-brand img.public-header-symbol { width: 24px; height: 28px; }
   .jungle-site.jungle-site .jungle-header .jungle-logo img.jungle-brand-image,
-  .recruiting-site.recruiting-site .recruiting-header .recruiting-brand img:not(.public-header-symbol) { width: 48px; height: 22px; }
+  .recruiting-site.recruiting-site .recruiting-header .recruiting-brand img:not(.public-header-symbol) { width: 60px; height: 28px; }
   .jungle-site.jungle-site .jungle-header nav,
-  .recruiting-site.recruiting-site .recruiting-header nav { width: auto; flex: 1; justify-content: space-between; flex-wrap: nowrap; gap: 10px; font-size: 10px; overflow-x: auto; scrollbar-width: none; }
-  .jungle-site.jungle-site .jungle-header nav::-webkit-scrollbar,
-  .recruiting-site.recruiting-site .recruiting-header nav::-webkit-scrollbar { display: none; }
+  .recruiting-site.recruiting-site .recruiting-header nav { width: auto; flex: 0 1 auto; justify-content: flex-end; flex-wrap: nowrap; gap: 12px; font-size: 12px; }
   .jungle-site.jungle-site .jungle-header nav a,
-  .recruiting-site.recruiting-site .recruiting-header nav a { flex-shrink: 0; font-size: inherit; min-height: 34px; }
+  .recruiting-site.recruiting-site .recruiting-header nav a { flex-shrink: 0; font-size: inherit; min-height: 44px; }
 }
