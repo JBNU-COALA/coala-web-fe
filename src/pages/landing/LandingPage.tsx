@@ -40,7 +40,7 @@ function JungleLeaves({ side }: { side: 'left' | 'right' }) {
     return () => observer.disconnect()
   }, [])
   // Match the SVG to the container: tall phones add leaves instead of enlarging them.
-  const spacing = isMobile ? 210 : 90
+  const spacing = isMobile ? 125 : 90
   const nodes = Array.from({ length: Math.ceil(viewHeight / spacing) + 2 }, (_, i) => ({ x: 58 + Math.sin(i * .8 + (side === 'right' ? 1 : 0)) * 24, y: i * spacing - 35 }))
   return <div ref={container} className={`jungle-leaves jungle-leaves--${side}`} aria-hidden="true">
     <svg viewBox={`0 0 300 ${viewHeight}`} preserveAspectRatio="xMinYMin meet" focusable="false">
