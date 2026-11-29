@@ -40,6 +40,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
     try { return Boolean(localStorage.getItem('coala.savedEmail')) } catch { return false }
   })
   const [password, setPassword] = useState('')
+  const [passwordVisible, setPasswordVisible] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [name, setName] = useState('')
   const [gender, setGender] = useState<SignupGender>('MALE')
@@ -168,18 +169,27 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
             />}
           </label>
 
-          <label className="auth-label">
-            <span>비밀번호 {!isLogin && <span aria-hidden="true">*</span>}</span>
-            <input
-              className="auth-input"
-              type="password"
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              placeholder="비밀번호를 입력하세요"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
+          <div className="auth-label">
+            <label htmlFor="auth-password">비밀번호 {!isLogin && <span aria-hidden="true">*</span>}</label>
+            <div className={isLogin ? 'auth-password-field' : undefined}>
+              <input
+                id="auth-password"
+                className="auth-input"
+                type={isLogin && passwordVisible ? 'text' : 'password'}
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                placeholder="비밀번호를 입력하세요"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              {isLogin && <button type="button" className="auth-password-toggle"
+                aria-label={passwordVisible ? '비밀번호 숨기기' : '비밀번호 보기'}
+                aria-pressed={passwordVisible} aria-controls="auth-password"
+                onClick={() => setPasswordVisible((visible) => !visible)}>
+                <Icon name={passwordVisible ? 'eye' : 'eye-off'} size={20} />
+              </button>}
+            </div>
+          </div>
 
           {!isLogin && (
             <>

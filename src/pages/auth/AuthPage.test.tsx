@@ -27,6 +27,19 @@ describe('login email entry', () => {
     login.mockResolvedValue(undefined)
   })
 
+  it('toggles password visibility without submitting or changing the value', () => {
+    renderLogin()
+    enterCredentials('member')
+    const input = screen.getByLabelText('비밀번호') as HTMLInputElement
+    expect(input.type).toBe('password')
+    fireEvent.click(screen.getByRole('button', { name: '비밀번호 보기' }))
+    expect(input.type).toBe('text')
+    expect(input.value).toBe('test-password')
+    fireEvent.click(screen.getByRole('button', { name: '비밀번호 숨기기' }))
+    expect(input.type).toBe('password')
+    expect(login).not.toHaveBeenCalled()
+  })
+
   it('shows a muted default domain until an explicit address is entered', () => {
     const { container } = renderLogin()
     const input = screen.getByRole('textbox', { name: '이메일' })

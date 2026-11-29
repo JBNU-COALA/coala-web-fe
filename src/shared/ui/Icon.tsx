@@ -33,6 +33,7 @@ export type IconName =
   | 'copy'
   | 'edit'
   | 'eye-color'
+  | 'eye-off'
   | 'eye'
   | 'file'
   | 'heart-color'
@@ -299,6 +300,8 @@ const iconShape = (name: IconName) => {
       )
     case 'eye-color':
       return <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="#dbeafe" stroke="#5b83be" /><circle cx="12" cy="12" r="3" fill="#466fa9" stroke="none" /><circle cx="13" cy="11" r="1" fill="#fff" stroke="none" /></>
+    case 'eye-off':
+      return <><path d="m3 3 18 18M10.6 6.6a10 10 0 0 1 1.4-.1c5.3 0 8.5 5.5 8.5 5.5a17 17 0 0 1-2.2 2.8M6.1 7.7A18 18 0 0 0 3.5 12s3.2 5.5 8.5 5.5a10 10 0 0 0 4.1-.9" /><path d="M9.6 11.3a2.5 2.5 0 0 0 3.1 3.1" /></>
     case 'eye':
       return (
         <>
