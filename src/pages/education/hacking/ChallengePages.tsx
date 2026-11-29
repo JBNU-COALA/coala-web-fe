@@ -115,8 +115,9 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
       })}</ul></section>}
       {challenge.hints.length > 0 && <section className="ctf-detail-section"><h3>힌트</h3>{challenge.hints.map((hint, index) => <CtfHint key={index} hint={hint} number={index + 1} />)}</section>}
       {challenge.instance.required && <section className="ctf-detail-section"><h3>실습 환경</h3>
+        <p className="education-muted">계정당 실습 환경 1개를 사용할 수 있습니다. 다른 문제를 시작하려면 현재 환경을 종료해 주세요. <Link to={routes.education.hacking.instances}>내 실습 환경</Link></p>
         {instance ? <CtfInstancePanel instance={instance} /> : <p className="education-muted">실행 중인 환경이 없습니다.{challenge.instance.ttl_minutes ? ` · 사용 시간 ${challenge.instance.ttl_minutes}분` : ''}</p>}
-        <div className="ctf-actions"><button className="education-button is-primary" type="button" disabled={!session || !!busy} onClick={() => controlInstance('launch')}><Icon name="play" size={16} />{busy === 'launch' ? '시작 중...' : instance ? '환경 확인 / 재시작' : '환경 시작'}</button>
+        <div className="ctf-actions"><button className="education-button is-primary" type="button" disabled={!session || !!busy} onClick={() => controlInstance('launch')}><Icon name="play" size={16} />{busy === 'launch' ? '시작 중...' : instance ? '환경 확인' : '환경 시작'}</button>
           {instance && <button type="button" className="education-button" disabled={!session || !!busy} onClick={() => controlInstance('stop')}><Icon name="close" size={16} />{busy === 'stop' ? '종료 중...' : '환경 종료'}</button>}</div>
       </section>}
       <section className="ctf-detail-section"><h3>{challenge.solved || solved ? '해결 완료' : '플래그 제출'}</h3>

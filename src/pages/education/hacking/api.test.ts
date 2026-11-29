@@ -21,4 +21,9 @@ describe('Coala education API contracts', () => {
   it.each(['/files/test/../answer', '/files/test/%2e%2e/answer', '/files/test/a?x', 'https://example.com/a', '/files/test/a\\b'])('rejects unsafe download path %s', (path) => expect(ctfFileUrl(path)).toBeNull())
   it('routes declared files through the private runtime-facing backend', () => expect(ctfFileUrl('/files/test/files/task.txt')).toBe('/api/education/hacking/files/test/files/task.txt'))
   it('does not make dry-run instances clickable', () => expect(ctfInstanceHref({ dry_run: true, kind: 'http', url: 'http://example.invalid' } as CtfInstance)).toBeNull())
+  it('opens both HTTP and TCP Kubernetes instances through the same-origin gateway', () => {
+    const path = `/ctf/container/ctf-${'a'.repeat(32)}.${'b'.repeat(64)}/`
+    expect(ctfInstanceHref({ dry_run: false, kind: 'tcp', connection_url: path } as CtfInstance)).toBe(location.origin + path)
+    expect(ctfInstanceHref({ dry_run: false, connection_url: 'https://example.invalid' + path } as CtfInstance)).toBeNull()
+  })
 })

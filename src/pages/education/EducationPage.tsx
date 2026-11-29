@@ -12,6 +12,7 @@ import { CtfResourceState } from './hacking/CtfUi'
 import './education.css'
 
 const HackingPage = lazy(() => import('./hacking/HackingPage').then((module) => ({ default: module.HackingPage })))
+const AlgorithmsPage = lazy(() => import('./algorithms/OnlineJudge').then((module) => ({ default: module.AlgorithmsPage })))
 export function EducationPage() {
   const { pathname } = useLocation()
   const [revision, setRevision] = useState(0)
@@ -28,7 +29,7 @@ export function EducationPage() {
       <Suspense fallback={<LoadingSkeleton variant="page" label="교육 과정을 불러오는 중..." />}><Routes>
         <Route index element={<><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />{resource.data && <EducationSubjects subjects={resource.data} />}</>} />
         <Route path="hacking/*" element={<HackingPage />} />
-        <Route path="algorithms" element={<CourseList subjectId="algorithms" />} />
+        <Route path="algorithms/*" element={<AlgorithmsPage />} />
         <Route path="subjects/:subjectId" element={<CourseList />} />
         <Route path="courses/:courseId" element={<CourseDetail />} />
         <Route path="*" element={<Navigate to={routes.education.root} replace />} />

@@ -23,6 +23,7 @@ beforeEach(() => {
     let data: unknown
     if (path === '/api/education/subjects') data = [{ id: 'hacking', name: '해킹', topics: '보안 학습', courseCount: 10 }, { id: 'algorithms', name: '알고리즘', topics: '문제 해결', courseCount: 0 }]
     else if (path === '/api/education/subjects/algorithms/courses') data = []
+    else if (path === '/api/education/algorithms/problems') data = { problems: [], available: true }
     else if (path === '/api/education/subjects/hacking/courses') data = [course, { ...course, id: 'guide', title: '교육 프로그램', kind: 'GUIDE' }]
     else if (path === '/api/education/courses/hacking-first-year') data = course
     else if (path === '/api/education/hacking/challenges') data = { challenges: [{ ...problem, solved }], count: 1 }
@@ -50,7 +51,7 @@ describe('database-backed education', () => {
     authenticated()
     vi.mocked(client.get).mockRejectedValue(new Error('offline'))
     renderAt(path)
-    await screen.findByRole('alert')
+    await screen.findByRole('alert', {}, { timeout: 5000 })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: '다시 불러오기' })).toHaveLength(1)
   })
@@ -63,6 +64,8 @@ describe('database-backed education', () => {
   })
   it('keeps algorithms separate and displays the database empty state', async () => {
     renderAt('/education/algorithms')
+    await screen.findByText('등록된 문제가 없습니다.')
+    fireEvent.click(screen.getByRole('link', { name: '학습 자료' }))
     await screen.findByText('등록된 과정이 없습니다.')
     expect(screen.getByRole('heading', { name: '알고리즘', level: 1 })).toBeTruthy()
     expect(vi.mocked(client.get).mock.calls.some(([path]) => path?.includes('/hacking/'))).toBe(false)

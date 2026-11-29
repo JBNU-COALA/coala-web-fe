@@ -6,7 +6,7 @@ export type CtfChallenge = {
 }
 export type CtfInstance = {
   id: string; challenge_id: string; host: string; port: number; kind: 'http' | 'tcp'
-  url: string | null; expires_at: string; dry_run: boolean
+  url: string | null; connection_url?: string; expires_at: string; dry_run: boolean
 }
 export type CtfChallengeDetail = CtfChallenge & {
   description: string; author: string; hints: string[]; solve_count: number

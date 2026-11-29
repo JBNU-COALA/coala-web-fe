@@ -28,6 +28,13 @@ export function ctfFileUrl(path: string): string | null {
   return resolveApiAssetUrl(`/api/education/hacking${path}`)
 }
 export function ctfInstanceHref(instance: CtfInstance): string | null {
+  if (!instance.dry_run && instance.connection_url) {
+    try {
+      const url = new URL(instance.connection_url, window.location.origin)
+      return url.origin === window.location.origin && /^\/ctf\/container\/ctf-[a-f0-9]{32}\.[a-f0-9]{64}\/$/.test(url.pathname)
+        && !url.search && !url.hash && !url.username && !url.password ? url.href : null
+    } catch { return null }
+  }
   if (instance.dry_run || instance.kind !== 'http' || !instance.url) return null
   try {
     const url = new URL(instance.url)

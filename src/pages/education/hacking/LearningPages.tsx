@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { routes } from '../../../shared/routes'
 import { Icon } from '../../../shared/ui/Icon'
@@ -98,6 +98,10 @@ function AuthenticatedInstances({ api }: CtfWorkspace) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const resource = useCtfResource(api.instances, revision)
+  useEffect(() => {
+    const timer = window.setInterval(() => setRevision((value) => value + 1), 20000)
+    return () => window.clearInterval(timer)
+  }, [])
   const stop = async (id: string) => {
     if (busy) return
     setBusy(id); setError(null)
@@ -107,6 +111,7 @@ function AuthenticatedInstances({ api }: CtfWorkspace) {
   }
   return <>
     <div className="ctf-view-heading"><h2>내 실습 환경</h2><button type="button" className="education-icon-button" aria-label="실습 환경 새로고침" title="새로고침" onClick={() => setRevision((value) => value + 1)}><Icon name="refresh" size={18} /></button></div>
+    <p className="education-muted">계정당 1개까지 실행할 수 있습니다. <Link to={routes.education.hacking.challenges}>문제 페이지</Link>에서 환경을 시작하고, 여기에서 접속하거나 종료하세요.</p>
     {error && <p role="alert" className="education-message">{error}</p>}
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {resource.data && (resource.data.instances.length ? <ul className="ctf-instance-list">{resource.data.instances.map((instance) => <li key={instance.id}>
