@@ -1,7 +1,4 @@
 .judge-page { min-width: 0; }
-.judge-tabs { display: flex; gap: 24px; border-bottom: 1px solid #e5e5e5; margin-bottom: 28px; }
-.judge-tabs a { padding: 12px 0; color: #737373; text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; }
-.judge-tabs a.active { color: #222; font-weight: 700; border-color: #222; }
 .judge-search { display: flex; align-items: center; gap: 12px; margin: 24px 0 12px; font-size: 13px; }
 .judge-search input, .judge-submit select { padding: 9px 12px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; font: inherit; }
 .judge-table-wrap { overflow-x: auto; }
@@ -51,3 +48,42 @@
 .judge-code-layers :is(.hljs-built_in, .hljs-type) { color: #4ec9b0; }
 .judge-code-layers :is(.hljs-params, .hljs-variable, .hljs-attr) { color: #9cdcfe; }
 .judge-code-layers .hljs-meta { color: #569cd6; }
+
+/* 문제 상세: 제목 → 제한 표 → 밑줄 포인트가 있는 섹션 제목(문제·예제) 순서. */
+.judge-back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; color: #737373; font-size: 13px; text-decoration: none; }
+.judge-back-link:hover { color: #222; }
+.judge-problem-title { margin: 0 0 14px; color: #1f2328; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+.judge-info-table { width: 100%; margin: 0 0 28px; border-collapse: collapse; font-size: 12px; text-align: left; }
+.judge-info-table th { padding: 10px 8px; border-bottom: 1px solid #d9dce0; color: #3f454c; font-weight: 700; }
+.judge-info-table td { padding: 10px 8px; border-bottom: 1px solid #ececec; color: #555b62; }
+.judge-section-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; color: #1f2328; font-size: 18px; font-weight: 600; }
+.judge-statement { margin-bottom: 28px; }
+.judge-statement .wmde-markdown { font-size: 14px; line-height: 1.75; }
+.judge-statement .wmde-markdown :is(h1, h2, h3) { margin: 28px 0 10px; padding-bottom: 0; border-bottom: 0; font-size: 18px; font-weight: 600; }
+.judge-statement .wmde-markdown :is(h1, h2, h3) .anchor { display: none; }
+.judge-examples { gap: 24px; margin-bottom: 20px; }
+.judge-sample .judge-section-title { font-size: 16px; }
+.judge-copy { padding: 0; border: 0; background: none; color: #3f86c7; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.judge-copy:hover { color: #1f5f99; }
+.judge-sample pre { margin: 0; padding: 12px 14px; border: 1px solid #e3e5e8; border-radius: 4px; background: #f5f6f7; font-size: 14px; }
+@media (max-width: 640px) { .judge-problem-title { font-size: 20px; } .judge-info-table { font-size: 11px; } }
+
+/* 언어 선택은 편집기 상단 바에서 고르고, 메뉴는 살짝 커지며 나타난다. */
+.judge-code-toolbar { align-items: center; padding-block: 6px; }
+.coala-app .judge-code-toolbar .judge-language-select.custom-select { height: 28px !important; min-height: 28px !important; border: 1px solid #444 !important; border-radius: 6px; background: #2f2f2f; color: #e5e5e5; }
+.coala-app .judge-code-toolbar .judge-language-select.custom-select:hover { border-color: #666 !important; }
+.coala-app .judge-code-toolbar .judge-language-select > .select-control-trigger { height: 26px !important; min-height: 26px !important; font-family: inherit !important; font-size: 12px !important; font-weight: 500; color: #e5e5e5; }
+.coala-app .judge-code-toolbar .judge-language-select .select-control-trigger svg { color: #a3a3a3; }
+.coala-app .judge-code-toolbar .judge-language-select .select-control-menu { min-width: 140px; border-color: #3b3b3b; background: #262626; box-shadow: 0 12px 32px #0006; transform-origin: top right; animation: judge-menu-in 160ms cubic-bezier(.2,.8,.2,1); }
+.coala-app .judge-code-toolbar .judge-language-select .select-control-option { color: #cfcfcf; font-family: inherit; }
+.coala-app .judge-code-toolbar .judge-language-select .select-control-option.is-highlighted { background: #383838; color: #fff; }
+.coala-app .judge-code-toolbar .judge-language-select .select-control-option[aria-selected=true] { color: #fff; font-weight: 600; }
+@keyframes judge-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .coala-app .judge-code-toolbar .judge-language-select .select-control-menu { animation: none; } }
+.judge-code-editor { overflow: visible; }
+.judge-code-toolbar { border-radius: 10px 10px 0 0; }
+.judge-code-layers { overflow: hidden; border-radius: 0 0 10px 10px; }
+
+/* 제출 버튼은 맨 오른쪽, 안내 문구가 있으면 왼쪽에 둔다. */
+.judge-submit-row { justify-content: flex-end; }
+.judge-submit-row > span { order: -1; margin-right: auto; }

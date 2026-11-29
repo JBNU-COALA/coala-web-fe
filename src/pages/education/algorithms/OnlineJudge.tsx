@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { useAuth } from '../../../shared/auth/AuthContext'
 import { RequireAuth } from '../../../shared/auth/RequireAuth'
@@ -11,16 +11,19 @@ import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { judgeApi, verdictText, type JudgeSubmission } from './api'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
+import { JudgeSample } from './JudgeSample'
+import { SelectControl, type SelectControlOption } from '../../../shared/ui/SelectControl'
 import './judge.css'
 
 const base = '/education/algorithms'
+const languageLabel: Record<string, string> = { python: 'Python 3', javascript: 'JavaScript', cpp17: 'C++17' }
+const languageOptions: SelectControlOption<'python' | 'javascript' | 'cpp17'>[] = [
+  { value: 'python', label: 'Python 3' }, { value: 'javascript', label: 'JavaScript' }, { value: 'cpp17', label: 'C++17' },
+]
 export function AlgorithmsPage() {
   const { user } = useAuth()
   return <div className="judge-page">
-    <nav className="judge-tabs" aria-label="알고리즘 메뉴">
-      <NavLink to={base} end>문제</NavLink><NavLink to={`${base}/submissions`}>내 제출</NavLink><NavLink to={`${base}/courses`}>학습 자료</NavLink>
-    </nav>
-    <Routes><Route index element={<Problems />} /><Route path="problems/:id" element={<Problem />} />
+    <Routes><Route index element={<Navigate to="problems" replace />} /><Route path="problems" element={<Problems />} /><Route path="problems/:id" element={<Problem />} />
       <Route path="submissions" element={<RequireAuth><History key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
     <footer className="judge-attribution">채점 엔진 DMOJ · <a href="/api/education/algorithms/source.tar.gz">오픈소스 및 수정 소스 다운로드</a></footer>
   </div>
@@ -73,26 +76,32 @@ function ProblemSolve({ id }: { id: string }) {
     finally { setBusy(false) }
   }
   return <>
-    <Link className="education-text-link" to={base}>← 문제 목록</Link>
+    <Link className="judge-back-link" to={`${base}/problems`}>← 문제 목록</Link>
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <article className="judge-problem">
-      <div className="education-list-heading"><h2>{resource.data.id}. {resource.data.title}</h2></div>
-      <div className="judge-limits"><span>시간 제한 {resource.data.timeLimitMs / 1000}초</span><span>메모리 제한 {resource.data.memoryLimitMb}MB</span></div>
-      <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(resource.data.statement)} skipHtml /></div>
+      <h2 className="judge-problem-title">{resource.data.id}. {resource.data.title}</h2>
+      <table className="judge-info-table">
+        <thead><tr><th scope="col">시간 제한</th><th scope="col">메모리 제한</th><th scope="col">지원 언어</th></tr></thead>
+        <tbody><tr><td>{resource.data.timeLimitMs / 1000}초</td><td>{resource.data.memoryLimitMb} MB</td><td>{resource.data.languages.map((code) => languageLabel[code] ?? code).join(', ') || '-'}</td></tr></tbody>
+      </table>
+      <section className="judge-statement">
+        <h3 className="judge-section-title">문제</h3>
+        <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(resource.data.statement)} skipHtml /></div>
+      </section>
       {resource.data.samples.map((sample, i) => <div className="judge-examples" key={i}>
-        <section><h3>예제 입력 {i + 1}</h3><pre>{sample.input}</pre></section>
-        <section><h3>예제 출력 {i + 1}</h3><pre>{sample.output}</pre></section>
+        <JudgeSample title={`예제 입력 ${i + 1}`} value={sample.input} />
+        <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
       <section className="judge-submit"><h3>코드 제출</h3>
-        <label>언어<select value={language} disabled={busy} onChange={(e) => setLanguage(e.target.value as keyof typeof starters)}><option value="python">Python 3</option><option value="javascript">JavaScript</option><option value="cpp17">C++17</option></select></label>
         <JudgeCodeEditor value={sources[language]} language={language === 'cpp17' ? 'cpp' : language}
           filename={language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'main.cpp'} disabled={busy}
-          onChange={(source) => setSources((value) => ({ ...value, [language]: source }))} />
+          onChange={(source) => setSources((value) => ({ ...value, [language]: source }))}
+          toolbarEnd={<SelectControl<keyof typeof starters> label="제출 언어" className="judge-language-select" value={language} disabled={busy}
+            options={languageOptions} onChange={setLanguage} />} />
         {!supported && <p className="education-muted">이 문제의 채점 서버는 선택한 언어를 아직 지원하지 않습니다. 코드 작성은 가능하며, 제출하려면 지원하는 언어를 선택해 주세요.</p>}
         <div className="judge-submit-row">{isLoggedIn && user?.verified
           ? <button className="judge-submit-button" disabled={busy || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '채점 중…' : '제출'}</button>
-          : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}
-          {isLoggedIn && user?.verified && <span>정답과 불필요한 안내 문구를 함께 출력하지 마세요.</span>}</div>
+          : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}</div>
         {error && <p role="alert" className="education-message">{error}</p>}
         {busy && <p role="status">코드를 컴파일하고 테스트하고 있습니다. 잠시 기다려 주세요.</p>}
         {result && <div role="status" className={`judge-result ${result.verdict === 'ACCEPTED' ? 'accepted' : ''}`}><strong>{verdictText[result.verdict] ?? result.verdict}</strong>

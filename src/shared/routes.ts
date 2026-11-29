@@ -12,7 +12,12 @@ export const routes = {
       scoreboard: '/education/hacking/scoreboard',
       instances: '/education/hacking/instances',
     },
-    algorithms: { root: '/education/algorithms' },
+    algorithms: {
+      root: '/education/algorithms',
+      problems: '/education/algorithms/problems',
+      submissions: '/education/algorithms/submissions',
+      courses: '/education/algorithms/courses',
+    },
     jupyter: { root: '/education/jupyter' },
   },
   community: {

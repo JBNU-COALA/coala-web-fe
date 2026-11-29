@@ -135,9 +135,10 @@ describe('database-backed education', () => {
     expect(client.delete).toHaveBeenCalledWith('/jupyter/api/session')
   })
   it('keeps algorithms separate and displays the database empty state', async () => {
-    renderAt('/education/algorithms')
+    const view = renderAt('/education/algorithms')
     await screen.findByText('등록된 문제가 없습니다.')
-    fireEvent.click(screen.getByRole('link', { name: '학습 자료' }))
+    view.unmount()
+    renderAt('/education/algorithms/courses')
     await screen.findByText('등록된 과정이 없습니다.')
     expect(screen.getByRole('heading', { name: '알고리즘', level: 1 })).toBeTruthy()
     expect(vi.mocked(client.get).mock.calls.some(([path]) => path?.includes('/hacking/'))).toBe(false)

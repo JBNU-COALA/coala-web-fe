@@ -120,7 +120,14 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
         { id: 'hacking-instances', label: '내 실습 환경', icon: 'server', path: routes.education.hacking.instances },
       ],
     },
-    { id: 'education-algorithms', label: '알고리즘', icon: 'list', path: routes.education.algorithms.root },
+    {
+      id: 'education-algorithms', label: '알고리즘', icon: 'list', path: routes.education.algorithms.root,
+      children: [
+        { id: 'algorithms-problems', label: '문제', icon: 'file', path: routes.education.algorithms.problems },
+        { id: 'algorithms-submissions', label: '내 제출', icon: 'list', path: routes.education.algorithms.submissions },
+        { id: 'algorithms-courses', label: '학습 자료', icon: 'book', path: routes.education.algorithms.courses },
+      ],
+    },
     { id: 'education-jupyter', label: 'Jupyter 노트북', icon: 'file', path: routes.education.jupyter.root },
   ],
   about: [

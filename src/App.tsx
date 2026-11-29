@@ -499,6 +499,9 @@ function AppSession() {
       }
     }
 
+    // 문제 상세(/problems/:id)에서도 '문제' 메뉴를 활성으로 둔다.
+    if (targetPath === routes.education.algorithms.problems) return location.pathname.startsWith(targetPath)
+
     if (targetPath.startsWith('/archive')) {
       if (targetPath === routes.archive.labs) return location.pathname === routes.archive.root || location.pathname.startsWith(routes.archive.labs)
       if (targetPath === routes.archive.agents) return location.pathname.startsWith(routes.archive.agents) || location.pathname.startsWith('/archive/skills')
