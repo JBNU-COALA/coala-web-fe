@@ -32,13 +32,35 @@ it('starts the problem environment, exposes its connection, and stops it from th
   expect(api.stop).toHaveBeenCalledWith('web-one')
 })
 
-it('sends users to their current environment instead of starting a second problem', async () => {
+it('switches problems in place only after confirmation and successful old-environment stop', async () => {
+  const api = createCtfApi()
+  let instances = [{ ...instance, challenge_id: 'another' }]
+  vi.spyOn(api, 'instances').mockImplementation(async () => ({ instances }))
+  let stopped!: (value: { ok: boolean }) => void
+  vi.spyOn(api, 'stop').mockImplementation(() => new Promise(resolve => { stopped = resolve }))
+  vi.spyOn(api, 'launch').mockImplementation(async () => { instances = [instance]; return { instance } })
+  render(<MemoryRouter><ChallengeEnvironment api={api} session={session} challenge={challenge} /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: '기존 환경 종료 후 이 문제 시작' }))
+  expect(screen.queryByRole('button', { name: '실습환경 시작' })).toBeNull()
+  expect(api.launch).not.toHaveBeenCalled()
+  expect(api.stop).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: '종료하고 이 문제 시작' }))
+  expect(api.stop).toHaveBeenCalledWith('another')
+  expect(api.launch).not.toHaveBeenCalled()
+  stopped({ ok: true })
+  await screen.findByRole('button', { name: '실습환경 종료' })
+  expect(api.launch).toHaveBeenCalledWith('web-one')
+})
+
+it('does not launch a replacement when the previous environment cannot be stopped', async () => {
   const api = createCtfApi()
   vi.spyOn(api, 'instances').mockResolvedValue({ instances: [{ ...instance, challenge_id: 'another' }] })
+  vi.spyOn(api, 'stop').mockRejectedValue(new Error('unavailable'))
   vi.spyOn(api, 'launch')
   render(<MemoryRouter><ChallengeEnvironment api={api} session={session} challenge={challenge} /></MemoryRouter>)
-  expect((await screen.findByRole('link', { name: '내 실습환경 관리' })).getAttribute('href')).toBe('/education/hacking/instances')
-  expect(screen.queryByRole('button', { name: '실습환경 시작' })).toBeNull()
+  fireEvent.click(await screen.findByRole('button', { name: '기존 환경 종료 후 이 문제 시작' }))
+  fireEvent.click(screen.getByRole('button', { name: '종료하고 이 문제 시작' }))
+  await screen.findByRole('alert')
   expect(api.launch).not.toHaveBeenCalled()
 })
 
@@ -52,7 +74,9 @@ it('shows a login action to guests without requesting private environments', asy
 it('explains static problems without offering a fake runtime', async () => {
   const api = createCtfApi(); vi.spyOn(api, 'instances')
   render(<MemoryRouter><ChallengeEnvironment api={api} session={session} challenge={{ ...challenge, type: 'static', instance: { ...challenge.instance, required: false } }} /></MemoryRouter>)
-  expect(screen.getByText(/별도의 실습환경이 필요 없는 문제/)).toBeTruthy()
+  expect(screen.getByText('실습환경 생성 불필요')).toBeTruthy()
+  expect(screen.getByRole('link', { name: '문제 내용 확인' }).getAttribute('href')).toBe('#ctf-problem')
+  expect(screen.queryByRole('link', { name: '내 실습환경' })).toBeNull()
   expect(screen.queryByRole('button', { name: '실습환경 시작' })).toBeNull()
   await waitFor(() => expect(api.instances).not.toHaveBeenCalled())
 })

@@ -133,6 +133,12 @@
 .ctf-environment-badge { border-radius: 20px; padding: 4px 8px; background: var(--surface-tertiary, #f3f4f4); color: var(--text-muted); font-size: 11px; font-weight: 600; }
 .ctf-environment-badge.is-running { background: #e7f5ed; color: #176940; }
 .ctf-environment-copy { margin: 0 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.ctf-environment-problem { margin: 0 0 10px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.ctf-problem-mode { display: grid; gap: 4px; }
+.ctf-problem-mode small { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+.ctf-file-guide-label { display: block; margin-bottom: 12px; font-size: 14px; color: #245b47; }
+.ctf-file-guide-steps { margin: 0 0 20px; padding-left: 18px; font-size: 12px; line-height: 1.8; color: var(--text-secondary); }
+.ctf-detail-section[id] { scroll-margin-top: 90px; }
 .ctf-environment-spec { display: grid; gap: 10px; padding: 16px 0; margin: 0 0 18px; border-block: 1px solid var(--border-default); font-size: 12px; }
 .ctf-environment-spec > div { display: flex; justify-content: space-between; gap: 12px; }
 .ctf-environment-spec dt { color: var(--text-muted); }

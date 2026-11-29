@@ -1,13 +1,25 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { ChallengeDetail } from './ChallengePages'
+import { ChallengeDetail, ChallengeList } from './ChallengePages'
 import { createCtfApi } from './api'
 import { CtfHint } from './CtfHint'
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) { this.setAttribute('open', '') })
   HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.removeAttribute('open') })
+})
+
+it.each(['dynamic', 'static'])('filters problem selection by %s environment requirement', async (mode) => {
+  const api = createCtfApi()
+  vi.spyOn(api, 'challenges').mockResolvedValue({ count: 2, challenges: [
+    { id: 'server', title: '서버 문제', category: 'web', difficulty: 'easy', points: 30, type: 'dynamic', solved: false },
+    { id: 'file', title: '파일 문제', category: 'crypto', difficulty: 'easy', points: 30, type: 'static', solved: false },
+  ] })
+  render(<MemoryRouter initialEntries={[`/challenges?mode=${mode}`]}><ChallengeList api={api} session={null} /></MemoryRouter>)
+  await screen.findByRole('link', { name: mode === 'dynamic' ? '서버 문제' : '파일 문제' })
+  expect(screen.queryByRole('link', { name: mode === 'dynamic' ? '파일 문제' : '서버 문제' })).toBeNull()
+  expect(screen.getByText(mode === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요')).toBeTruthy()
 })
 
 it('keeps hint content mounted during opening and closing', () => {

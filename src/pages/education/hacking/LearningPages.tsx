@@ -111,12 +111,12 @@ function AuthenticatedInstances({ api }: CtfWorkspace) {
   }
   return <>
     <div className="ctf-view-heading"><h2>내 실습 환경</h2><button type="button" className="education-icon-button" aria-label="실습 환경 새로고침" title="새로고침" onClick={() => setRevision((value) => value + 1)}><Icon name="refresh" size={18} /></button></div>
-    <p className="education-muted">계정당 1개까지 실행할 수 있습니다. <Link to={routes.education.hacking.challenges}>문제 페이지</Link>에서 환경을 시작하고, 여기에서 접속하거나 종료하세요.</p>
+    <p className="education-muted">실습환경은 <Link to={`${routes.education.hacking.challenges}?mode=dynamic`}>서버 실습 문제</Link> 안의 생성 버튼으로 시작합니다. 파일·자료 분석 문제는 환경 생성이 필요 없습니다. 이곳에서는 실행 중인 환경을 확인하고 관리할 수 있습니다.</p>
     {error && <p role="alert" className="education-message">{error}</p>}
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {resource.data && (resource.data.instances.length ? <ul className="ctf-instance-list">{resource.data.instances.map((instance) => <li key={instance.id}>
       <Link to={routes.education.hacking.challenge(instance.challenge_id)}>{instance.challenge_id}</Link><CtfInstancePanel instance={instance} />
       <button type="button" className="education-button" disabled={!!busy} onClick={() => stop(instance.challenge_id)}><Icon name="close" size={16} />{busy === instance.challenge_id ? '종료 중...' : '환경 종료'}</button>
-    </li>)}</ul> : <EducationEmptyState icon="server" title="실행 중인 실습 환경이 없습니다." />)}
+    </li>)}</ul> : <><EducationEmptyState icon="server" title="실행 중인 실습 환경이 없습니다." /><Link className="education-button is-primary" to={`${routes.education.hacking.challenges}?mode=dynamic`}>실습환경을 생성할 문제 선택</Link></>)}
   </>
 }

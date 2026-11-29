@@ -24,6 +24,7 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
   const category = params.get('category') ?? 'all'
   const difficulty = params.get('difficulty') ?? 'all'
   const solved = params.get('solved') ?? 'all'
+  const mode = params.get('mode') ?? 'all'
   const [revision, setRevision] = useState(0)
   const resource = useCtfResource(api.challenges, revision)
   const updateFilter = (key: string, value: string) => setParams((current) => {
@@ -33,6 +34,7 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
   }, { replace: true })
   const all = resource.data?.challenges ?? []
   const visible = all.filter((item) => (category === 'all' || item.category === category) &&
+    (mode === 'all' || item.type === mode) &&
     (difficulty === 'all' || item.difficulty === difficulty) &&
     (!session || solved === 'all' || (solved === 'solved' ? item.solved : !item.solved)) &&
     `${item.title} ${item.id} ${categoryLabels[item.category] ?? item.category}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -46,14 +48,15 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
     <ListingControls label="CTF 문제 검색" search={<SearchField value={query} onChange={(value) => updateFilter('q', value)} placeholder="문제 이름 검색" />}>
       <SelectControl value={category} onChange={(value) => updateFilter('category', value)} label="문제 분야" options={[{ value: 'all', label: '전체 분야' }, ...Object.entries(categoryLabels).map(([value, label]) => ({ value, label }))]} />
       <SelectControl value={difficulty} onChange={(value) => updateFilter('difficulty', value)} label="난이도" options={[{ value: 'all', label: '전체 난이도' }, ...Object.entries(difficultyLabels).map(([value, label]) => ({ value, label }))]} />
+      <SelectControl value={mode} onChange={(value) => updateFilter('mode', value)} label="풀이 방식" options={[{ value: 'all', label: '전체 풀이 방식' }, { value: 'dynamic', label: '서버 실습 · 환경 생성' }, { value: 'static', label: '파일·자료 분석 · 환경 불필요' }]} />
       {session && <SelectControl value={solved} onChange={(value) => updateFilter('solved', value)} label="해결 상태" options={[{ value: 'all', label: '전체 상태' }, { value: 'solved', label: '해결' }, { value: 'unsolved', label: '미해결' }]} />}
     </ListingControls>
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {resource.data && <>
-      {visible.length ? <div ref={revealRef} className="ctf-table-scroll"><table className="ctf-table"><thead><tr><th>문제</th><th>분야</th><th>난이도</th><th>점수</th><th>유형</th><th>상태</th></tr></thead><tbody key={pagination.page} className="ctf-challenge-page">
+      {visible.length ? <div ref={revealRef} className="ctf-table-scroll"><table className="ctf-table"><thead><tr><th>문제</th><th>분야</th><th>난이도</th><th>점수</th><th>풀이 방식</th><th>상태</th></tr></thead><tbody key={pagination.page} className="ctf-challenge-page">
         {pagination.pageItems.map((challenge) => <tr key={challenge.id} className="ctf-challenge-row">
           <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link></td>
-          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '인스턴스' : '정적'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? '해결' : session ? '미해결' : '—'}</span></td>
+          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td><span className="ctf-problem-mode">{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}<small>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? '해결' : session ? '미해결' : '—'}</span></td>
         </tr>)}
       </tbody></table></div> : <EducationEmptyState icon="search" title={all.length ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'} />}
       <Pagination {...pagination} onChange={pagination.setPage} />
@@ -104,8 +107,8 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
       <div className="ctf-detail-layout">
       <ChallengeEnvironment api={api} session={session} challenge={challenge} />
       <div className="ctf-detail-main">
-      <section className="ctf-detail-section"><h3>문제</h3><div className="ctf-description">{challenge.description}</div></section>
-      {challenge.files.length > 0 && <section className="ctf-detail-section"><h3>첨부 파일</h3><ul className="ctf-file-list">{challenge.files.map((file) => {
+      <section className="ctf-detail-section" id="ctf-problem"><h3>문제</h3><div className="ctf-description">{challenge.description}</div></section>
+      {challenge.files.length > 0 && <section className="ctf-detail-section" id="ctf-files"><h3>첨부 파일</h3><ul className="ctf-file-list">{challenge.files.map((file) => {
         const href = ctfFileUrl(file.url)
         return <li key={file.name}>{href ? <a href={href} download rel="noreferrer"><Icon name="file-color" size={16} />{file.name}</a> : <span>{file.name} · 다운로드 경로 확인 필요</span>}<span>{(file.size / 1024).toFixed(1)} KB</span></li>
       })}</ul></section>}
