@@ -215,3 +215,37 @@
   .coala-app .coala-content--recruit .recruit-listing-meta .recruit-capacity { flex-basis: 100%; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .coala-app .coala-content--recruit .recruit-listing-card { transition: none; } .coala-app .coala-content--recruit .recruit-listing-card:hover { transform: none; } }
+/* 게이지는 한 줄을 따로 쓰고, 그 아래 날짜·조회수·작성자를 한 행으로 둔다. */
+.coala-app .coala-content--recruit .recruit-listing-body > .recruit-capacity { max-width: 320px; margin-top: 6px; }
+.coala-app .coala-content--recruit .recruit-listing-meta { margin-top: 2px; }
+.coala-app .coala-content--recruit .recruit-listing-meta .recruit-listing-date { margin-left: 0; }
+.coala-app .coala-content--recruit .recruit-listing-author { display: inline-flex; align-items: center; gap: 6px; color: #6f757c; }
+.coala-app .coala-content--recruit .recruit-listing-author .character-avatar { width: 20px; height: 20px; flex-shrink: 0; }
+.coala-app .coala-content--recruit .recruit-listing-meta > * + *::before { content: ''; display: inline-block; width: 1px; height: 10px; margin-right: 14px; background: #e2e4e7; vertical-align: middle; }
+.coala-app .coala-content--recruit .recruit-listing-meta { column-gap: 0; }
+.coala-app .coala-content--recruit .recruit-listing-meta > * + * { margin-left: 14px; }
+@media (max-width: 640px) { .coala-app .coala-content--recruit .recruit-listing-body > .recruit-capacity { max-width: none; } }
+/* 기술 스택: 로고가 들어간 흰색 라운드 배지 */
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-tech-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 9px; border: 1px solid #e3e6e9; border-radius: 999px; background: #fff; color: #3f454c; font-size: 12px; font-weight: 600; box-shadow: 0 1px 2px #1b26300a; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-tech-chip img { width: 16px; height: 16px; flex-shrink: 0; object-fit: contain; }
+
+/* 상세 레이아웃 정리: 제목 → 요약 → 메타 → 정보 표 순서로 간격을 일정하게 둔다. */
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-title { font-size: 26px; line-height: 1.35; letter-spacing: -0.025em; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-summary { margin-top: 10px; color: #5f656c; font-size: 14px; line-height: 1.7; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-meta { margin-top: 14px; color: #9aa0a6; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts { display: grid; gap: 0; margin: 22px 0 0; padding: 4px 18px; border: 1px solid #eceef0; border-radius: 12px; background: #fafbfb; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 16px; padding: 12px 0; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-row + .recruit-facts-row { border-top: 1px solid #eef0f2; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts dt { margin: 0; padding-top: 2px; color: #8a8f96; font-size: 12px; font-weight: 600; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts dd { margin: 0; color: #24282c; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-stack .recruit-tech-chip { padding-block: 4px; font-size: 12px; }
+/* 모집 소개는 작성자가 넣은 줄바꿈을 살린다. */
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-content-para { white-space: pre-line; color: #33383d; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-process-section { margin-top: 24px; padding-top: 20px; border-top: 1px dashed #e5e7ea; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-process-label { margin: 0 0 10px; color: #3f454c; font-size: 14px; font-weight: 700; }
+@media (max-width: 640px) {
+  .coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-title { font-size: 21px; }
+  .coala-app .coala-content--recruit.recruit-detail-page .recruit-facts { padding-inline: 14px; }
+  .coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-row { grid-template-columns: 1fr; gap: 6px; }
+}

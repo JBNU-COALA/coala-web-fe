@@ -1,5 +1,6 @@
 import type { RecruitApplication, RecruitItem } from '../../shared/api/recruits'
 import { extractFirstContentImage, toPlainContentPreview } from '../../shared/contentPreview'
+import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { Icon } from '../../shared/ui/Icon'
 import { RecruitCapacityGauge } from './RecruitCapacityGauge'
 import { applicationStatusLabel } from './useRecruitApplications'
@@ -39,14 +40,17 @@ export function RecruitCard({ item, variant, categoryLabel, application, onSelec
         <div className="recruit-listing-top">
           <span className={`recruit-listing-pill recruit-listing-pill--${pill.tone}`}>{pill.label}</span>
           <span className="recruit-listing-pill recruit-listing-pill--category">{categoryLabel}</span>
-          <time className="recruit-listing-date" dateTime={item.createdAt}>{item.createdAt}</time>
         </div>
         <strong className="recruit-listing-title">{item.title}</strong>
         {summary && <p className="recruit-listing-summary">{summary}</p>}
+        <RecruitCapacityGauge current={item.currentMembers} max={item.maxMembers} />
         <div className="recruit-listing-meta">
-          <RecruitCapacityGauge current={item.currentMembers} max={item.maxMembers} />
+          <time className="recruit-listing-date" dateTime={item.createdAt}>{item.createdAt}</time>
           <span className="recruit-listing-stat" aria-label={`조회 ${item.views}`}><Icon name="eye" size={14} />{item.views.toLocaleString()}</span>
-          <span className="recruit-listing-author">{author}</span>
+          <span className="recruit-listing-author">
+            <CharacterAvatar name={author} seed={item.authorId ?? item.id} size="xs" />
+            {author}
+          </span>
           {variant === 'managed' && (
             <button type="button" className="recruit-listing-action" onClick={() => onSelect(item.id)}>관리</button>
           )}

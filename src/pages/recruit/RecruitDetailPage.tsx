@@ -20,6 +20,7 @@ import { routes } from '../../shared/routes'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
 import './recruit-workspace.css'
 import { RecruitEditForm } from './RecruitEditForm'
+import { RecruitFacts } from './RecruitFacts'
 
 type RecruitDetailPageProps = {
   recruitId: string
@@ -185,30 +186,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
               </span>
             </p>
 
-            <dl className="recruit-detail-facts" aria-label="모집 정보">
-              <div className="recruit-detail-fact">
-                <dt>모집 분야</dt>
-                <dd>{item.roles.map((role) => role.label).join(', ')}</dd>
-              </div>
-              <div className="recruit-detail-fact">
-                <dt>진행 방식</dt>
-                <dd>{item.meetingType}</dd>
-              </div>
-              <div className="recruit-detail-fact">
-                <dt>예상 기간</dt>
-                <dd>{item.expectedDuration}</dd>
-              </div>
-              <div className="recruit-detail-fact recruit-detail-fact--stack">
-                <dt>기술 스택</dt>
-                <dd className="recruit-tech-stack">
-                  {item.techStack.map((tech) => (
-                    <span key={tech} className="recruit-tech-chip">
-                      {tech}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            </dl>
+            <RecruitFacts item={item} />
           </article>
 
           <article className="recruit-detail-card recruit-content-card recruit-detail-section-card">
