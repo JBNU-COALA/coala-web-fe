@@ -276,3 +276,21 @@
   .ctf-launch-progress-track > span { transition: none; }
   .ctf-launch-progress-track > span::after { animation: none; }
 }
+/* 실행 중 액션: 왼쪽 작은 종료 버튼, 오른쪽 열기 버튼. */
+.ctf-instance-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.coala-app .ctf-instance-actions .ctf-open-button { flex: 1 1 auto; }
+.coala-app .ctf-stop-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 12px; border: 1px solid #dcdfe3; border-radius: 8px; background: #fff; color: #555b62; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; animation: ctf-fade-up 260ms ease-out both; transition: border-color 150ms, color 150ms; }
+.coala-app .ctf-stop-button:hover:not(:disabled) { border-color: #9aa0a6; color: #1f2328; }
+.coala-app .ctf-stop-button:disabled { opacity: .55; cursor: wait; }
+@media (prefers-reduced-motion: reduce) { .coala-app .ctf-stop-button { animation: none; } }
+
+/* ? 도움말: 올리거나 누르면 말풍선이 살짝 커지며 나타난다. */
+.ctf-instance-title { display: inline-flex; align-items: center; gap: 6px; }
+.ctf-help { position: relative; display: inline-flex; }
+.coala-app .ctf-help-trigger { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 1px solid #c9cdd2; border-radius: 50%; background: #fff; color: #7a8088; font: 700 10px/1 inherit; cursor: help; transition: border-color 150ms, color 150ms; }
+.coala-app .ctf-help-trigger:hover, .ctf-help.is-open .ctf-help-trigger { border-color: #1f2328; color: #1f2328; }
+.coala-app .ctf-help-trigger:focus-visible { outline: 2px solid #737373; outline-offset: 2px; }
+.ctf-help-bubble { position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%; width: 220px; padding: 10px 12px; border-radius: 10px; background: #1f2328; color: #f5f5f5; box-shadow: 0 10px 28px #0003; font-size: 11px; font-weight: 400; line-height: 1.6; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-50%, -4px) scale(.96); transform-origin: top center; transition: opacity 160ms ease, transform 200ms cubic-bezier(.2,.8,.2,1), visibility 160ms; }
+.ctf-help-bubble::before { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; background: #1f2328; transform: translateX(-50%) rotate(45deg); }
+.ctf-help:hover .ctf-help-bubble, .ctf-help:focus-within .ctf-help-bubble, .ctf-help.is-open .ctf-help-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+@media (prefers-reduced-motion: reduce) { .ctf-help-bubble { transition: none; } }
