@@ -86,7 +86,7 @@ describe('post detail request boundaries', () => {
     fireEvent.click(screen.getByRole('button', { name: '신고 접수' }))
     await screen.findByText('신고가 접수되었습니다.')
     expect(moderationApi.report).toHaveBeenCalledWith({ targetType: 'POST', targetId: 1, reasonType: 'OTHER', reasonDetail: '스팸 게시글입니다.' })
-    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it.each(['invalid', '0-2', '1-0', '1-2-extra', 'Infinity-1', '1-2.5'])('rejects invalid route %s without fetching', (postId) => {

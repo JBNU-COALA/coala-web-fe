@@ -17,8 +17,16 @@ export function createCtfApi() {
     scoreboard: (signal?: AbortSignal) => get<{ scoreboard: CtfScore[] }>('/scoreboard', signal),
     instances: (signal?: AbortSignal) => get<{ instances: CtfInstance[] }>('/instances', signal),
     submit: (id: string, flag: string) => post<{ correct: boolean; solved?: boolean; already_solved?: boolean }>('/submit', { challenge_id: id, flag }),
-    launch: (id: string) => post<{ instance: CtfInstance }>(`/launch/${encodeURIComponent(id)}`, {}),
-    stop: (id: string) => post<{ ok: boolean }>(`/stop/${encodeURIComponent(id)}`, {}),
+    launch: async (id: string) => {
+      const result = await post<{ instance: CtfInstance }>(`/launch/${encodeURIComponent(id)}`, {})
+      window.dispatchEvent(new Event('coala:practice-changed'))
+      return result
+    },
+    stop: async (id: string) => {
+      const result = await post<{ ok: boolean }>(`/stop/${encodeURIComponent(id)}`, {})
+      window.dispatchEvent(new Event('coala:practice-changed'))
+      return result
+    },
   }
 }
 export type CtfApi = ReturnType<typeof createCtfApi>

@@ -9,7 +9,8 @@ import { Pagination } from '../../../shared/ui/Pagination'
 import { usePagination } from '../../../shared/ui/usePagination'
 import type { CtfWorkspace } from './HackingPage'
 import { ctfErrorMessage, ctfFileUrl } from './api'
-import { CtfInstancePanel, CtfResourceState } from './CtfUi'
+import { CtfResourceState } from './CtfUi'
+import { ChallengeEnvironment } from './ChallengeEnvironment'
 import { categoryLabels, difficultyLabels } from './labels'
 import { useCtfResource } from './useCtfResource'
 import { EducationEmptyState } from '../EducationEmptyState'
@@ -70,12 +71,11 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
   const load = useCallback((signal: AbortSignal) => api.challenge(id, signal), [api, id])
   const resource = useCtfResource(load, revision)
   const [flag, setFlag] = useState('')
-  const [busy, setBusy] = useState<'submit' | 'launch' | 'stop' | null>(null)
+  const [busy, setBusy] = useState<'submit' | null>(null)
   const [feedback, setFeedback] = useState<{ message: string; correct?: boolean } | null>(null)
   const [resultOpen, setResultOpen] = useState(false)
   const [solved, setSolved] = useState(false)
   const challenge = resource.data?.challenge
-  const instance = resource.data?.instance
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!session || busy || !flag.trim()) return
@@ -86,13 +86,6 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
       setResultOpen(true)
       if (result.correct || result.already_solved) { setSolved(true); setFlag(''); setRevision((value) => value + 1) }
     } catch (error) { setFeedback({ message: ctfErrorMessage(error) }) }
-    finally { setBusy(null) }
-  }
-  const controlInstance = async (action: 'launch' | 'stop') => {
-    if (!session || busy) return
-    setBusy(action); setFeedback(null)
-    try { await api[action](id); setRevision((value) => value + 1) }
-    catch (error) { setFeedback({ message: ctfErrorMessage(error) }) }
     finally { setBusy(null) }
   }
   return <>
@@ -108,18 +101,15 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
     {challenge && <article className="ctf-challenge-detail">
       <div className="ctf-view-heading"><h2>{challenge.title}</h2><span>{challenge.solved || solved ? '해결 완료' : `${challenge.points}점`}</span></div>
       <dl className="ctf-metadata"><div><dt>분야</dt><dd>{categoryLabels[challenge.category] ?? challenge.category}</dd></div><div><dt>난이도</dt><dd>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</dd></div><div><dt>출제</dt><dd>{challenge.author}</dd></div><div><dt>해결</dt><dd>{challenge.solve_count}명</dd></div></dl>
+      <div className="ctf-detail-layout">
+      <ChallengeEnvironment api={api} session={session} challenge={challenge} />
+      <div className="ctf-detail-main">
       <section className="ctf-detail-section"><h3>문제</h3><div className="ctf-description">{challenge.description}</div></section>
       {challenge.files.length > 0 && <section className="ctf-detail-section"><h3>첨부 파일</h3><ul className="ctf-file-list">{challenge.files.map((file) => {
         const href = ctfFileUrl(file.url)
         return <li key={file.name}>{href ? <a href={href} download rel="noreferrer"><Icon name="file-color" size={16} />{file.name}</a> : <span>{file.name} · 다운로드 경로 확인 필요</span>}<span>{(file.size / 1024).toFixed(1)} KB</span></li>
       })}</ul></section>}
       {challenge.hints.length > 0 && <section className="ctf-detail-section"><h3>힌트</h3>{challenge.hints.map((hint, index) => <CtfHint key={index} hint={hint} number={index + 1} />)}</section>}
-      {challenge.instance.required && <section className="ctf-detail-section"><h3>실습 환경</h3>
-        <p className="education-muted">계정당 실습 환경 1개를 사용할 수 있습니다. 다른 문제를 시작하려면 현재 환경을 종료해 주세요. <Link to={routes.education.hacking.instances}>내 실습 환경</Link></p>
-        {instance ? <CtfInstancePanel instance={instance} /> : <p className="education-muted">실행 중인 환경이 없습니다.{challenge.instance.ttl_minutes ? ` · 사용 시간 ${challenge.instance.ttl_minutes}분` : ''}</p>}
-        <div className="ctf-actions"><button className="education-button is-primary" type="button" disabled={!session || !!busy} onClick={() => controlInstance('launch')}><Icon name="play" size={16} />{busy === 'launch' ? '시작 중...' : instance ? '환경 확인' : '환경 시작'}</button>
-          {instance && <button type="button" className="education-button" disabled={!session || !!busy} onClick={() => controlInstance('stop')}><Icon name="close" size={16} />{busy === 'stop' ? '종료 중...' : '환경 종료'}</button>}</div>
-      </section>}
       <section className="ctf-detail-section"><h3>{challenge.solved || solved ? '해결 완료' : '플래그 제출'}</h3>
         {challenge.solved || solved ? <div className="ctf-solved-card">
           <div className="ctf-solved-character" role="img" aria-label="어나니머스 가면을 쓴 코알라 해커" />
@@ -127,6 +117,7 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
           <div className="ctf-solved-points"><span>획득 점수</span><strong>{challenge.points}<small>PT</small></strong></div>
         </div> : session ? <form className="ctf-submit-form" onSubmit={submit}><label className="sr-only" htmlFor="ctf-flag">플래그</label><input id="ctf-flag" value={flag} onChange={(event) => setFlag(event.target.value)} placeholder="school{...}" autoComplete="off" spellCheck={false} maxLength={4096} required disabled={!!busy} /><button className="education-button is-primary" disabled={!!busy || !flag.trim()}>{busy === 'submit' ? '채점 중...' : '제출'}</button></form> : <p className="education-muted">문제 제출과 실습 환경 실행에는 실습 계정 로그인이 필요합니다.</p>}
       </section>
+      </div></div>
     </article>}
   </>
 }

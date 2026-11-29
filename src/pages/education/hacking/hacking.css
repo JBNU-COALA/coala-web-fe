@@ -124,6 +124,32 @@
 .ctf-detail-section { padding: 24px 0; border-bottom: 1px solid var(--border-default); }
 .ctf-detail-section h3, .ctf-week-content h3 { font-size: 15px; margin: 0 0 14px; }
 .ctf-description { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.85; font-size: 14px; }
+.ctf-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; padding-top: 24px; }
+.ctf-detail-main { grid-column: 1; grid-row: 1; min-width: 0; }
+.ctf-detail-main > .ctf-detail-section:first-child { padding-top: 0; }
+.ctf-environment { grid-column: 2; grid-row: 1; position: sticky; top: 96px; padding: 22px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary, #fff); box-shadow: 0 4px 18px #152b2610; min-width: 0; }
+.ctf-environment-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.ctf-environment-heading h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+.ctf-environment-badge { border-radius: 20px; padding: 4px 8px; background: var(--surface-tertiary, #f3f4f4); color: var(--text-muted); font-size: 11px; font-weight: 600; }
+.ctf-environment-badge.is-running { background: #e7f5ed; color: #176940; }
+.ctf-environment-copy { margin: 0 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.ctf-environment-spec { display: grid; gap: 10px; padding: 16px 0; margin: 0 0 18px; border-block: 1px solid var(--border-default); font-size: 12px; }
+.ctf-environment-spec > div { display: flex; justify-content: space-between; gap: 12px; }
+.ctf-environment-spec dt { color: var(--text-muted); }
+.ctf-environment-spec dd { margin: 0; font-weight: 600; }
+.coala-app .ctf-environment-action { box-sizing: border-box; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-decoration: none; }
+.ctf-environment-notice { padding: 12px; margin: 0 0 16px; background: var(--surface-tertiary, #f3f4f4); border-radius: 6px; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.ctf-environment-notice p { margin: 6px 0; }
+.ctf-environment-notice a, .ctf-environment-manage { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary); }
+.ctf-environment-footnote { margin: 12px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.7; }
+.ctf-environment-manage { justify-content: space-between; width: 100%; padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--border-default); font-size: 12px; text-decoration: none; }
+.ctf-environment-error { font-size: 12px; line-height: 1.6; color: #b42318; overflow-wrap: anywhere; }
+.ctf-environment .ctf-instance-status > a { display: flex; justify-content: center; padding: 12px; border-radius: 6px; background: #163f34; color: #fff; text-decoration: none; }
+@media (max-width: 960px) {
+  .ctf-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .ctf-environment { grid-column: 1; grid-row: 1; position: static; }
+  .ctf-detail-main { grid-column: 1; grid-row: 2; }
+}
 .ctf-file-list, .ctf-instance-list { list-style: none; padding: 0; margin: 0; }
 .ctf-file-list li { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 10px 0; color: var(--text-muted); font-size: 13px; }
 .ctf-file-list a { display: flex; align-items: center; gap: 8px; color: var(--text-primary); overflow-wrap: anywhere; min-width: 0; }
