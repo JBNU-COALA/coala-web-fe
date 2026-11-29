@@ -38,7 +38,7 @@ export function SignupAgreements({ value, onChange }: { value: SignupConsent; on
     <div className="auth-agreement-help">
       <p>선택 항목에 동의하지 않아도 가입할 수 있습니다.</p>
       <button type="button" onClick={() => setPolicy('privacy')}>개인정보처리방침</button>
-      <p className="auth-agreement-draft">운영 검토용 초안 · 문의처와 보관 기준 확정 전</p>
+      <p className="auth-agreement-draft">운영 검토본 · 실제 파기 절차와 외부 서비스 내역 확인 중</p>
     </div>
     <PolicyDialog policy={policy} onClose={() => setPolicy(null)} />
   </>
