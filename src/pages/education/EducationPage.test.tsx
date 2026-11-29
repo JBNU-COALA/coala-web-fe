@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import client from '../../shared/api/client'
@@ -7,7 +7,7 @@ import type { UserData } from '../../shared/api/auth'
 import { EducationPage } from './EducationPage'
 import { headerSubNavItems } from '../../navigation/navigationData'
 
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
+vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: 'web-cors', title: 'CORS Misconfig', category: 'web', difficulty: 'easy', points: 100, type: 'dynamic', solved: false }
 const lesson = { id: 'w01', title: '리눅스 시작', goals: ['터미널 이해'], tools: ['Linux'], challenges: ['web-cors'], done: [], homework: '기록' }
@@ -23,6 +23,9 @@ beforeEach(() => {
     let data: unknown
     if (path === '/api/education/subjects') data = [{ id: 'hacking', name: '해킹', topics: '보안 학습', courseCount: 10 }, { id: 'algorithms', name: '알고리즘', topics: '문제 해결', courseCount: 0 }]
     else if (path === '/jupyter/api/status') data = { available: false }
+    else if (path === '/jupyter/api/session') data = { state: 'stopped' }
+    else if (path === '/api/education/jupyter/gpu/status') data = { available: false, tiers: [] }
+    else if (path === '/api/education/jupyter/gpu/jobs') data = []
     else if (path === '/api/education/subjects/algorithms/courses') data = []
     else if (path === '/api/education/algorithms/problems') data = { problems: [], available: true }
     else if (path === '/api/education/subjects/hacking/courses') data = [course, { ...course, id: 'guide', title: '교육 프로그램', kind: 'GUIDE' }]
@@ -37,6 +40,7 @@ beforeEach(() => {
   })
   vi.mocked(client.post).mockReset().mockImplementation(async () => { solved = true; return { data: { correct: true, solved: true } } })
   vi.mocked(client.put).mockReset().mockResolvedValue({ data: {} })
+  vi.mocked(client.delete).mockReset().mockResolvedValue({ data: { state: 'stopping' } })
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 describe('database-backed education', () => {
@@ -87,6 +91,25 @@ describe('database-backed education', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JupyterLab 실행' }))
     await screen.findByRole('alert')
     expect(client.post).toHaveBeenCalledWith('/jupyter/api/session', null, expect.any(Object))
+  })
+  it('shows a stop control beside the running notebook and refreshes after shutdown', async () => {
+    authenticated()
+    const get = vi.mocked(client.get).getMockImplementation()!
+    const url = `/jupyter/runtime/${'a'.repeat(48)}/lab`
+    vi.mocked(client.get).mockImplementation((path, config) => {
+      if (path === '/jupyter/api/status') return Promise.resolve({ data: { available: true } })
+      if (path === '/jupyter/api/session') return Promise.resolve({ data: vi.mocked(client.delete).mock.calls.length
+        ? { state: 'stopped' } : { state: 'ready', url } })
+      return get(path, config)
+    })
+    renderAt('/education/jupyter')
+    const open = await screen.findByRole('link', { name: 'JupyterLab 열기' })
+    expect(open.getAttribute('href')).toBe(url)
+    fireEvent.click(within(open.parentElement!).getByRole('button', { name: '노트북 종료' }))
+    const dialog = await screen.findByRole('dialog', { name: '노트북을 종료할까요?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: '노트북 종료' }))
+    await screen.findByRole('button', { name: 'JupyterLab 실행' })
+    expect(client.delete).toHaveBeenCalledWith('/jupyter/api/session')
   })
   it('keeps algorithms separate and displays the database empty state', async () => {
     renderAt('/education/algorithms')

@@ -35,6 +35,18 @@
 .education-empty h3 { margin: 0; color: #525252; font-size: 15px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .education-empty p { max-width: 360px; margin: 8px 0 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .education-empty-action { margin-top: 22px; }
+.jupyter-page-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.jupyter-gpu { max-width: 720px; margin: 0 auto 40px; padding: 22px; border: 1px solid #dce6e0; border-radius: 12px; }
+.jupyter-gpu h2 { margin-top: 0; }
+.jupyter-gpu form, .jupyter-gpu label { display: grid; gap: 6px; }
+.jupyter-gpu form { gap: 12px; }
+.jupyter-gpu-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.jupyter-gpu input, .jupyter-gpu textarea, .jupyter-gpu select { min-width: 0; padding: 7px 9px; border: 1px solid #d4d4d4; border-radius: 6px; font: inherit; }
+.jupyter-gpu textarea, .jupyter-gpu pre { font-family: ui-monospace, monospace; }
+.jupyter-gpu pre { max-height: 240px; overflow: auto; white-space: pre-wrap; }
+.jupyter-gpu-import { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.jupyter-gpu-history { display: grid; gap: 8px; margin-top: 20px; }
+.jupyter-gpu-history .jupyter-page-actions { justify-content: flex-start; }
 .education-empty-action .education-text-link { font-size: 12px; color: #737373; font-weight: 500; text-decoration: none; }
 .education-empty-action .education-text-link:hover { color: #222; }
 .education-button, .education-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 12px; border: 1px solid #d4d4d4; border-radius: 6px; color: #525252; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: normal; line-height: 1.5; }

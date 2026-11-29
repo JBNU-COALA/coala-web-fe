@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import client from '../../shared/api/client'
 import { featureError } from '../../shared/api/featureError'
+import { notebookHref, notifyNotebookChanged, useNotebookSession, type NotebookSession } from '../../shared/api/notebook'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { useApiResource } from '../../shared/hooks/useApiResource'
 import { Icon } from '../../shared/ui/Icon'
+import { NotebookStopControl } from '../../shared/ui/NotebookStopControl'
+import { NotebookGpuPanel } from './NotebookGpuPanel'
 
 type JupyterStatus = { available: boolean }
-type NotebookSession = { state: 'starting' } | { state: 'ready'; url: string }
-
 async function getJupyterStatus(signal: AbortSignal) {
   return (await client.get<JupyterStatus>('/jupyter/api/status', { signal })).data
 }
@@ -22,6 +23,8 @@ export function JupyterPage() {
   const launchRequest = useRef<AbortController | null>(null)
   const status = useApiResource(getJupyterStatus, revision)
   const available = status.data?.available === true
+  const session = useNotebookSession(isLoggedIn && user?.verified ? user.id : undefined)
+  const href = notebookHref(session)
 
   useEffect(() => {
     setConnecting(false)
@@ -42,9 +45,11 @@ export function JupyterPage() {
       for (let attempt = 0; attempt < 45 && !request.signal.aborted; attempt += 1) {
         const { data } = await client.post<NotebookSession>('/jupyter/api/session', null, { signal: request.signal })
         if (request.signal.aborted) return
+        if (attempt === 0) notifyNotebookChanged()
         if (data.state === 'ready') {
-          if (!/^\/jupyter\/runtime\/[a-f0-9]{48}\/lab$/.test(data.url)) throw new Error('잘못된 노트북 연결 주소')
-          window.location.assign(data.url)
+          const target = notebookHref(data)
+          if (!target) throw new Error('잘못된 노트북 연결 주소')
+          window.location.assign(target)
           return
         }
         await new Promise((resolve) => window.setTimeout(resolve, 3000))
@@ -63,20 +68,27 @@ export function JupyterPage() {
   else if (status.error) description = status.error
   else if (!available) description = 'Jupyter 서버 연결이 완료되면 실행할 수 있습니다.'
 
-  return <section className="education-empty" aria-labelledby="jupyter-workspace-heading">
+  return <><section className="education-empty" aria-labelledby="jupyter-workspace-heading">
     <span className="education-empty-symbol"><Icon name="file" size={24} /></span>
     <h2 id="jupyter-workspace-heading">내 실습 노트북</h2>
     <p id="jupyter-workspace-status" role={status.error ? 'alert' : 'status'}>{description}</p>
-    <div className="education-empty-action">
+    <div className="education-empty-action jupyter-page-actions">
       {!available ? <>
         <button className="education-button is-primary" type="button" aria-describedby="jupyter-workspace-status" disabled>JupyterLab 실행</button>
         <button className="education-button" type="button" disabled={status.loading} onClick={() => setRevision((value) => value + 1)}>상태 다시 확인</button>
       </> : !isLoggedIn
         ? <Link className="education-button is-primary" to="/login" state={{ from: location }}>JupyterLab 실행</Link>
-        : <button className="education-button is-primary" type="button" onClick={() => void launch()} disabled={connecting}>
-          {connecting ? '노트북 시작 중…' : 'JupyterLab 실행'}
-        </button>}
+        : href
+          ? <a className="education-button is-primary" href={href} rel="noreferrer">JupyterLab 열기</a>
+          : <button className="education-button is-primary" type="button" onClick={() => void launch()} disabled={connecting || session?.state === 'stopping'}>
+            {connecting ? '노트북 시작 중…' : 'JupyterLab 실행'}
+          </button>}
+      {session && <NotebookStopControl state={session.state} className="education-button" onStop={() => {
+        launchRequest.current?.abort()
+        launchRequest.current = null
+        setConnecting(false)
+      }} />}
     </div>
     {launchError && <p className="education-message" role="alert">{launchError}</p>}
-  </section>
+  </section>{isLoggedIn && user?.verified && <NotebookGpuPanel key={user.id} href={href} />}</>
 }

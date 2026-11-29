@@ -40,6 +40,7 @@ import './pages/landing/forest-theme.css'
 import { LoadingSkeleton } from './shared/ui/LoadingSkeleton'
 import { ChatProvider, useChat } from './pages/chat/ChatContext'
 import { PracticeWidget } from './shared/ui/PracticeWidget'
+import { NotebookPracticeWidget } from './shared/ui/NotebookPracticeWidget'
 
 const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }
 
@@ -1215,7 +1216,10 @@ function AppSession() {
           </div>
         ) : appRoutes}
       </main>
-      {!isChatRoute && isLoggedIn && user && <PracticeWidget key={user.id} />}
+      {!isChatRoute && isLoggedIn && user && <div className="practice-widgets" key={user.id}>
+        <PracticeWidget />
+        {user.verified && <NotebookPracticeWidget userId={user.id} />}
+      </div>}
 
       {!isChatRoute && <PublicFooter />}
     </div>

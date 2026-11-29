@@ -1,4 +1,5 @@
-.practice-widget { position: fixed; z-index: 80; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); width: 300px; max-width: calc(100vw - 32px); border: 1px solid #dce6e0; border-radius: 12px; background: #fff; color: #252b28; box-shadow: 0 8px 32px #102f2726; overflow: hidden; }
+.practice-widgets { position: fixed; z-index: 80; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); width: 300px; max-width: calc(100vw - 32px); display: grid; gap: 8px; }
+.practice-widget { border: 1px solid #dce6e0; border-radius: 12px; background: #fff; color: #252b28; box-shadow: 0 8px 32px #102f2726; overflow: hidden; }
 .coala-app .practice-widget-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; background: #173e33; color: #fff; cursor: pointer; font-size: 13px; }
 .practice-widget-toggle strong { flex: 1; text-align: left; }
 .practice-widget-time { font-variant-numeric: tabular-nums; font-size: 13px; }
@@ -9,8 +10,8 @@
 .practice-widget-panel p { font-size: 12px; line-height: 1.7; margin: 12px 0; color: #68736d; }
 .practice-widget-panel p[role=alert] { color: #a52b23; }
 .practice-widget-actions { display: flex; gap: 8px; }
-.coala-app .practice-widget-actions > * { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 40px; padding: 8px; border: 1px solid #dce6e0; border-radius: 6px; font-size: 12px; background: #fff; color: #37473f; text-decoration: none; cursor: pointer; }
+.coala-app .practice-widget-actions > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 40px; padding: 8px; border: 1px solid #dce6e0; border-radius: 6px; font-size: 12px; background: #fff; color: #37473f; text-decoration: none; cursor: pointer; }
 .coala-app .practice-widget-actions > a { background: #173e33; color: #fff; border-color: #173e33; }
 .coala-app .practice-widget-actions > button:disabled { opacity: .6; cursor: wait; }
 .practice-widget-all { display: block; margin-top: 14px; text-align: center; color: #68736d; font-size: 11px; }
-@media (max-width: 600px) { .practice-widget { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 270px; } }
+@media (max-width: 600px) { .practice-widgets { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 270px; } }
