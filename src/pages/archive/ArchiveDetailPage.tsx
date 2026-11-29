@@ -48,9 +48,9 @@ export function ArchiveDetailPage() {
       <header className="archive-document-header">
         <span className="archive-document-type">{getMaterialLabel(item.materialType)}</span>
         <h2>{item.title}</h2><p>{item.summary}</p>
-        <div className="archive-document-meta"><span>{item.ownerName}</span>
+        <div className="archive-document-meta"><span className="archive-document-owner">{item.ownerName}</span>
           {item.labName && <span>{item.labName}</span>}<time>{item.publicationYear ? `${item.publicationYear}년` : item.eventDate || item.createdAt?.slice(0, 10)}</time></div>
-        <div className="archive-resource-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+        {item.tags.length > 0 && <div className="archive-resource-tags archive-document-tags">{item.tags.map((tag) => <span key={tag}>#{tag.replace(/^#+/, '')}</span>)}</div>}
       </header>
       <aside className="archive-document-tools" aria-label="원문 도구">
         {getArchiveSourceHref(item.sourceUrl) && <>
