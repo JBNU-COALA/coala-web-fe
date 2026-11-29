@@ -80,8 +80,12 @@ function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () 
 
 function Conversation({ room }: { room: ChatRoom }) {
   const { user } = useAuth()
-  const { store, messages, older, presence } = useChat()
+  const { store, messages, older, presence, typing } = useChat()
   const items = messages[room.id] || []
+  const typists = room.members.filter(member => member.userId !== user!.id && (typing[room.id] || []).includes(member.userId))
+  const typingLabel = typists.length > 2 ? `${typists.slice(0, 2).map(member => member.nickname || member.name).join(', ')} 외 ${typists.length - 2}명이 입력 중`
+    : `${typists.map(member => member.nickname || member.name).join(', ')} 입력 중`
+  useEffect(() => () => store.stopTyping(room.id), [store, room.id])
   const [draft, setDraft] = useState(() => store.composers.get(room.id)?.draft || '')
   const [pending, setPending] = useState<{ id: string; content: string } | null>(() => store.composers.get(room.id)?.pending || null)
   const [busy, setBusy] = useState(false)
@@ -168,6 +172,7 @@ function Conversation({ room }: { room: ChatRoom }) {
   const send = async (event?: FormEvent) => {
     event?.preventDefault()
     if (busy || (!pending && !draft.trim())) return
+    store.stopTyping(room.id)
     const request = pending || { id: crypto.randomUUID(), content: draft }
     composer.current?.focus({ preventScroll: true })
     setPending(request); setBusy(true); setError('')
@@ -222,7 +227,11 @@ function Conversation({ room }: { room: ChatRoom }) {
     {awayFromBottom && <div className="chat-latest-wrap"><button className="chat-latest" type="button" onClick={() => scrollToLatest(true)}><Icon name="chevron-down" size={16} />{newMessageCount ? `새 메시지 ${newMessageCount}개` : '맨 아래로'}</button></div>}
     {error && <p role="alert" className="chat-error">{error}</p>}
     {pending && !busy && <p className="chat-muted">저장 여부가 확인되지 않은 메시지입니다. 다시 전송하여 확인해 주세요.</p>}
-    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onChange={e => setDraft(e.target.value)} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || (!pending && !draft.trim())}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
+    {typists.length > 0 && <div className="chat-typing" role="status" aria-label={typingLabel}>
+      <span className="chat-typing-dots" aria-hidden="true"><span /><span /><span /></span>
+      <span>{typingLabel}</span>
+    </div>}
+    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onBlur={() => store.stopTyping(room.id)} onChange={e => { setDraft(e.target.value); store.setTyping(room.id, Boolean(e.target.value.trim())) }} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || (!pending && !draft.trim())}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
     {invite && <MemberPicker room={room} onClose={() => setInvite(false)} onDone={() => { setInvite(false); void store.refresh() }} />}
   </section>
 }

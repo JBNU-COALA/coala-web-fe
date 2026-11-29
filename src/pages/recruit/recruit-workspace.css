@@ -110,3 +110,17 @@
   .coala-app .coala-content--recruit .recruit-card-title { white-space: normal; font-size: 14px; }
   .coala-app .coala-content--recruit .recruit-card-actions--footer { grid-column: 1; grid-row: 2; justify-content: flex-end; }
 }
+
+.coala-app .coala-content--recruit :is(.recruit-status-pill, .recruit-category-chip) {
+  min-width: 0;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+}
+.coala-app .coala-content--recruit .recruit-status-pill.recruit-status--open { color: #35825b; background: #edf6f0; }
+.coala-app .coala-content--recruit .recruit-status-pill.recruit-status--open .recruit-status-dot { background: #35825b; }
+.coala-app .coala-content--recruit .recruit-card-meta-row > span { font-size: 11px; font-weight: 400; color: #7a8087; border-radius: 0; }
+
+.coala-content--recruit.recruit-detail-page .recruit-comment-list:empty { display: none; border-top: 0; }

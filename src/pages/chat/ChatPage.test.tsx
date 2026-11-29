@@ -11,7 +11,7 @@ vi.mock('../../shared/api/chat', async original => ({ ...await original<typeof i
 const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
-  mocks.chat = { rooms: [room], active: 'r', loading: false, error: '', status: '실시간 연결됨', connectionState: 'live', messages: { r: [{ id: 1, roomId: 'r', sequence: 1, senderId: 2, clientMessageId: 'old', content: '<img src=x onerror=alert(1)>', sentAt: '2026-11-29T01:00:00Z' }] }, older: {}, presence: [], store: { read: vi.fn(), select: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), composers: new Map() } }
+  mocks.chat = { rooms: [room], active: 'r', loading: false, error: '', status: '실시간 연결됨', connectionState: 'live', messages: { r: [{ id: 1, roomId: 'r', sequence: 1, senderId: 2, clientMessageId: 'old', content: '<img src=x onerror=alert(1)>', sentAt: '2026-11-29T01:00:00Z' }] }, older: {}, presence: [], typing: {}, store: { setTyping: vi.fn(), stopTyping: vi.fn(), read: vi.fn(), select: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), composers: new Map() } }
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetAllMocks() })
 it('renders message bodies as plain text', () => {
@@ -178,4 +178,29 @@ it('uses smooth scrolling for the latest-message button', () => {
   fireEvent.wheel(viewport)
   fireEvent.scroll(viewport)
   expect(screen.getByRole('button', { name: '맨 아래로' })).toBeTruthy()
+})
+
+it('shows typing dots only for other current room members', () => {
+  mocks.chat.typing = { r: [1, 2, 999] }
+  const view = render(<ChatPage />)
+  expect(screen.getByRole('status', { name: '친구 입력 중' })).toBeTruthy()
+  expect(view.container.querySelectorAll('.chat-typing-dots span')).toHaveLength(3)
+  mocks.chat.typing = { r: [1], other: [2] }
+  view.rerender(<ChatPage />)
+  expect(view.container.querySelector('.chat-typing')).toBeNull()
+})
+it('sends typing changes and stops on blur, send and unmount', async () => {
+  vi.mocked(chatApi.send).mockResolvedValue({} as Awaited<ReturnType<typeof chatApi.send>>)
+  const view = render(<ChatPage />)
+  const input = screen.getByLabelText('메시지')
+  fireEvent.change(input, { target: { value: '입력 중' } })
+  const store = mocks.chat.store as { setTyping: ReturnType<typeof vi.fn>; stopTyping: ReturnType<typeof vi.fn> }
+  expect(store.setTyping).toHaveBeenCalledWith('r', true)
+  fireEvent.blur(input)
+  expect(store.stopTyping).toHaveBeenCalledWith('r')
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  await waitFor(() => expect(chatApi.send).toHaveBeenCalledOnce())
+  expect(store.stopTyping).toHaveBeenCalledTimes(2)
+  view.unmount()
+  expect(store.stopTyping).toHaveBeenCalledTimes(3)
 })

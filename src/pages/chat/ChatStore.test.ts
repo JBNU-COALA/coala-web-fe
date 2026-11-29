@@ -165,3 +165,65 @@ describe('chat realtime lifecycle', () => {
   })
 
 })
+
+describe('typing hints', () => {
+  const members = [1, 2, 3].map(userId => ({ userId, name: `Member ${userId}`, nickname: null, lastReadSequence: 0 }))
+  beforeEach(() => {
+    vi.useFakeTimers(); TestSocket.instances = []
+    vi.stubGlobal('WebSocket', TestSocket)
+    localStorage.setItem('accessToken', 'typing-test-token')
+    vi.mocked(chatApi.rooms).mockResolvedValue({ items: [{ ...room, members }], hasNext: false })
+    vi.mocked(chatApi.room).mockResolvedValue({ ...room, members })
+  })
+  afterEach(() => { localStorage.clear(); vi.unstubAllGlobals() })
+  function frame(socket: TestSocket, body: object) { socket.onmessage?.({ data: JSON.stringify(body) }) }
+  async function connected() {
+    const store = new ChatStore(), stop = store.start(), socket = TestSocket.instances[0]
+    socket.open(); frame(socket, { type: 'ready', userId: 1 })
+    await store.refresh(); store.select('room'); await store.refresh()
+    return { store, stop, socket }
+  }
+  const typingFrames = (socket: TestSocket) => socket.sent.map(value => JSON.parse(value)).filter(value => value.type === 'typing')
+  it('throttles activity and stops after inactivity without transmitting draft contents', async () => {
+    const { store, stop, socket } = await connected()
+    store.setTyping('room', true); store.setTyping('room', true)
+    expect(typingFrames(socket)).toEqual([{ type: 'typing', roomId: 'room', typing: true }])
+    await vi.advanceTimersByTimeAsync(2000)
+    store.setTyping('room', true)
+    expect(typingFrames(socket)).toHaveLength(2)
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(typingFrames(socket).at(-1)).toEqual({ type: 'typing', roomId: 'room', typing: false })
+    store.setTyping('room', true)
+    store.select(null)
+    expect(typingFrames(socket).at(-1).typing).toBe(false)
+    stop()
+  })
+  it('combines devices, ignores reordered frames and expires missing stop events', async () => {
+    const { store, stop, socket } = await connected()
+    const activity = { type: 'typing', roomId: 'room', userId: 2, sequence: 1, typing: true }
+    frame(socket, { ...activity, connectionId: 'device-a' })
+    frame(socket, { ...activity, connectionId: 'device-b' })
+    expect(store.snapshot().typing.room).toEqual([2])
+    frame(socket, { ...activity, connectionId: 'device-a', sequence: 2, typing: false })
+    expect(store.snapshot().typing.room).toEqual([2])
+    frame(socket, { ...activity, connectionId: 'device-b', sequence: 2, typing: false })
+    frame(socket, { ...activity, connectionId: 'device-a' })
+    expect(store.snapshot().typing.room).toBeUndefined()
+    frame(socket, { ...activity, connectionId: 'device-b', sequence: 3 })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(store.snapshot().typing.room).toBeUndefined()
+    stop()
+  })
+  it('ignores self, outsiders and other rooms and clears on connection loss', async () => {
+    const { store, stop, socket } = await connected()
+    const activity = { type: 'typing', roomId: 'room', userId: 2, connectionId: 'device-a', sequence: 1, typing: true }
+    frame(socket, { ...activity, userId: 1 }); frame(socket, { ...activity, userId: 99 })
+    frame(socket, { ...activity, roomId: 'unknown' })
+    expect(store.snapshot().typing).toEqual({})
+    frame(socket, activity)
+    expect(store.snapshot().typing.room).toEqual([2])
+    socket.close()
+    expect(store.snapshot().typing).toEqual({})
+    stop()
+  })
+})

@@ -4,10 +4,10 @@ import { apiBaseUrl, refreshAuthToken } from '../../shared/api/client'
 import { AUTH_SESSION_EVENT, getAccessToken, getRefreshToken } from '../../shared/auth/tokenStorage'
 
 export type ChatConnectionState = 'connecting' | 'live' | 'unstable' | 'error'
-export type ChatState = { rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; connectionState: ChatConnectionState; error: string; loading: boolean }
+export type ChatState = { typing: Record<string, number[]>; rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; connectionState: ChatConnectionState; error: string; loading: boolean }
 export class ChatStore {
   readonly composers = new Map<string, { draft: string; pending: { id: string; content: string } | null }>()
-  private state: ChatState = { rooms: [], messages: {}, older: {}, presence: [], active: null, status: '연결 중', connectionState: 'connecting', error: '', loading: true }
+  private state: ChatState = { typing: {}, rooms: [], messages: {}, older: {}, presence: [], active: null, status: '연결 중', connectionState: 'connecting', error: '', loading: true }
   private listeners = new Set<() => void>()
   private cursors = new Map<string, number>()
   private queue: Promise<unknown> = Promise.resolve()
@@ -19,6 +19,66 @@ export class ChatStore {
   private retry?: ReturnType<typeof setTimeout>
   private attempts = 0
   private token: string | null = null
+  private selfId?: number
+  private typingRoom: string | null = null
+  private lastTypingSent = 0
+  private typingIdle?: ReturnType<typeof setTimeout>
+  private typingSessions = new Map<string, { roomId: string; userId: number; sequence: number; expires: number; forget: number }>()
+  setTyping = (roomId: string, active: boolean) => {
+    if (!active) { this.stopTyping(roomId); return }
+    if (this.stopped || !this.socketReady || this.socket?.readyState !== WebSocket.OPEN || this.state.active !== roomId) return
+    if (this.typingRoom && this.typingRoom !== roomId) this.stopTyping(this.typingRoom)
+    clearTimeout(this.typingIdle)
+    this.typingIdle = setTimeout(() => this.stopTyping(roomId), 2500)
+    if (this.typingRoom === roomId && Date.now() - this.lastTypingSent < 2000) return
+    try {
+      this.socket.send(JSON.stringify({ type: 'typing', roomId, typing: true }))
+      this.typingRoom = roomId
+      this.lastTypingSent = Date.now()
+    } catch { /* Ephemeral hints must never interrupt composing. */ }
+  }
+  stopTyping = (roomId: string) => {
+    if (this.typingRoom !== roomId) return
+    clearTimeout(this.typingIdle)
+    this.typingRoom = null
+    try {
+      if (this.socketReady && this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ type: 'typing', roomId, typing: false }))
+    } catch { /* Remote TTL clears a dropped stop. */ }
+  }
+  private receiveTyping(data: Record<string, unknown>) {
+    const { roomId, userId, connectionId, sequence, typing } = data
+    if (typeof roomId !== 'string' || typeof userId !== 'number' || !Number.isSafeInteger(userId)
+      || typeof connectionId !== 'string' || !connectionId || connectionId.length > 64
+      || typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 1
+      || typeof typing !== 'boolean' || userId === this.selfId) return
+    const room = this.state.rooms.find(room => room.id === roomId)
+    if (!room?.members.some(member => member.userId === userId)) return
+    const key = `${roomId}:${connectionId}`, previous = this.typingSessions.get(key)
+    if (previous && sequence <= previous.sequence) return
+    this.typingSessions.set(key, { roomId, userId, sequence, expires: typing ? Date.now() + 5000 : 0, forget: Date.now() + 30_000 })
+    this.updateTypingState()
+  }
+  private updateTypingState = () => {
+    const next: Record<string, number[]> = {}
+    for (const [key, entry] of this.typingSessions) {
+      const room = this.state.rooms.find(room => room.id === entry.roomId)
+      if (entry.forget <= Date.now() || !room?.members.some(member => member.userId === entry.userId)) {
+        this.typingSessions.delete(key); continue
+      }
+      if (entry.expires > Date.now()) {
+        const users = next[entry.roomId] ||= []
+        if (!users.includes(entry.userId)) users.push(entry.userId)
+      }
+    }
+    Object.values(next).forEach(users => users.sort((a, b) => a - b))
+    if (JSON.stringify(next) !== JSON.stringify(this.state.typing)) this.patch({ typing: next })
+  }
+  private clearTyping = () => {
+    if (this.typingRoom) this.stopTyping(this.typingRoom)
+    this.typingSessions.clear()
+    this.patch({ typing: {} })
+  }
+
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   snapshot = () => this.state
   private patch(next: Partial<ChatState>) { if (this.stopped) return; this.state = { ...this.state, ...next }; this.listeners.forEach(fn => fn()) }
@@ -62,6 +122,7 @@ export class ChatStore {
     this.patch({ error: '', ...(this.socketReady && Date.now() - this.lastHeartbeat <= 35_000 ? { connectionState: 'live' as const, status: '실시간 연결됨' } : {}) })
   }).catch(error => this.handleError(error))
   select = (id: string | null) => {
+    if (this.typingRoom && this.typingRoom !== id) this.stopTyping(this.typingRoom)
     this.patch({ active: id, presence: [], error: '' })
     if (id) void this.serial(() => this.syncRoom(id)).catch(error => this.handleError(error))
   }
@@ -114,6 +175,7 @@ export class ChatStore {
     clearTimeout(this.retry)
     this.socketReady = false
     if (this.state.connectionState === 'live') this.patch({ connectionState: 'connecting', status: '연결 확인 중' })
+    this.clearTyping()
     this.token = getAccessToken()
     const url = new URL(`${apiBaseUrl}/api/chat/ws`, window.location.origin)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -134,12 +196,13 @@ export class ChatStore {
       if (this.stopped || socket !== this.socket) return
       try {
         const data = JSON.parse(event.data)
-        if (data.type === 'ready') { clearTimeout(deadline); ready = true; lastPong = Date.now(); this.lastHeartbeat = lastPong; this.attempts = 0; this.socketReady = true; this.patch({ connectionState: this.syncFailed ? this.state.connectionState : 'live', status: this.syncFailed ? this.state.status : '실시간 연결됨' }); void this.refresh() }
+        if (data.type === 'ready') { this.selfId = data.userId; clearTimeout(deadline); ready = true; lastPong = Date.now(); this.lastHeartbeat = lastPong; this.attempts = 0; this.socketReady = true; this.patch({ connectionState: this.syncFailed ? this.state.connectionState : 'live', status: this.syncFailed ? this.state.status : '실시간 연결됨' }); void this.refresh() }
         if (data.type === 'pong') {
           lastPong = Date.now()
           this.lastHeartbeat = lastPong
           if (ready && !this.syncFailed) this.patch({ connectionState: 'live', status: '실시간 연결됨' })
         }
+        if (data.type === 'typing') this.receiveTyping(data)
         if (data.type === 'room.updated') this.scheduleRefresh()
       } catch { /* Ignore malformed notification; REST remains authoritative. */ }
     }
@@ -152,6 +215,7 @@ export class ChatStore {
       clearTimeout(deadline); clearInterval(heartbeat)
       if (this.stopped || socket !== this.socket) return
       this.socketReady = false
+      this.clearTyping()
       const failed = event.code === 1008 || event.code === 1011 || this.attempts >= 2
       this.patch({ connectionState: failed ? 'error' : 'unstable', status: failed ? '실시간 연결 오류 · 재시도 중' : '재연결 중 · 주기적으로 동기화' })
       if (event.code === 1008 && getRefreshToken()) {
@@ -165,6 +229,7 @@ export class ChatStore {
   private scheduleRefresh = () => { if (!this.scheduled) this.scheduled = setTimeout(() => { this.scheduled = undefined; void this.refresh() }, 250) }
   private sessionChanged = () => {
     if (this.stopped || this.token === getAccessToken()) return
+    this.clearTyping()
     const previous = this.socket; this.socket = undefined; previous?.close()
     clearTimeout(this.retry)
     if (getAccessToken()) this.connect()
@@ -173,12 +238,14 @@ export class ChatStore {
     this.stopped = false
     void this.refresh(); this.connect()
     const interval = setInterval(() => { if (document.visibilityState === 'visible') this.scheduleRefresh() }, 30_000)
-    const offline = () => { this.socketReady = false; this.patch({ connectionState: 'unstable', status: '네트워크 연결 끊김' }); this.socket?.close() }
-    const recover = () => { if (document.visibilityState === 'visible') { this.scheduleRefresh(); if (!this.socket || this.socket.readyState === WebSocket.CLOSED) this.connect() } }
+    const typingExpiry = setInterval(this.updateTypingState, 1000)
+    const offline = () => { this.clearTyping(); this.socketReady = false; this.patch({ connectionState: 'unstable', status: '네트워크 연결 끊김' }); this.socket?.close() }
+    const recover = () => { if (document.visibilityState !== 'visible' && this.typingRoom) this.stopTyping(this.typingRoom); if (document.visibilityState === 'visible') { this.scheduleRefresh(); if (!this.socket || this.socket.readyState === WebSocket.CLOSED) this.connect() } }
     window.addEventListener('offline', offline)
     window.addEventListener('online', recover); window.addEventListener('focus', recover)
     document.addEventListener('visibilitychange', recover); window.addEventListener(AUTH_SESSION_EVENT, this.sessionChanged)
     return () => {
+      this.clearTyping(); clearInterval(typingExpiry); clearTimeout(this.typingIdle)
       this.stopped = true; this.socket?.close(); clearInterval(interval); clearTimeout(this.retry); clearTimeout(this.scheduled)
       window.removeEventListener('offline', offline)
       window.removeEventListener('online', recover); window.removeEventListener('focus', recover)
