@@ -25,12 +25,14 @@ const curtainNodes = Array.from({ length: 9 }, (_, i) => ({ x: 185 + Math.sin(i 
 function JungleLeaves({ side }: { side: 'left' | 'right' }) {
   const container = useRef<HTMLDivElement>(null)
   const [viewHeight, setViewHeight] = useState(1000)
+  const [isMobile, setIsMobile] = useState(false)
   useEffect(() => {
     const element = container.current
     if (!element) return
     const resize = () => {
       const { width, height } = element.getBoundingClientRect()
       if (width > 0 && height > 0) setViewHeight(Math.ceil(300 * height / width))
+      setIsMobile(window.matchMedia('(max-width: 600px)').matches)
     }
     resize()
     const observer = new ResizeObserver(resize)
@@ -38,7 +40,8 @@ function JungleLeaves({ side }: { side: 'left' | 'right' }) {
     return () => observer.disconnect()
   }, [])
   // Match the SVG to the container: tall phones add leaves instead of enlarging them.
-  const nodes = Array.from({ length: Math.ceil(viewHeight / 90) + 2 }, (_, i) => ({ x: 58 + Math.sin(i * .8 + (side === 'right' ? 1 : 0)) * 24, y: i * 90 - 35 }))
+  const spacing = isMobile ? 210 : 90
+  const nodes = Array.from({ length: Math.ceil(viewHeight / spacing) + 2 }, (_, i) => ({ x: 58 + Math.sin(i * .8 + (side === 'right' ? 1 : 0)) * 24, y: i * spacing - 35 }))
   return <div ref={container} className={`jungle-leaves jungle-leaves--${side}`} aria-hidden="true">
     <svg viewBox={`0 0 300 ${viewHeight}`} preserveAspectRatio="xMinYMin meet" focusable="false">
       <defs>
@@ -54,7 +57,7 @@ function JungleLeaves({ side }: { side: 'left' | 'right' }) {
       <path d={vinePath(nodes)} fill="none" stroke="#294a32" strokeWidth="7" />
       <path d={vinePath(nodes)} fill="none" stroke="#668052" strokeOpacity=".2" strokeWidth="1.5" />
       {nodes.map((node, index) => <g key={index} transform={`translate(${node.x} ${node.y})`}>
-        <g transform={`rotate(${-12 - (index % 3) * 3}) scale(${.62 + (index % 3) * .05})`}>
+        <g transform={`rotate(${-12 - (index % 3) * 3}) scale(${(isMobile ? .76 : .62) + (index % 3) * .05})`}>
           <path d="M0 0Q12-6 26-8" fill="none" stroke="#34543b" strokeWidth="3" />
           <use href={`#edge-blade-${side}`} transform="translate(26 -8)" />
         </g>

@@ -9,11 +9,11 @@
 .jungle-site .jungle-hero-stage { z-index: 3; }
 @media (max-width: 600px) {
   .jungle-site .jungle-leaves {
-    width: min(120px, 28vw);
-    opacity: .65;
+    width: min(160px, 32vw);
+    opacity: .7;
   }
-  .jungle-site .jungle-leaves--left { left: -30px; }
-  .jungle-site .jungle-leaves--right { right: -30px; }
+  .jungle-site .jungle-leaves--left { left: -6px; }
+  .jungle-site .jungle-leaves--right { right: -6px; }
 }
 .jungle-site .jungle-fireflies i { background: #d6f3a3; box-shadow: 0 0 12px #c5ed86; }
 .jungle-site .jungle-mascot--logo::before { background: radial-gradient(ellipse, #9fcf6b18, transparent 68%); }
