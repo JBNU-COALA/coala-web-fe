@@ -37,4 +37,34 @@
 .reconsent-modal .reconsent-actions .reconsent-submit { background: #262626; border-color: #262626; color: #fff; }
 .reconsent-modal .reconsent-actions button:disabled { background: #f1f1f1; border-color: #eee; color: #a3a3a3; cursor: not-allowed; }
 .reconsent-modal button:focus-visible { outline: 2px solid #737373; outline-offset: 3px; }
-@media (max-width: 480px) { .reconsent-modal { padding: 22px 20px; } }
+@media (max-width: 480px) {
+  .reconsent-modal {
+    width: min(380px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 18px 16px;
+    border-radius: 14px;
+    scroll-padding-block: 12px;
+  }
+  .reconsent-brand { gap: 8px; margin-bottom: 14px; font-size: 12px; }
+  .reconsent-logo { width: 32px; height: 32px; border-radius: 10px; }
+  .reconsent-logo img { width: 26px; height: 26px; }
+  .reconsent-brand small { font-size: 9px; }
+  .reconsent-heading h1 { margin-bottom: 6px; font-size: 19px; }
+  .reconsent-heading p { font-size: 12px; line-height: 1.55; }
+  .reconsent-fields { margin: 14px 0 9px; }
+  .reconsent-modal .auth-agreements { padding: 10px; border-radius: 8px; }
+  .reconsent-modal .auth-agreement-all { min-height: 26px; padding-bottom: 7px; font-size: 12px; }
+  .reconsent-modal .auth-agreement-items { gap: 1px; padding-top: 6px; }
+  .reconsent-modal .auth-agreement-row { gap: 8px; min-height: 28px; }
+  .reconsent-modal .auth-agreement-copy { font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+  .reconsent-modal .auth-agreement-policy-link { margin-top: 5px; padding-top: 4px; }
+  .reconsent-modal .reconsent-note { font-size: 10px; line-height: 1.6; }
+  .reconsent-actions { gap: 7px; margin-top: 14px; }
+  .reconsent-modal .reconsent-actions button { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+}
+@media (max-height: 600px) {
+  .reconsent-modal { max-height: calc(100dvh - 16px); padding-block: 16px; }
+  .reconsent-brand { margin-bottom: 12px; }
+  .reconsent-fields { margin-block: 12px 8px; }
+  .reconsent-actions { margin-top: 12px; }
+}
