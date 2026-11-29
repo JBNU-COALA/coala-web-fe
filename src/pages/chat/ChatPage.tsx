@@ -144,7 +144,7 @@ function Conversation({ room }: { room: ChatRoom }) {
         const showDate = !previous || new Date(previous.sentAt).toDateString() !== new Date(message.sentAt).toDateString()
         const senderName = sender?.nickname || sender?.name || '이전 참여자'
         return <Fragment key={message.sequence}>
-          {showDate && <li className="chat-date"><time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })}</time></li>}
+          {showDate && <li className="chat-date"><time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} ({new Date(message.sentAt).toLocaleDateString('ko-KR', { weekday: 'short' })})</time></li>}
           <li ref={index === items.length - 1 ? lastMessage : undefined} className={`chat-message${mine ? ' is-mine' : ''}`}>
             {!mine && <CharacterAvatar name={senderName} seed={message.senderId} size="sm" className="chat-sender-avatar" />}
             <div className="chat-message-content">
@@ -188,7 +188,7 @@ export function ChatPage() {
         <button aria-label="그룹 채팅 목록" aria-pressed={filter === 'GROUP'} onClick={() => setFilter('GROUP')}><Icon name="users-color" size={21} /></button>
       </nav>
       <aside className="chat-sidebar" aria-label="채팅방 목록">
-        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-wordmark.svg" alt="" /><span>Talk</span></h1><span className="chat-room-count" aria-label={`채팅방 ${rooms.length}개`}>{rooms.length}</span></div><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button></header>
+        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-talk-wordmark.png" alt="" width="138" height="46" /></h1><span className="chat-room-count" aria-label={`채팅방 ${rooms.length}개`}>{rooms.length}</span></div><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button></header>
         <label className="chat-search"><Icon name="search" size={16} /><input aria-label="대화 검색" value={query} onChange={e => setQuery(e.target.value)} placeholder="이름, 채팅방 검색" /></label>
         <div className="chat-filters" aria-label="채팅 종류">{([['ALL', '전체'], ['DIRECT', '개인'], ['GROUP', '그룹']] as const).map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
         <label className="chat-unread-filter"><input type="checkbox" checked={unreadOnly} onChange={e => setUnreadOnly(e.target.checked)} />안 읽은 메시지만 보기</label>

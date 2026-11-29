@@ -156,7 +156,6 @@
   .chat-page button, .chat-dialog button, .chat-dialog .chat-tabs button { transition: none; }
 }
 
-.chat-sidebar .chat-brand .chat-wordmark { display: inline-flex; align-items: center; gap: 5px; margin: 0; line-height: 1; }
-.chat-wordmark img { display: block; width: 76px; height: 27px; object-fit: contain; filter: brightness(0); }
-.chat-sidebar .chat-wordmark > span { margin: 0; color: #171717; font-size: 20px; font-weight: 800; letter-spacing: -.06em; }
+.chat-sidebar .chat-brand .chat-wordmark { display: inline-flex; align-items: center; height: 30px; overflow: hidden; margin: 0; line-height: 1; }
+.chat-wordmark img { display: block; width: 138px; height: 46px; object-fit: contain; }
 .chat-room-count { margin-left: 1px; color: #a3a7ad; font-size: 11px; font-weight: 500; }
