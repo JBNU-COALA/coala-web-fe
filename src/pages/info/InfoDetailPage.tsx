@@ -9,7 +9,6 @@ import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { Icon } from '../../shared/ui/Icon'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { rewriteMarkdownImageUrls, normalizeMarkdownAttachmentUrl, prepareMarkdownForDisplay } from '../../shared/markdown'
-import { extractFirstContentImage } from '../../shared/contentPreview'
 import { resolveApiAssetUrl } from '../../shared/api/client'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { isAdminUser } from '../../shared/auth/adminAccess'
@@ -139,10 +138,6 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
   const tags = Array.from(new Set([copy.label, item.tag].map((tag) => tag.trim()).filter(Boolean)))
   const source = splitSource(item.source, item.authorName || item.sourceName,
     item.publicationYear ? `${item.publicationYear}년` : item.sourceDate)
-  const fallbackAttachmentUrl = item.thumbnailAttachmentId
-    ? `/media/attachments/${item.thumbnailAttachmentId}/download`
-    : ''
-  const coverImageUrl = resolveApiAssetUrl(item.imageUrl || extractFirstContentImage(markdown) || fallbackAttachmentUrl)
   const canManageInfo = isSameUserId(item.authorId, user?.id) || isAdminUser(user)
 
   const handleToggleInfoLike = async () => {
@@ -199,7 +194,7 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
         {infoActionError ? <p className="auth-error">{infoActionError}</p> : null}
         {likeMessage ? <p className="auth-error">{likeMessage}</p> : null}
 
-        <div className={coverImageUrl ? 'post-cover post-cover--info post-cover--has-media' : 'post-cover post-cover--info'}>
+        <div className="post-cover post-cover--info">
           <div className="post-cover-text">
             <div className="post-category-meta-row">
             <span className={`board-context-pill board-context-pill--${copy.tone} post-cover-pill`}>
@@ -209,12 +204,6 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
             </div>
             <h1 className="post-cover-title">{title}</h1>
           </div>
-
-          {coverImageUrl ? (
-            <div className="post-cover-media" aria-hidden="true">
-              <img src={coverImageUrl} alt="" loading="lazy" />
-            </div>
-          ) : null}
 
           <div className="post-cover-meta">
             <div className="post-meta-author">
