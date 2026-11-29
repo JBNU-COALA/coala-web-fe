@@ -4,16 +4,13 @@
 .jungle-site .jungle-leaves { width: clamp(180px, 21vw, 330px); opacity: .8; }
 .jungle-site .jungle-leaves--left { left: -24px; transform: none; }
 .jungle-site .jungle-leaves--right { right: -24px; transform: scaleX(-1); }
-/* Let the leaf tips extend beyond the narrow SVG viewport; the hero clips only at the screen edges. */
+/* The SVG scales to the available width; inward leaf tips remain within its viewBox. */
 .jungle-site .jungle-leaves > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .jungle-site .jungle-hero-stage { z-index: 3; }
 @media (max-width: 600px) {
   .jungle-site .jungle-leaves {
     width: min(120px, 28vw);
     opacity: .65;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, #000 65%, transparent);
-    mask-image: linear-gradient(to right, #000 65%, transparent);
   }
   .jungle-site .jungle-leaves--left { left: -30px; }
   .jungle-site .jungle-leaves--right { right: -30px; }

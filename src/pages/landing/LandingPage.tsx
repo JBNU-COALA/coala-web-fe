@@ -1,5 +1,5 @@
 import './public-header.css'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './landing.css'
 import './hero-art-colors.css'
@@ -23,9 +23,24 @@ function vinePath(nodes: VineNode[]) {
 const curtainNodes = Array.from({ length: 9 }, (_, i) => ({ x: 185 + Math.sin(i * .5) * 75, y: i * 128 - 5 }))
 
 function JungleLeaves({ side }: { side: 'left' | 'right' }) {
-  const nodes = Array.from({ length: 14 }, (_, i) => ({ x: 58 + Math.sin(i * .8 + (side === 'right' ? 1 : 0)) * 24, y: i * 82 - 35 }))
-  return <div className={`jungle-leaves jungle-leaves--${side}`} aria-hidden="true">
-    <svg viewBox="0 0 300 1000" preserveAspectRatio="xMinYMid slice" focusable="false">
+  const container = useRef<HTMLDivElement>(null)
+  const [viewHeight, setViewHeight] = useState(1000)
+  useEffect(() => {
+    const element = container.current
+    if (!element) return
+    const resize = () => {
+      const { width, height } = element.getBoundingClientRect()
+      if (width > 0 && height > 0) setViewHeight(Math.ceil(300 * height / width))
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  // Match the SVG to the container: tall phones add leaves instead of enlarging them.
+  const nodes = Array.from({ length: Math.ceil(viewHeight / 90) + 2 }, (_, i) => ({ x: 58 + Math.sin(i * .8 + (side === 'right' ? 1 : 0)) * 24, y: i * 90 - 35 }))
+  return <div ref={container} className={`jungle-leaves jungle-leaves--${side}`} aria-hidden="true">
+    <svg viewBox={`0 0 300 ${viewHeight}`} preserveAspectRatio="xMinYMin meet" focusable="false">
       <defs>
         <linearGradient id={`edge-leaf-${side}`} x1="0" y1="0" x2="0.7" y2="1">
           <stop stopColor="#294a34" /><stop offset="1" stopColor="#0b2117" />
@@ -39,7 +54,7 @@ function JungleLeaves({ side }: { side: 'left' | 'right' }) {
       <path d={vinePath(nodes)} fill="none" stroke="#294a32" strokeWidth="7" />
       <path d={vinePath(nodes)} fill="none" stroke="#668052" strokeOpacity=".2" strokeWidth="1.5" />
       {nodes.map((node, index) => <g key={index} transform={`translate(${node.x} ${node.y})`}>
-        <g transform={`rotate(${-12 - (index % 3) * 3}) scale(${.76 + (index % 3) * .06})`}>
+        <g transform={`rotate(${-12 - (index % 3) * 3}) scale(${.62 + (index % 3) * .05})`}>
           <path d="M0 0Q12-6 26-8" fill="none" stroke="#34543b" strokeWidth="3" />
           <use href={`#edge-blade-${side}`} transform="translate(26 -8)" />
         </g>
