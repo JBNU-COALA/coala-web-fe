@@ -1,9 +1,19 @@
-.policy-dialog { box-sizing: border-box; width: min(720px, calc(100vw - 32px)); max-width: 720px; max-height: calc(100svh - 32px); overflow-y: auto; }
-.policy-document { max-height: 55svh; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 0 0; text-align: left; }
-.policy-document section + section { margin-top: 24px; }
-.policy-document h3 { margin: 0 0 10px; font-size: 15px; color: #222; }
-.policy-document p { margin: 8px 0; font-size: 14px; line-height: 1.8; color: #525252; overflow-wrap: anywhere; }
-.policy-document:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+.confirm-dialog.policy-dialog { box-sizing: border-box; width: min(760px, calc(100vw - 32px)); max-width: 760px; max-height: calc(100svh - 32px); padding: 28px; overflow: hidden; }
+.policy-dialog[open] { display: flex; flex-direction: column; }
+.policy-brand { display: flex; align-items: center; flex-shrink: 0; gap: 10px; margin-bottom: 24px; color: #171717; font-size: 15px; font-weight: 750; }
+.policy-brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #262626; }
+.policy-brand-mark img { width: 34px; height: 34px; }
+.policy-brand-caption { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: #737373; }
+.policy-draft-badge { margin-left: auto; padding: 4px 8px; border: 1px solid #e5e5e5; border-radius: 5px; color: #737373; font-size: 11px; font-weight: 500; }
+.confirm-dialog.policy-dialog > h2 { flex-shrink: 0; margin: 0 0 16px; font-size: 22px; line-height: 1.4; letter-spacing: -.035em; }
+.confirm-dialog.policy-dialog > p { flex-shrink: 0; margin: 0 0 20px; padding: 12px 14px; border-radius: 8px; background: #f5f5f5; color: #666; font-size: 12px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.policy-document { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 0 0; text-align: left; scrollbar-width: thin; scrollbar-color: #bdbdbd transparent; }
+.policy-document section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #eee; }
+.policy-dialog .policy-document h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: #262626; }
+.policy-dialog .policy-document p { margin: 8px 0; font-size: 13px; line-height: 1.85; color: #525252; word-break: keep-all; overflow-wrap: anywhere; }
+.policy-document:focus-visible { outline: 2px solid #737373; outline-offset: -2px; }
+.policy-dialog .confirm-dialog-actions { flex-shrink: 0; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
+@media (max-width: 600px) { .confirm-dialog.policy-dialog { padding: 20px; } .policy-brand { margin-bottom: 16px; } .confirm-dialog.policy-dialog > h2 { font-size: 19px; } }
 .coala-content--auth .auth-agreements { box-sizing: border-box; width: 100%; min-width: 0; margin: 8px 0 0; padding: 20px; border: 1px solid #e1e4e8; border-radius: 10px; background: #f8f9fa; color: #374151; }
 .auth-agreements-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .auth-agreement-all { display: flex; align-items: center; gap: 12px; min-height: 36px; padding-bottom: 18px; border-bottom: 1px solid #e1e4e8; font-size: 15px; font-weight: 700; cursor: pointer; }

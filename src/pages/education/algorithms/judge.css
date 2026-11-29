@@ -31,3 +31,23 @@
 .judge-attribution { margin-top: 36px; padding-top: 16px; border-top: 1px solid #eee; color: #8a8a8a; font-size: 11px; }
 .judge-attribution a { color: inherit; }
 @media (max-width: 640px) { .judge-examples { grid-template-columns: 1fr; gap: 0; } .judge-submit-row { align-items: flex-start; } .judge-table { min-width: 460px; } .judge-search input { min-width: 0; width: 100%; } }
+
+.judge-code-field { display: grid; gap: 8px; margin-top: 16px; }
+.judge-code-editor { overflow: hidden; border: 1px solid #3b3b3b; border-radius: 10px; background: #1e1e1e; }
+.judge-code-editor:focus-within { border-color: #8a8a8a; box-shadow: 0 0 0 2px #0000000d; }
+.judge-code-toolbar { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #383838; background: #262626; color: #aaa; font: 12px/1.5 Consolas, monospace; }
+.judge-code-layers { position: relative; height: 360px; }
+.coala-app .judge-code-layers > :is(pre, textarea) { box-sizing: border-box; position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 18px; border: 0; border-radius: 0; font: 14px/1.7 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-variant-ligatures: none; letter-spacing: 0; white-space: pre; overflow-wrap: normal; word-break: normal; tab-size: 4; overflow: auto; }
+.coala-app .judge-code-layers > pre { pointer-events: none; background: #1e1e1e; color: #d4d4d4; scrollbar-width: none; }
+.judge-code-layers > pre::-webkit-scrollbar { display: none; }
+.coala-app .judge-code-layers code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.coala-app .judge-code-layers > textarea { background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #f5f5f5; resize: none; outline: none !important; box-shadow: none !important; scrollbar-color: #666 #262626; }
+.judge-code-layers textarea::selection { background: #ffffff30; }
+.judge-code-layers .hljs-comment { color: #8a9a85; }
+.judge-code-layers :is(.hljs-keyword, .hljs-selector-tag) { color: #c586c0; }
+.judge-code-layers :is(.hljs-string, .hljs-regexp) { color: #ce9178; }
+.judge-code-layers :is(.hljs-number, .hljs-literal) { color: #b5cea8; }
+.judge-code-layers :is(.hljs-title, .hljs-function) { color: #dcdcaa; }
+.judge-code-layers :is(.hljs-built_in, .hljs-type) { color: #4ec9b0; }
+.judge-code-layers :is(.hljs-params, .hljs-variable, .hljs-attr) { color: #9cdcfe; }
+.judge-code-layers .hljs-meta { color: #569cd6; }
