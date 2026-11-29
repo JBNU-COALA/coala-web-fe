@@ -144,3 +144,21 @@ it('jumps to the latest message and follows viewport resizing while composing', 
   resize()
   expect(viewport.scrollTop).toBe(200)
 })
+
+it('counts new incoming messages while scrolled up without replacing the draft', () => {
+  const view = render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('메시지'), { target: { value: '작성 중' } })
+  const viewport = view.container.querySelector('.chat-messages') as HTMLDivElement
+  Object.defineProperties(viewport, { scrollHeight: { value: 1000 }, clientHeight: { value: 400 } })
+  viewport.scrollTop = 200
+  fireEvent.scroll(viewport)
+  const existing = (mocks.chat.messages as Record<string, object[]>).r
+  mocks.chat.messages = { r: [...existing, { id: 2, roomId: 'r', sequence: 2, senderId: 2, content: '새 대화', sentAt: '2026-11-29T01:01:00Z' }] }
+  view.rerender(<ChatPage />)
+  expect(screen.getByRole('button', { name: '새 메시지 1개' })).toBeTruthy()
+  view.rerender(<ChatPage />)
+  expect(screen.getByRole('button', { name: '새 메시지 1개' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '새 메시지 1개' }))
+  expect(viewport.scrollTop).toBe(1000)
+  expect((screen.getByLabelText('메시지') as HTMLTextAreaElement).value).toBe('작성 중')
+})

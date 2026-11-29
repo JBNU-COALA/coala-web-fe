@@ -14,6 +14,17 @@ function RoomAvatar({ room, userId }: { room: ChatRoom; userId: number }) {
     ? <span className="chat-avatar chat-avatar--group"><Icon name="users-color" size={22} /></span>
     : <CharacterAvatar className="chat-avatar" name={other?.nickname || other?.name || '회원'} seed={other?.userId || room.id} size="sm" />
 }
+function RoomPresence({ room, onlineIds }: { room: ChatRoom; onlineIds: number[] }) {
+  const panel = useRef<HTMLDetailsElement>(null)
+  return <details className="chat-presence" ref={panel}
+    onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches && panel.current) panel.current.open = true }}
+    onMouseLeave={() => { if (panel.current && !panel.current.contains(document.activeElement)) panel.current.open = false }}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && panel.current) panel.current.open = false }}
+    onKeyDown={event => { if (event.key === 'Escape' && panel.current) panel.current.open = false }}>
+    <summary aria-label="참여자 접속 상태"><span className={`chat-presence-dot${onlineIds.length ? ' is-online' : ''}`} />{room.members.length}명 · {onlineIds.length}명 접속 중</summary>
+    <div className="chat-presence-popover"><strong>참여자</strong><ul>{room.members.map(member => <li key={member.userId}><span className={`chat-presence-dot${onlineIds.includes(member.userId) ? ' is-online' : ''}`} /><span>{member.nickname || member.name}{member.userId === room.ownerId ? ' · 방장' : ''}</span><small>{onlineIds.includes(member.userId) ? '접속 중' : '오프라인'}</small></li>)}</ul></div>
+  </details>
+}
 function messageTime(value: string) {
   return new Date(value).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
 }
@@ -80,6 +91,8 @@ function Conversation({ room }: { room: ChatRoom }) {
   const [leaving, setLeaving] = useState(false)
   const [historyBusy, setHistoryBusy] = useState(false)
   const [awayFromBottom, setAwayFromBottom] = useState(false)
+  const [newMessageCount, setNewMessageCount] = useState(0)
+  const observedSequence = useRef<number | undefined>(messages[room.id] ? items.at(-1)?.sequence ?? 0 : undefined)
   const viewport = useRef<HTMLDivElement>(null)
   const lastMessage = useRef<HTMLLIElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
@@ -98,6 +111,7 @@ function Conversation({ room }: { room: ChatRoom }) {
   const scrollToLatest = () => {
     pinned.current = true
     setAwayFromBottom(false)
+    setNewMessageCount(0)
     if (viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight
   }
   useEffect(() => {
@@ -115,6 +129,16 @@ function Conversation({ room }: { room: ChatRoom }) {
   }, [items, messages, room.id])
   useEffect(() => { store.composers.set(room.id, { draft, pending }) }, [store, room.id, draft, pending])
   const lastReadMessage = [...items].reverse().find(message => message.senderId === user!.id && room.members.every(member => member.userId === user!.id || member.lastReadSequence >= message.sequence))
+  useEffect(() => {
+    if (!messages[room.id]) return
+    const latest = items.at(-1)?.sequence ?? 0
+    if (observedSequence.current !== undefined && !pinned.current) {
+      const previous = observedSequence.current
+      const count = items.filter(message => message.sequence > previous && message.senderId !== user!.id).length
+      if (count) setNewMessageCount(value => value + count)
+    }
+    observedSequence.current = latest
+  }, [items, messages, room.id, user])
   const lastSequence = items.at(-1)?.sequence
   useEffect(() => {
     if (pinned.current && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight
@@ -164,10 +188,10 @@ function Conversation({ room }: { room: ChatRoom }) {
     setHistoryBusy(false)
   }
   return <section className="chat-conversation" aria-label="대화">
-    <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><small>{room.members.length}명 · {presence.filter(member => member.online).length}명 접속 중</small></div>{room.kind === 'GROUP' && <button aria-label="그룹 관리" aria-expanded={details} onClick={() => setDetails(!details)}><Icon name="settings" /></button>}</header>
+    <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>{room.kind === 'GROUP' && <button aria-label="그룹 관리" aria-expanded={details} onClick={() => setDetails(!details)}><Icon name="settings" /></button>}</header>
     {details && room.kind === 'GROUP' && <div className="chat-members"><div>{room.ownerId === user!.id && <button disabled={room.members.length >= 100} onClick={() => setInvite(true)}>멤버 초대</button>}<button onClick={() => setLeaving(true)}>그룹 나가기</button></div></div>}
     {leaving && <div className="chat-leave" role="alert"><p>그룹을 나가면 대화를 더 이상 볼 수 없습니다. 나가시겠어요?</p><button disabled={busy} onClick={async () => { setBusy(true); try { await chatApi.leave(room.id); store.select(null); await store.refresh() } catch { setError('그룹을 나가지 못했습니다. 다시 시도해 주세요.') } finally { setBusy(false) } }}>나가기</button><button onClick={() => setLeaving(false)}>취소</button></div>}
-    <div className="chat-messages" ref={viewport} onScroll={() => { const node = viewport.current; if (node) { pinned.current = node.scrollHeight - node.scrollTop - node.clientHeight < 60; setAwayFromBottom(!pinned.current) } }}>
+    <div className="chat-messages" ref={viewport} onScroll={() => { const node = viewport.current; if (node) { pinned.current = node.scrollHeight - node.scrollTop - node.clientHeight < 60; setAwayFromBottom(!pinned.current); if (pinned.current) setNewMessageCount(0) } }}>
       {older[room.id] && <button className="chat-history" disabled={historyBusy} onClick={() => void loadOlder()}>{historyBusy ? '불러오는 중…' : '이전 메시지 보기'}</button>}
       {messages[room.id] && !older[room.id] && <div className="chat-start-notice"><Icon name="message-color" size={15} /><span>채팅방이 시작되었습니다.</span></div>}
       {!messages[room.id] ? <p className="chat-empty">대화를 불러오는 중…</p> : !items.length ? <div className="chat-empty"><Icon name="message-color" size={36} /><p>첫 인사를 건네 보세요.</p></div> : <ol>{items.map((message, index) => {
@@ -189,7 +213,7 @@ function Conversation({ room }: { room: ChatRoom }) {
         </Fragment>
       })}</ol>}
     </div>
-    {awayFromBottom && <div className="chat-latest-wrap"><button className="chat-latest" type="button" onClick={scrollToLatest}><Icon name="chevron-down" size={16} />맨 아래로</button></div>}
+    {awayFromBottom && <div className="chat-latest-wrap"><button className="chat-latest" type="button" onClick={scrollToLatest}><Icon name="chevron-down" size={16} />{newMessageCount ? `새 메시지 ${newMessageCount}개` : '맨 아래로'}</button></div>}
     {error && <p role="alert" className="chat-error">{error}</p>}
     {pending && !busy && <p className="chat-muted">저장 여부가 확인되지 않은 메시지입니다. 다시 전송하여 확인해 주세요.</p>}
     <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={scrollToLatest} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onChange={e => setDraft(e.target.value)} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || (!pending && !draft.trim())}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
