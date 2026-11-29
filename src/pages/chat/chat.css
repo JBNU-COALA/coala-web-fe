@@ -75,7 +75,7 @@
 .chat-message-meta > span { color: #7c838c; }
 .chat-compose { flex-shrink: 0; margin: 0 24px 20px; padding: 12px 14px 10px; border: 1px solid #dfe3e7; border-radius: 12px; background: #fff; transition: border-color 120ms; }
 .chat-compose:focus-within { border-color: #9ca3af; }
-.chat-compose textarea { display: block; box-sizing: border-box; width: 100%; min-height: 54px; max-height: 140px; padding: 0; resize: none; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.65; color: #454b53; }
+.chat-compose textarea { display: block; box-sizing: border-box; width: 100%; min-height: 54px; max-height: 140px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding: 3px 0; resize: none; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.65; color: #454b53; }
 .chat-compose textarea:focus-visible { outline: none; box-shadow: none; }
 .chat-compose textarea::placeholder { color: #a6abb2; }
 .chat-compose > div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }

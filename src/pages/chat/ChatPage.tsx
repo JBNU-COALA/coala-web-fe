@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { chatApi, roomTitle, type ChatRoom } from '../../shared/api/chat'
 import { usersApi, type ActivityMember } from '../../shared/api/users'
 import { useAuth } from '../../shared/auth/AuthContext'
@@ -82,6 +82,17 @@ function Conversation({ room }: { room: ChatRoom }) {
   const viewport = useRef<HTMLDivElement>(null)
   const lastMessage = useRef<HTMLLIElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const input = composer.current
+    if (!input) return
+    const resize = () => {
+      input.style.height = 'auto'
+      input.style.height = `${Math.min(input.scrollHeight, 140)}px`
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [draft, pending])
   const pinned = useRef(true)
   const initialSequence = useRef<number | undefined>(messages[room.id] ? items.at(-1)?.sequence ?? 0 : undefined)
   useEffect(() => {
