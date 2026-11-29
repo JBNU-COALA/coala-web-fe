@@ -14,6 +14,7 @@ import { getArchiveSourceHref, getMaterialLabel, isArchiveFileSource, resolveArc
 import './archive.css'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { ArchiveSourceLink } from './ArchiveSourceLink'
+import { ArchiveAgentDocument } from './ArchiveAgentDocument'
 
 export function ArchiveDetailPage() {
   const { itemId } = useParams()
@@ -44,7 +45,8 @@ export function ArchiveDetailPage() {
     <Link className="archive-back-link" to={routes.archive[category]}><Icon name="chevron-left" size={16} />목록으로 돌아가기</Link>
     {error && <p role="alert" className="auth-error">{error}</p>}
     {!item && !error && <LoadingSkeleton variant="detail" label="자료를 불러오는 중입니다." />}
-    {item && <article className="archive-document archive-document--with-tools">
+    {item && category === 'agents' && <ArchiveAgentDocument item={item} canManage={canManage} deleting={deleting} onRemove={() => void remove()} />}
+    {item && category !== 'agents' && <article className="archive-document archive-document--with-tools">
       <header className="archive-document-header">
         <span className="archive-document-type">{getMaterialLabel(item.materialType)}</span>
         <h2>{item.title}</h2><p>{item.summary}</p>

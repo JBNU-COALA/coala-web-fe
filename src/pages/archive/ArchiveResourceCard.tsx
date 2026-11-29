@@ -43,26 +43,29 @@ export function ArchiveResourceCard({ item, sourceHref, ordinal }: {
       {repository && /^https?:\/\//i.test(item.repositoryUrl) && <a href={item.repositoryUrl} target="_blank" rel="noreferrer">저장소</a>}
     </div>
   </article>
-  return <article className={`archive-resource${isSkill ? ' archive-resource--skill' : ''}`}>
-    <header>
-      <span className="archive-resource-symbol"><Icon name={isSkill ? 'file' : 'book'} size={22} /></span>
-      <div><span className="archive-resource-type">{labels[item.materialType ?? ''] ?? '자료'}</span>
-        <h2><Link to={routes.archive.detail(item.category, item.id)}>{item.title}<Icon name="chevron-right" size={16} /></Link></h2>
+  const typeLabel = labels[item.materialType ?? ''] ?? '자료'
+  const source = repository && isSkill ? repository : item.labName || item.ownerName
+  const date = item.publicationYear ? `${item.publicationYear}년` : item.eventDate || item.createdAt?.slice(0, 10)
+  const isPdf = item.sourceUrl.startsWith('/media/attachments/')
+  return <article className="archive-item">
+    <span className={`archive-item-symbol archive-item-symbol--${isSkill ? 'skill' : 'agent'}`} aria-hidden="true">
+      <Icon name={item.materialType === 'AGENT' ? 'profile-color' : 'file-color'} size={22} />
+    </span>
+    <div className="archive-item-body">
+      <div className="archive-item-top">
+        <span className="archive-item-type">{typeLabel}</span>
+        <h2><Link to={routes.archive.detail(item.category, item.id)}>{item.title}</Link></h2>
       </div>
-    </header>
-    <p className="archive-resource-summary">{item.summary}</p>
-    <div className="archive-resource-source">
-      {repository && isSkill ? <span><Icon name="book" size={14} />{repository}</span> : <span>{item.labName || item.ownerName}</span>}
-      {!item.publicationYear && !item.eventDate && item.createdAt && <time dateTime={item.createdAt}>{item.createdAt.slice(0, 10)}</time>}
-      {item.publicationYear && <time dateTime={String(item.publicationYear)}>{item.publicationYear}년</time>}
-      {item.eventDate && <time dateTime={item.eventDate}>{item.eventDate}</time>}
+      {item.summary && <p className="archive-item-summary">{item.summary}</p>}
+      <div className="archive-item-meta">
+        {source && <span className="archive-item-source">{repository && isSkill && <Icon name="link-color" size={13} />}{source}</span>}
+        {date && <time dateTime={date}>{date}</time>}
+        {!!item.tags.length && <span className="archive-item-tags">{item.tags.slice(0, 4).map((tag) => <span key={tag}>#{tag.replace(/^#+/, '')}</span>)}{item.tags.length > 4 && <span>+{item.tags.length - 4}</span>}</span>}
+      </div>
     </div>
-    {!!item.tags.length && <div className="archive-resource-tags">{item.tags.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}{item.tags.length > 5 && <span>+{item.tags.length - 5}</span>}</div>}
-    <footer>
-      <div>
-        {sourceHref && <a href={sourceHref} target="_blank" rel="noreferrer"><Icon name="link" size={15} />{isSkill ? '문서' : item.sourceUrl.startsWith('/media/attachments/') ? 'PDF 다운로드' : '원문 보기'}</a>}
-        {repository && /^https?:\/\//i.test(item.repositoryUrl) && <a href={item.repositoryUrl} target="_blank" rel="noreferrer"><Icon name="book" size={15} />저장소</a>}
-      </div>
-    </footer>
+    {(sourceHref || (repository && /^https?:\/\//i.test(item.repositoryUrl))) && <div className="archive-item-actions">
+      {sourceHref && <a href={sourceHref} target="_blank" rel="noreferrer"><Icon name="file-color" size={14} />{isSkill ? '문서' : isPdf ? 'PDF' : '원문'}</a>}
+      {repository && /^https?:\/\//i.test(item.repositoryUrl) && <a href={item.repositoryUrl} target="_blank" rel="noreferrer"><Icon name="link-color" size={14} />저장소</a>}
+    </div>}
   </article>
 }

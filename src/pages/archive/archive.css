@@ -263,3 +263,52 @@
 .archive-document-actions :is(a, button) { min-height: 34px; height: 34px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .archive-document-actions button { margin-right: auto; }
 @media (max-width: 640px) { .archive-document-header h2 { font-size: 21px; } }
+
+/* 에이전트/스킬 목록 카드: 컬러 아이콘 + 배지·제목 + 한 줄 요약 + 메타 한 행, 오른쪽 링크. */
+.archive-content--agents .archive-resource-grid { gap: 10px; }
+.archive-item { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid #eceef0; border-radius: 14px; background: #fff; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; animation: archive-item-in 240ms ease-out both; }
+.archive-item:hover { border-color: #dfe3e6; box-shadow: 0 10px 28px #1b26301a; transform: translateY(-1px); }
+.archive-item-symbol { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #f4f1fb; }
+.archive-item-symbol--skill { background: #eef3fc; }
+.archive-item-body { display: grid; gap: 6px; min-width: 0; }
+.archive-item-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.archive-item-type { flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #f0f1f3; color: #5d636b; font-size: 11px; font-weight: 600; }
+.archive-item h2 { min-width: 0; margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.archive-item h2 a { display: block; overflow: hidden; color: #17191c; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.archive-item h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.archive-item h2 a:focus-visible { outline: none; }
+.archive-item:has(h2 a:focus-visible) { outline: 2px solid #737373; outline-offset: 2px; }
+.archive-item-summary { display: -webkit-box; margin: 0; overflow: hidden; color: #80868d; font-size: 13px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow-wrap: anywhere; }
+.archive-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; color: #9aa0a6; font-size: 12px; }
+.archive-item-meta > * + *::before { content: ''; display: inline-block; width: 1px; height: 10px; margin: 0 12px; background: #e2e4e7; vertical-align: middle; }
+.archive-item-source { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: #5d636b; overflow-wrap: anywhere; }
+.archive-item-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.archive-item-tags > span { padding: 2px 8px; border: 1px solid #e3e6e9; border-radius: 999px; background: #fff; color: #6a7077; font-size: 11px; }
+.archive-item-actions { position: relative; z-index: 1; display: flex; gap: 6px; }
+.archive-item-actions a { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 1px solid #dcdfe3; border-radius: 8px; background: #fff; color: #3f454c; font-size: 12px; font-weight: 600; text-decoration: none; transition: border-color 150ms; }
+.archive-item-actions a:hover { border-color: #9aa0a6; }
+@keyframes archive-item-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .archive-item { grid-template-columns: 40px minmax(0, 1fr); padding: 14px; gap: 12px; }
+  .archive-item-symbol { width: 40px; height: 40px; }
+  .archive-item-actions { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .archive-item { animation: none; transition: none; } .archive-item:hover { transform: none; } }
+
+/* 에이전트/스킬 상세: 게시글형 레이아웃 */
+.archive-post { max-width: 860px; margin-inline: auto; animation: archive-item-in 260ms ease-out both; }
+.archive-post-header { padding: 4px 0 22px; border-bottom: 1px solid #eceef0; }
+.archive-post-title { margin: 12px 0 14px; color: #17191c; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.archive-post-byline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 0; color: #9aa0a6; font-size: 12px; }
+.archive-post-byline > time::before { content: ''; display: inline-block; width: 1px; height: 10px; margin: 0 12px; background: #e2e4e7; vertical-align: middle; }
+.archive-post-author { display: inline-flex; align-items: center; gap: 7px; color: #3f454c; font-weight: 600; }
+.archive-post-author .character-avatar { width: 24px; height: 24px; }
+.archive-post-links { display: inline-flex; gap: 6px; margin-left: auto; }
+.archive-post-links a { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border: 1px solid #dcdfe3; border-radius: 8px; background: #fff; color: #3f454c; font-size: 12px; font-weight: 600; text-decoration: none; transition: border-color 150ms, transform 150ms; }
+.archive-post-links a:hover { border-color: #9aa0a6; transform: translateY(-1px); }
+.archive-post-body { padding: 28px 0 24px; }
+.archive-post-body .wmde-markdown { background: transparent; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.archive-post-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 22px; }
+.archive-post-tags span { padding: 4px 10px; border: 1px solid #e3e6e9; border-radius: 999px; background: #fff; color: #5d636b; font-size: 11px; font-weight: 500; }
+@media (max-width: 640px) { .archive-post-title { font-size: 21px; } .archive-post-links { width: 100%; margin: 6px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .archive-post { animation: none; } .archive-post-links a { transition: none; } }
