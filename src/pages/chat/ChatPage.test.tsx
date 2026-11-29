@@ -1,15 +1,17 @@
 import { cleanup, within, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ChatPage } from './ChatPage'
+import { usersApi } from '../../shared/api/users'
 import { chatApi, type ChatRoom } from '../../shared/api/chat'
 const mocks = vi.hoisted(() => ({ chat: {} as Record<string, unknown> }))
+vi.mock('../../shared/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
 vi.mock('./ChatContext', () => ({ useChat: () => mocks.chat }))
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
 vi.mock('../../shared/api/chat', async original => ({ ...await original<typeof import('../../shared/api/chat')>(), chatApi: { send: vi.fn() } }))
 const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
-  mocks.chat = { rooms: [room], active: 'r', loading: false, error: '', status: '실시간 연결됨', messages: { r: [{ id: 1, roomId: 'r', sequence: 1, senderId: 2, clientMessageId: 'old', content: '<img src=x onerror=alert(1)>', sentAt: '2026-11-29T01:00:00Z' }] }, older: {}, presence: [], store: { read: vi.fn(), select: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), composers: new Map() } }
+  mocks.chat = { rooms: [room], active: 'r', loading: false, error: '', status: '실시간 연결됨', connectionState: 'live', messages: { r: [{ id: 1, roomId: 'r', sequence: 1, senderId: 2, clientMessageId: 'old', content: '<img src=x onerror=alert(1)>', sentAt: '2026-11-29T01:00:00Z' }] }, older: {}, presence: [], store: { read: vi.fn(), select: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), composers: new Map() } }
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetAllMocks() })
 it('renders message bodies as plain text', () => {
@@ -45,7 +47,29 @@ it('filters conversations by kind, unread count and search without selecting a r
 it('shows the Koala Talk mascot when no conversation is selected', () => {
   mocks.chat.active = null
   render(<ChatPage />)
-  expect(screen.getByRole('heading', { name: /코알라톡/ , level: 1 })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Coala Talk', level: 1 })).toBeTruthy()
   expect(screen.getByAltText('주황색 말풍선을 안고 있는 코알라')).toBeTruthy()
   expect(screen.queryByText('COALA COMMUNITY')).toBeNull()
+})
+
+it('displays live, unstable and error connection states with a status dot', () => {
+  const view = render(<ChatPage />)
+  expect(screen.getByRole('status').textContent).toBe('Live')
+  expect(screen.getByRole('status').className).toContain('is-live')
+  mocks.chat.connectionState = 'unstable'
+  view.rerender(<ChatPage />)
+  expect(screen.getByRole('status').textContent).toBe('연결 불안정')
+  expect(screen.getByRole('status').className).toContain('is-unstable')
+  mocks.chat.connectionState = 'error'
+  view.rerender(<ChatPage />)
+  expect(screen.getByRole('status').textContent).toBe('연결 오류')
+  expect(screen.getByRole('status').className).toContain('is-error')
+})
+it('shows member profile images in the new conversation picker', async () => {
+  vi.mocked(usersApi.getUsers).mockResolvedValue([{ id: '2', name: '친구', lab: '연구실', customization: { profileImageUrl: '/friend.png' } }] as Awaited<ReturnType<typeof usersApi.getUsers>>)
+  render(<ChatPage />)
+  fireEvent.click(screen.getByRole('button', { name: '새 대화' }))
+  const picker = within(await screen.findByRole('dialog', { name: '새 대화' }))
+  const avatar = await picker.findByRole('img', { name: '친구 프로필' })
+  expect(avatar.querySelector('img')?.getAttribute('src')).toBe('/friend.png')
 })

@@ -3,15 +3,19 @@ import { chatApi, mergeMessages, type ChatMessage, type ChatPresence, type ChatR
 import { apiBaseUrl, refreshAuthToken } from '../../shared/api/client'
 import { AUTH_SESSION_EVENT, getAccessToken, getRefreshToken } from '../../shared/auth/tokenStorage'
 
-export type ChatState = { rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; error: string; loading: boolean }
+export type ChatConnectionState = 'connecting' | 'live' | 'unstable' | 'error'
+export type ChatState = { rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; connectionState: ChatConnectionState; error: string; loading: boolean }
 export class ChatStore {
   readonly composers = new Map<string, { draft: string; pending: { id: string; content: string } | null }>()
-  private state: ChatState = { rooms: [], messages: {}, older: {}, presence: [], active: null, status: '연결 중', error: '', loading: true }
+  private state: ChatState = { rooms: [], messages: {}, older: {}, presence: [], active: null, status: '연결 중', connectionState: 'connecting', error: '', loading: true }
   private listeners = new Set<() => void>()
   private cursors = new Map<string, number>()
   private queue: Promise<unknown> = Promise.resolve()
   private stopped = false
   private socket?: WebSocket
+  private socketReady = false
+  private lastHeartbeat = 0
+  private syncFailed = false
   private retry?: ReturnType<typeof setTimeout>
   private attempts = 0
   private token: string | null = null
@@ -24,6 +28,12 @@ export class ChatStore {
     return result
   }
   private handleError(error: unknown, roomId?: string) {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined
+    // A room access change does not mean that the live connection failed.
+    if (!status || status >= 500 || status === 401) {
+      this.syncFailed = true
+      this.patch({ connectionState: status ? 'error' : 'unstable', status: status ? '서버 동기화 오류' : '서버 연결 불안정' })
+    }
     if (axios.isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0) && roomId) {
       const id = roomId
       this.cursors.delete(id)
@@ -48,7 +58,8 @@ export class ChatStore {
     }
     this.patch({ rooms: [...rooms.values()], messages, loading: false })
     if (this.state.active) await this.syncRoom(this.state.active)
-    this.patch({ error: '' })
+    this.syncFailed = false
+    this.patch({ error: '', ...(this.socketReady && Date.now() - this.lastHeartbeat <= 35_000 ? { connectionState: 'live' as const, status: '실시간 연결됨' } : {}) })
   }).catch(error => this.handleError(error))
   select = (id: string | null) => {
     this.patch({ active: id, presence: [], error: '' })
@@ -101,6 +112,8 @@ export class ChatStore {
   private connect = () => {
     if (this.stopped || !getAccessToken() || typeof WebSocket === 'undefined') return
     clearTimeout(this.retry)
+    this.socketReady = false
+    if (this.state.connectionState === 'live') this.patch({ connectionState: 'connecting', status: '연결 확인 중' })
     this.token = getAccessToken()
     const url = new URL(`${apiBaseUrl}/api/chat/ws`, window.location.origin)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -111,22 +124,36 @@ export class ChatStore {
     const deadline = setTimeout(() => socket.close(), 10_000)
     const heartbeat = setInterval(() => {
       if (Date.now() - lastPong > 60_000) socket.close()
-      else if (ready && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'ping' }))
+      else if (ready && socket.readyState === WebSocket.OPEN) {
+        if (Date.now() - lastPong > 35_000 && !this.syncFailed) this.patch({ connectionState: 'unstable', status: 'Heartbeat 응답 지연' })
+        socket.send(JSON.stringify({ type: 'ping' }))
+      }
     }, 20_000)
     socket.onopen = () => socket.send(JSON.stringify({ type: 'auth', accessToken: this.token }))
     socket.onmessage = event => {
       if (this.stopped || socket !== this.socket) return
       try {
         const data = JSON.parse(event.data)
-        if (data.type === 'ready') { clearTimeout(deadline); ready = true; this.attempts = 0; this.patch({ status: '실시간 연결됨' }); void this.refresh() }
-        if (data.type === 'pong') lastPong = Date.now()
+        if (data.type === 'ready') { clearTimeout(deadline); ready = true; lastPong = Date.now(); this.lastHeartbeat = lastPong; this.attempts = 0; this.socketReady = true; this.patch({ connectionState: this.syncFailed ? this.state.connectionState : 'live', status: this.syncFailed ? this.state.status : '실시간 연결됨' }); void this.refresh() }
+        if (data.type === 'pong') {
+          lastPong = Date.now()
+          this.lastHeartbeat = lastPong
+          if (ready && !this.syncFailed) this.patch({ connectionState: 'live', status: '실시간 연결됨' })
+        }
         if (data.type === 'room.updated') this.scheduleRefresh()
       } catch { /* Ignore malformed notification; REST remains authoritative. */ }
+    }
+    socket.onerror = () => {
+      if (this.stopped || socket !== this.socket) return
+      this.socketReady = false
+      this.patch({ connectionState: this.attempts >= 2 ? 'error' : 'unstable', status: '실시간 연결 실패 · 재연결 대기' })
     }
     socket.onclose = async event => {
       clearTimeout(deadline); clearInterval(heartbeat)
       if (this.stopped || socket !== this.socket) return
-      this.patch({ status: '재연결 중 · 주기적으로 동기화' })
+      this.socketReady = false
+      const failed = event.code === 1008 || event.code === 1011 || this.attempts >= 2
+      this.patch({ connectionState: failed ? 'error' : 'unstable', status: failed ? '실시간 연결 오류 · 재시도 중' : '재연결 중 · 주기적으로 동기화' })
       if (event.code === 1008 && getRefreshToken()) {
         try { await refreshAuthToken(getRefreshToken()!) } catch { /* REST can retry authentication. */ }
       }
@@ -146,11 +173,14 @@ export class ChatStore {
     this.stopped = false
     void this.refresh(); this.connect()
     const interval = setInterval(() => { if (document.visibilityState === 'visible') this.scheduleRefresh() }, 30_000)
+    const offline = () => { this.socketReady = false; this.patch({ connectionState: 'unstable', status: '네트워크 연결 끊김' }); this.socket?.close() }
     const recover = () => { if (document.visibilityState === 'visible') { this.scheduleRefresh(); if (!this.socket || this.socket.readyState === WebSocket.CLOSED) this.connect() } }
+    window.addEventListener('offline', offline)
     window.addEventListener('online', recover); window.addEventListener('focus', recover)
     document.addEventListener('visibilitychange', recover); window.addEventListener(AUTH_SESSION_EVENT, this.sessionChanged)
     return () => {
       this.stopped = true; this.socket?.close(); clearInterval(interval); clearTimeout(this.retry); clearTimeout(this.scheduled)
+      window.removeEventListener('offline', offline)
       window.removeEventListener('online', recover); window.removeEventListener('focus', recover)
       document.removeEventListener('visibilitychange', recover); window.removeEventListener(AUTH_SESSION_EVENT, this.sessionChanged)
     }

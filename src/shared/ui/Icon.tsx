@@ -20,6 +20,7 @@ export type IconName =
   | 'apply-color'
   | 'file-color'
   | 'message-color'
+  | 'users-color'
   | 'globe'
   | 'filter'
   | 'bell'
@@ -99,6 +100,8 @@ const iconShape = (name: IconName) => {
       return <g stroke="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#4f7ed8" /><path d="M12 7v10M7 12h10" stroke="#fff" strokeWidth="2" /></g>
     case 'file-color':
       return <g stroke="none"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#d99b3f" /><path d="M15 2v5h5" fill="#f9db9f" /><path d="M8 11h8M8 15h8M8 18h5" stroke="#fff" strokeWidth="1.5" /></g>
+    case 'users-color':
+      return <g stroke="none"><circle cx="17" cy="7" r="3.2" fill="#b5a2dd" /><path d="M12 20v-4.3a5 5 0 0 1 10 0V20Z" fill="#937bc4" /><circle cx="8.5" cy="7.5" r="4" fill="#a6c7ed" /><path d="M2 21v-4a6.5 6.5 0 0 1 13 0v4Z" fill="#5f8dca" /><path d="M7 14h3l-1.5 4Z" fill="#eaf3ff" /></g>
     case 'message-color':
       return <g stroke="none"><path d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-5 3v-3a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3Z" fill="#8b72ce" /><circle cx="7" cy="11" r="1.3" fill="#fff" /><circle cx="12" cy="11" r="1.3" fill="#fff" /><circle cx="17" cy="11" r="1.3" fill="#fff" /></g>
     case 'server-color':

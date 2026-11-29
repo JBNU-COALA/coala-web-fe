@@ -76,7 +76,7 @@ class TestSocket {
   readonly url: string | URL
   constructor(url: string | URL) { this.url = url; TestSocket.instances.push(this) }
   send(data: string) { this.sent.push(data) }
-  close() { this.readyState = 3; this.onclose?.({ code: 1000 }) }
+  close(code = 1000) { this.readyState = 3; this.onclose?.({ code }) }
   open() { this.readyState = 1; this.onopen?.() }
   receive(type: string) { this.onmessage?.({ data: JSON.stringify({ type }) }) }
 }
@@ -122,4 +122,46 @@ describe('chat realtime lifecycle', () => {
     expect(chatApi.rooms).toHaveBeenCalledTimes(1)
     stop()
   })
+  it('shows unstable on disconnect, error on server failure, and live after recovery', async () => {
+    const store = new ChatStore(), stop = store.start()
+    expect(store.snapshot().connectionState).toBe('connecting')
+    const first = TestSocket.instances[0]; first.open(); first.receive('ready')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.snapshot().connectionState).toBe('live')
+    first.close()
+    expect(store.snapshot().connectionState).toBe('unstable')
+    await vi.advanceTimersByTimeAsync(1500)
+    TestSocket.instances[1].close(1011)
+    expect(store.snapshot().connectionState).toBe('error')
+    await vi.advanceTimersByTimeAsync(2500)
+    TestSocket.instances[2].open(); TestSocket.instances[2].receive('ready')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.snapshot().connectionState).toBe('live')
+    stop()
+  })
+  it('keeps delayed heartbeat orange until a pong arrives, even if REST succeeds', async () => {
+    const store = new ChatStore(), stop = store.start()
+    const socket = TestSocket.instances[0]; socket.open(); socket.receive('ready')
+    await vi.advanceTimersByTimeAsync(40_000)
+    expect(store.snapshot().connectionState).toBe('unstable')
+    await store.refresh()
+    expect(store.snapshot().connectionState).toBe('unstable')
+    socket.receive('pong')
+    expect(store.snapshot().connectionState).toBe('live')
+    stop()
+  })
+  it('marks server sync errors red and restores live after successful sync', async () => {
+    const store = new ChatStore(), stop = store.start()
+    const socket = TestSocket.instances[0]; socket.open(); socket.receive('ready')
+    await vi.advanceTimersByTimeAsync(0)
+    vi.mocked(chatApi.rooms).mockRejectedValueOnce({ isAxiosError: true, response: { status: 500 } })
+    await store.refresh()
+    expect(store.snapshot().connectionState).toBe('error')
+    socket.receive('pong')
+    expect(store.snapshot().connectionState).toBe('error')
+    await store.refresh()
+    expect(store.snapshot().connectionState).toBe('live')
+    stop()
+  })
+
 })
