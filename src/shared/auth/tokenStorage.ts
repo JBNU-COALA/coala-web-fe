@@ -16,8 +16,20 @@ function notifySessionChanged() {
 
 export function handleAuthStorageEvent(event: StorageEvent) {
   if (event.key !== null && ![ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY].includes(event.key)) return
-  sessionVersion += 1
+  if (!isConsentConfirmation(event)) sessionVersion += 1
   notifySessionChanged()
+}
+
+function isConsentConfirmation(event: StorageEvent) {
+  if (event.key !== USER_KEY || !event.oldValue || !event.newValue) return false
+  try {
+    const previous = JSON.parse(event.oldValue) as UserData
+    const current = JSON.parse(event.newValue) as UserData
+    // A sibling tab confirming consent leaves the current refresh token in use.
+    return previous?.id === current?.id && previous?.consentRequired === true && current?.consentRequired === false
+  } catch {
+    return false
+  }
 }
 
 function getStorage() {
@@ -60,9 +72,12 @@ export function setAuthSession(data: AuthResponse) {
   storeAuthSession(data)
 }
 
-export function replaceRefreshedSession(data: AuthResponse, refreshToken: string, version: number) {
+export function replaceRefreshedSession(data: AuthResponse, refreshToken: string, version: number, startedWithConsentRequired: boolean) {
   if (version !== sessionVersion || getRefreshToken() !== refreshToken) return false
-  storeAuthSession(data)
+  const user = getStoredUser()
+  // A refresh started before consent was confirmed can still rotate the tokens.
+  const confirmedDuringRefresh = startedWithConsentRequired && user?.id === data.user.id && user.consentRequired === false
+  storeAuthSession(confirmedDuringRefresh ? { ...data, consentRequired: false } : data)
   return true
 }
 
@@ -71,6 +86,13 @@ export function setStoredUser(user: UserData) {
   if (!storage) return
 
   storage.setItem(USER_KEY, JSON.stringify(user))
+}
+
+export function confirmConsent(userId: UserData['id']) {
+  const user = getStoredUser()
+  if (!getRefreshToken() || user?.id !== userId || !user.consentRequired) return
+  setStoredUser({ ...user, consentRequired: false })
+  notifySessionChanged()
 }
 
 export function clearAuthSession() {

@@ -3,7 +3,7 @@ import { ReconsentGate } from './ReconsentGate'
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { authApi, type UserData, type SignupRequest, type EmailVerificationResponse } from '../api/auth'
-import { AUTH_SESSION_EVENT, clearAuthSession, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession, setStoredUser } from './tokenStorage'
+import { AUTH_SESSION_EVENT, clearAuthSession, confirmConsent, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession, setStoredUser } from './tokenStorage'
 import { clearDevUser, getDevUser, loginDevUser } from './devAuth'
 
 type AuthState = {
@@ -87,16 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
-  const refreshConsent = useCallback(async () => {
-    const refreshToken = getRefreshToken()
-    if (!refreshToken) throw new Error('다시 로그인해주세요.')
-    const data = await authApi.refresh(refreshToken)
-    if (data.consentRequired ?? data.user.consentRequired) throw new Error('동의 상태가 아직 반영되지 않았습니다. 다시 확인해주세요.')
-  }, [])
+  const userId = user?.id
+  const finishConsent = useCallback(() => {
+    if (userId !== undefined) confirmConsent(userId)
+  }, [userId])
 
   return (
     <AuthContext.Provider value={{ user, isLoggedIn: user !== null && Boolean(getDevUser() || getRefreshToken()), isDevSession: Boolean(getDevUser()), login, signup, updateUser, logout }}>
-      {user?.consentRequired && !getDevUser() ? <><div className="reconsent-homepage" inert aria-hidden="true"><LandingPage /></div><ReconsentGate key={user.id} onComplete={refreshConsent} onLogout={logout} /></> : children}
+      {user?.consentRequired && !getDevUser() ? <><div className="reconsent-homepage" inert aria-hidden="true"><LandingPage /></div><ReconsentGate key={user.id} onComplete={finishConsent} onLogout={logout} /></> : children}
     </AuthContext.Provider>
   )
 }

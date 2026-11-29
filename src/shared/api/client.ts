@@ -5,6 +5,7 @@ import {
   getAccessToken,
   getRefreshToken,
   getAuthSessionVersion,
+  getStoredUser,
   replaceRefreshedSession,
   requireConsent,
 } from '../auth/tokenStorage'
@@ -80,9 +81,10 @@ export function refreshAuthToken(refreshToken: string): Promise<AuthResponse> {
   if (getRefreshToken() !== refreshToken) return Promise.reject(new axios.CanceledError('Session changed'))
   if (refreshInFlight?.version === version && refreshInFlight.token === refreshToken) return refreshInFlight.promise
 
+  const startedWithConsentRequired = getStoredUser()?.consentRequired === true
   const promise = axios.post<AuthResponse>(`${apiBaseUrl || ''}/api/auth/refresh`, { refreshToken })
     .then(({ data }) => {
-      if (!replaceRefreshedSession(data, refreshToken, version)) throw new axios.CanceledError('Session changed')
+      if (!replaceRefreshedSession(data, refreshToken, version, startedWithConsentRequired)) throw new axios.CanceledError('Session changed')
       return data
     })
     .catch((error: unknown) => {

@@ -43,23 +43,24 @@ it('blocks a document version mismatch and offers logout', async () => {
   expect(logout).toHaveBeenCalledOnce()
   expect(reconfirm).not.toHaveBeenCalled()
 })
-it('refreshes without submitting when another device already completed consent', async () => {
+it('continues without showing a dialog when another device already completed consent', async () => {
   status.mockResolvedValueOnce({ documentVersion: POLICY_VERSION, consentRequired: false })
   const complete = vi.fn().mockResolvedValue(undefined)
   render(<ReconsentGate onComplete={complete} onLogout={vi.fn()} />)
   await waitFor(() => expect(complete).toHaveBeenCalledOnce())
+  expect(screen.queryByRole('dialog')).toBeNull()
   expect(reconfirm).not.toHaveBeenCalled()
 })
-it('retries only token refresh after consent was saved', async () => {
-  const complete = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
+it('retries a failed status check without asking for consent during the error', async () => {
+  status.mockRejectedValueOnce(new Error('offline'))
+  const complete = vi.fn()
   render(<ReconsentGate onComplete={complete} onLogout={vi.fn()} />)
-  await waitFor(() => expect(screen.getByRole('checkbox', { name: '전체 동의' }).matches(':disabled')).toBe(false))
-  fireEvent.click(screen.getByRole('checkbox', { name: '전체 동의' }))
-  fireEvent.click(screen.getByRole('button', { name: '동의하고 계속하기' }))
-  const retry = await screen.findByRole('button', { name: '동의 상태 다시 확인' })
+  const retry = await screen.findByRole('button', { name: '다시 확인' })
+  expect(screen.queryByRole('checkbox')).toBeNull()
   fireEvent.click(retry)
-  await waitFor(() => expect(complete).toHaveBeenCalledTimes(2))
-  expect(reconfirm).toHaveBeenCalledOnce()
+  await screen.findByRole('dialog', { name: '이용 동의 확인' })
+  expect(status).toHaveBeenCalledTimes(2)
+  expect(reconfirm).not.toHaveBeenCalled()
 })
 it('clears choices and blocks resubmission after a version conflict', async () => {
   reconfirm.mockRejectedValueOnce({ response: { status: 409 } })
@@ -75,7 +76,7 @@ it('clears choices and blocks resubmission after a version conflict', async () =
 })
 it('shows optional consent help on hover, focus and tap, and dismisses it with Escape', async () => {
   render(<ReconsentGate onComplete={vi.fn()} onLogout={vi.fn()} />)
-  const help = screen.getByRole('button', { name: '선택 동의 안내' })
+  const help = await screen.findByRole('button', { name: '선택 동의 안내' })
   await waitFor(() => expect(help.matches(':disabled')).toBe(false))
   expect(screen.queryByRole('tooltip')).toBeNull()
   fireEvent.mouseEnter(help.parentElement!)

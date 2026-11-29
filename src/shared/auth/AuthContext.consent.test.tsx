@@ -19,14 +19,10 @@ beforeEach(() => {
   vi.mocked(authApi.login).mockResolvedValue(session)
   vi.mocked(authApi.consentStatus).mockResolvedValue({ documentVersion: POLICY_VERSION, consentRequired: true })
   vi.mocked(authApi.reconfirmConsent).mockResolvedValue(undefined)
-  vi.mocked(authApi.refresh).mockImplementation(async () => {
-    const next = { ...session, accessToken: 'unrestricted', consentRequired: false }
-    setAuthSession(next)
-    return next
-  })
+  vi.mocked(authApi.refresh).mockResolvedValue(session)
 })
 afterEach(() => { cleanup(); clearAuthSession() })
-it('replaces ordinary content after login and restores it only after saving and refreshing', async () => {
+it('restores ordinary content as soon as the server saves consent', async () => {
   render(<AuthProvider><Content /></AuthProvider>)
   fireEvent.click(screen.getByRole('button', { name: '테스트 로그인' }))
   await screen.findByRole('heading', { name: '이용 동의 확인' })
@@ -40,6 +36,18 @@ it('replaces ordinary content after login and restores it only after saving and 
   fireEvent.click(screen.getByRole('button', { name: '동의하고 계속하기' }))
   await screen.findByText('일반 화면')
   expect(authApi.reconfirmConsent).toHaveBeenCalledWith({ termsAccepted: true, requiredPrivacyAccepted: true, optionalPrivacyAccepted: false, documentVersion: POLICY_VERSION })
-  expect(authApi.refresh).toHaveBeenCalledWith('refresh')
+  expect(authApi.refresh).not.toHaveBeenCalled()
+  expect(getStoredUser()?.consentRequired).toBe(false)
+})
+
+it('opens a new tab with a stale cache without showing consent again', async () => {
+  setAuthSession(session)
+  vi.mocked(authApi.consentStatus).mockResolvedValue({ documentVersion: POLICY_VERSION, consentRequired: false })
+
+  render(<AuthProvider><Content /></AuthProvider>)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await screen.findByText('일반 화면')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(authApi.reconfirmConsent).not.toHaveBeenCalled()
   expect(getStoredUser()?.consentRequired).toBe(false)
 })

@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxios
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import client, { refreshAuthToken } from './client'
 import type { AuthResponse } from './auth'
-import { clearAuthSession, getAccessToken, getAuthSessionVersion, getStoredUser, handleAuthStorageEvent, setAuthSession } from '../auth/tokenStorage'
+import { clearAuthSession, confirmConsent, getAccessToken, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession } from '../auth/tokenStorage'
 
 const originalAdapter = client.defaults.adapter
 
@@ -140,6 +140,27 @@ describe('session-bound refresh', () => {
 })
 
 describe('consent restrictions', () => {
+  it.each(['same tab', 'another tab'])('keeps consent confirmed in %s when an earlier refresh returns with rotated tokens', async (source) => {
+    const initial = { ...session(1), consentRequired: true }
+    const rotated = { ...session(1, '-rotated'), consentRequired: true }
+    setAuthSession(initial)
+    const request = deferred<AxiosResponse<AuthResponse>>()
+    vi.spyOn(axios, 'post').mockReturnValue(request.promise)
+
+    const refresh = refreshAuthToken(initial.refreshToken)
+    const oldValue = localStorage.getItem('user')
+    confirmConsent(initial.user.id)
+    if (source === 'another tab') {
+      handleAuthStorageEvent(new StorageEvent('storage', { key: 'user', oldValue, newValue: localStorage.getItem('user') }))
+    }
+    request.resolve(response(rotated))
+    await refresh
+
+    expect(getStoredUser()?.consentRequired).toBe(false)
+    expect(getAccessToken()).toBe(rotated.accessToken)
+    expect(getRefreshToken()).toBe(rotated.refreshToken)
+  })
+
   it('persists the top-level consent flag from login and clears it after refresh', async () => {
     setAuthSession({ ...session(1), consentRequired: true })
     expect(getStoredUser()?.consentRequired).toBe(true)

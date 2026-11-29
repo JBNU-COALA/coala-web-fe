@@ -1,4 +1,18 @@
 .reconsent-homepage { height: 100dvh; overflow: hidden; }
+.reconsent-checking {
+  position: fixed;
+  z-index: 1000;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #525252;
+  font-size: 13px;
+}
 .reconsent-modal {
   box-sizing: border-box;
   width: min(380px, calc(100vw - 32px));
