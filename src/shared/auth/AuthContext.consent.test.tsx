@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './AuthContext'
 import { authApi, type AuthResponse } from '../api/auth'
 import { clearAuthSession, getStoredUser, setAuthSession } from './tokenStorage'
 import { POLICY_VERSION } from '../legal/policies'
+vi.mock('../../pages/landing/LandingPage', () => ({ LandingPage: () => <div>COALA 홈페이지</div> }))
 vi.mock('../api/auth', () => ({ authApi: { login: vi.fn(), refresh: vi.fn(), consentStatus: vi.fn(), reconfirmConsent: vi.fn(), logout: vi.fn() } }))
 const session: AuthResponse = {
   accessToken: 'restricted', refreshToken: 'refresh', tokenType: 'Bearer', consentRequired: true,
@@ -28,8 +29,10 @@ afterEach(() => { cleanup(); clearAuthSession() })
 it('replaces ordinary content after login and restores it only after saving and refreshing', async () => {
   render(<AuthProvider><Content /></AuthProvider>)
   fireEvent.click(screen.getByRole('button', { name: '테스트 로그인' }))
-  await screen.findByRole('heading', { name: '서비스 이용 동의를 확인해주세요' })
+  await screen.findByRole('heading', { name: '이용 동의 확인' })
   expect(screen.queryByText('일반 화면')).toBeNull()
+  expect(screen.getByText('COALA 홈페이지').closest('[inert]')).not.toBeNull()
+  expect(screen.getByRole('dialog', { name: '이용 동의 확인' })).toBeTruthy()
   // Waiting for the status response makes explicit choices available.
   await vi.waitFor(() => expect(screen.getByRole('checkbox', { name: '전체 동의' }).matches(':disabled')).toBe(false))
   fireEvent.click(screen.getByRole('checkbox', { name: '[필수] 서비스 이용약관 동의' }))

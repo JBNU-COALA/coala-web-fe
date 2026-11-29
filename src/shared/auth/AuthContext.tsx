@@ -1,3 +1,4 @@
+import { LandingPage } from '../../pages/landing/LandingPage'
 import { ReconsentGate } from './ReconsentGate'
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ user, isLoggedIn: user !== null && Boolean(getDevUser() || getRefreshToken()), isDevSession: Boolean(getDevUser()), login, signup, updateUser, logout }}>
-      {user?.consentRequired && !getDevUser() ? <ReconsentGate key={user.id} onComplete={refreshConsent} onLogout={logout} /> : children}
+      {user?.consentRequired && !getDevUser() ? <><div className="reconsent-homepage" inert aria-hidden="true"><LandingPage /></div><ReconsentGate key={user.id} onComplete={refreshConsent} onLogout={logout} /></> : children}
     </AuthContext.Provider>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { authApi } from '../api/auth'
 import { POLICY_VERSION } from '../legal/policies'
 import { SignupAgreements, type SignupConsent } from '../../pages/auth/SignupAgreements'
@@ -6,6 +6,18 @@ import '../../pages/auth/auth.css'
 import './reconsent.css'
 
 export function ReconsentGate({ onComplete, onLogout }: { onComplete: () => Promise<void>; onLogout: () => Promise<void> }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    if (!dialog.open) dialog.showModal()
+    headingRef.current?.focus()
+    return () => { dialog.close(); document.body.style.overflow = previousOverflow }
+  }, [])
+
   const [consent, setConsent] = useState<SignupConsent>({ terms: false, required: false, optional: false })
   const [ready, setReady] = useState(false)
   const [outdated, setOutdated] = useState(false)
@@ -51,24 +63,28 @@ export function ReconsentGate({ onComplete, onLogout }: { onComplete: () => Prom
     } finally { setBusy(false) }
   }
 
-  return <main className="coala-app reconsent-page">
-    <section className="coala-content--auth reconsent-card" aria-labelledby="reconsent-title">
-      <h1 id="reconsent-title">서비스 이용 동의를 확인해주세요</h1>
-      <p>계속 이용하려면 현재 이용약관과 개인정보 수집·이용 내용을 확인하고 동의해주세요.</p>
-      <p>선택 항목에 동의하지 않아도 이용할 수 있습니다. 동의하지 않으면 기존 연구실·LinkedIn 정보는 계정에서 삭제됩니다.</p>
+  return <dialog ref={dialogRef} className="reconsent-modal coala-content--auth" aria-labelledby="reconsent-title" aria-describedby="reconsent-description"
+    onCancel={event => event.preventDefault()}>
+    <header className="reconsent-heading">
+      <div className="reconsent-brand"><span className="reconsent-logo"><img src="/coala-logo.svg" alt="" /></span><span>COALA<small>함께 배우고, 함께 성장하는 공간</small></span></div>
+      <h1 ref={headingRef} tabIndex={-1} id="reconsent-title">이용 동의 확인</h1>
+      <p id="reconsent-description">계속 이용하려면 약관과 개인정보 이용 내용을 확인해주세요.</p>
+    </header>
       <form onSubmit={submit}>
         <fieldset className="reconsent-fields" disabled={busy || !ready || outdated || submitted}>
           <SignupAgreements value={consent} onChange={setConsent} disabled={busy || !ready || outdated || submitted} />
         </fieldset>
+        <p className="reconsent-note">선택 동의 없이도 이용할 수 있어요.<br />미동의 시 기존 연구실·LinkedIn 정보는 삭제됩니다.</p>
         {outdated && <div role="alert"><p>문서가 변경되었습니다. 최신 문서를 불러온 뒤 다시 동의해주세요.</p>
           <button type="button" onClick={() => window.location.reload()}>최신 문서 불러오기</button></div>}
         {error && <p role="alert">{error}</p>}
         {!ready && !submitted && error && <button type="button" onClick={() => { setError(''); setAttempt(value => value + 1) }}>다시 확인</button>}
-        <button className="auth-submit" type="submit" disabled={busy || (!submitted && (!ready || outdated || !consent.terms || !consent.required))}>
+        <div className="reconsent-actions">
+        <button className="reconsent-logout" type="button" disabled={busy} onClick={() => void onLogout()}>로그아웃</button>
+        <button className="reconsent-submit" type="submit" disabled={busy || (!submitted && (!ready || outdated || !consent.terms || !consent.required))}>
           {busy ? '처리 중...' : submitted ? '동의 상태 다시 확인' : '동의하고 계속하기'}
         </button>
-        <button className="reconsent-logout" type="button" disabled={busy} onClick={() => void onLogout()}>로그아웃</button>
+        </div>
       </form>
-    </section>
-  </main>
+  </dialog>
 }
