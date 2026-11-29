@@ -314,3 +314,15 @@
 .coala-app :is(.pw-editor-area, .velog-editor-wrap .wmde-markdown, .post-content--markdown.wmde-markdown, .post-content--html) blockquote > :first-child { margin-top: 0; }
 .coala-app :is(.pw-editor-area, .velog-editor-wrap .wmde-markdown, .post-content--markdown.wmde-markdown, .post-content--html) blockquote > :last-child { margin-bottom: 0; }
 .coala-app :is(.pw-editor-area, .velog-editor-wrap .wmde-markdown, .post-content--markdown.wmde-markdown, .post-content--html) h3 { font-size: 1.1em; line-height: 1.5; margin: 12px 0 6px; }
+
+/* 게시글 상단: 뒤로가기와 관리 버튼을 한 줄에 두고, 비어 있는 버튼 줄과 구분선은 없애 제목을 위로 붙인다. */
+.coala-app .post-detail .post-header-actions:empty { display: none; }
+@media (max-width: 760px) {
+  .coala-app .post-detail .post-detail-header { flex-direction: row; align-items: center; flex-wrap: nowrap; padding-bottom: 8px; border-bottom: 0; }
+  .coala-app .post-detail .post-header-actions { align-self: auto; }
+}
+/* 게시글 신고: 본문 아래 오른쪽의 작은 글자 버튼 */
+.coala-app .post-detail .post-report-row { display: flex; justify-content: flex-end; margin: 4px 0 0; }
+.coala-app .post-detail .post-report-link { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; border: 0; background: none; color: #9aa0a6; font: inherit; font-size: 11px; cursor: pointer; transition: color 150ms; }
+.coala-app .post-detail .post-report-link:hover { color: #c2413a; }
+.coala-app .post-detail .post-report-link:focus-visible { outline: 2px solid #737373; outline-offset: 2px; border-radius: 4px; }
