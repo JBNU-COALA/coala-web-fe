@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.mocked(client.get).mockReset().mockImplementation(async (path) => {
     let data: unknown
     if (path === '/api/education/subjects') data = [{ id: 'hacking', name: '해킹', topics: '보안 학습', courseCount: 10 }, { id: 'algorithms', name: '알고리즘', topics: '문제 해결', courseCount: 0 }]
-    else if (path === '/api/education/jupyter/status') data = {}
+    else if (path === '/jupyter/api/status') data = { available: false }
     else if (path === '/api/education/subjects/algorithms/courses') data = []
     else if (path === '/api/education/algorithms/problems') data = { problems: [], available: true }
     else if (path === '/api/education/subjects/hacking/courses') data = [course, { ...course, id: 'guide', title: '교육 프로그램', kind: 'GUIDE' }]
@@ -71,24 +71,22 @@ describe('database-backed education', () => {
     expect(await screen.findByRole('heading', { name: 'Jupyter 노트북', level: 1 })).toBeTruthy()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'JupyterLab 실행' }).disabled).toBe(true)
     expect(await screen.findByText('Jupyter 서버 연결이 완료되면 실행할 수 있습니다.')).toBeTruthy()
-    vi.mocked(client.get).mockImplementation((path, config) => path === '/api/education/jupyter/status'
-      ? Promise.resolve({ data: { launchUrl: 'https://jupyter.example/hub/oauth_login' } }) : get(path, config))
+    vi.mocked(client.get).mockImplementation((path, config) => path === '/jupyter/api/status'
+      ? Promise.resolve({ data: { available: true } }) : get(path, config))
     fireEvent.click(screen.getByRole('button', { name: '상태 다시 확인' }))
-    expect((await screen.findByRole('link', { name: 'JupyterLab 실행' })).getAttribute('href')).toBe('https://jupyter.example/hub/oauth_login')
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'JupyterLab 실행' }).disabled).toBe(false))
   })
-  it('forwards only the OAuth fields to the Coala notebook authorization endpoint', async () => {
+  it('requests a notebook from the same-origin gateway and rejects an unexpected launch URL', async () => {
     authenticated()
     const get = vi.mocked(client.get).getMockImplementation()!
-    vi.mocked(client.get).mockImplementation((path, config) => path === '/api/education/jupyter/status'
-      ? Promise.resolve({ data: { launchUrl: 'https://jupyter.example/hub/oauth_login' } }) : get(path, config))
-    vi.mocked(client.post).mockResolvedValue({ data: { callbackUrl: 'https://elsewhere.example/hub/oauth_callback' } })
-    renderAt('/education/jupyter?client_id=coala-jupyter&state=pilot-state&response_type=code&code_challenge_method=S256&code_challenge=proof&redirect_uri=https%3A%2F%2Fjupyter.example%2Fhub%2Foauth_callback&next=elsewhere')
-    fireEvent.click(await screen.findByRole('button', { name: '노트북으로 계속' }))
+    vi.mocked(client.get).mockImplementation((path, config) => path === '/jupyter/api/status'
+      ? Promise.resolve({ data: { available: true } }) : get(path, config))
+    vi.mocked(client.post).mockResolvedValue({ data: { state: 'ready', url: 'https://elsewhere.example/lab' } })
+    renderAt('/education/jupyter')
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'JupyterLab 실행' }).disabled).toBe(false))
+    fireEvent.click(screen.getByRole('button', { name: 'JupyterLab 실행' }))
     await screen.findByRole('alert')
-    expect(client.post).toHaveBeenCalledWith('/api/education/jupyter/authorize', {
-      clientId: 'coala-jupyter', state: 'pilot-state', responseType: 'code',
-      codeChallengeMethod: 'S256', codeChallenge: 'proof', redirectUri: 'https://jupyter.example/hub/oauth_callback',
-    })
+    expect(client.post).toHaveBeenCalledWith('/jupyter/api/session', null, expect.any(Object))
   })
   it('keeps algorithms separate and displays the database empty state', async () => {
     renderAt('/education/algorithms')
