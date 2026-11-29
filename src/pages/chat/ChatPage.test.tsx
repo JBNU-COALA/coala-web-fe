@@ -73,3 +73,46 @@ it('shows member profile images in the new conversation picker', async () => {
   const avatar = await picker.findByRole('img', { name: '친구 프로필' })
   expect(avatar.querySelector('img')?.getAttribute('src')).toBe('/friend.png')
 })
+
+it('shows the conversation start only once the beginning of visible history is loaded', () => {
+  mocks.chat.older = { r: true }
+  const view = render(<ChatPage />)
+  expect(screen.queryByText('채팅방이 시작되었습니다.')).toBeNull()
+  mocks.chat.older = { r: false }
+  view.rerender(<ChatPage />)
+  expect(screen.getAllByText('채팅방이 시작되었습니다.')).toHaveLength(1)
+  mocks.chat.messages = { r: [] }
+  view.rerender(<ChatPage />)
+  expect(screen.getByText('채팅방이 시작되었습니다.')).toBeTruthy()
+  mocks.chat.messages = {}
+  view.rerender(<ChatPage />)
+  expect(screen.queryByText('채팅방이 시작되었습니다.')).toBeNull()
+})
+
+it('keeps only the latest fully read outgoing receipt and preserves unread counts', () => {
+  mocks.chat.rooms = [{ ...room, members: room.members.map(member => ({ ...member, lastReadSequence: 2 })) }]
+  mocks.chat.messages = { r: [1, 2, 3].map(sequence => ({ id: sequence, roomId: 'r', sequence, senderId: 1, clientMessageId: String(sequence), content: `메시지 ${sequence}`, sentAt: '2026-11-29T01:00:00Z' })) }
+  render(<ChatPage />)
+  expect(screen.getAllByLabelText('모두 읽음')).toHaveLength(1)
+  expect(screen.getByLabelText('모두 읽음').closest('.chat-message')?.textContent).toContain('메시지 2')
+  expect(screen.getByLabelText('1명 안 읽음').closest('.chat-message')?.textContent).toContain('메시지 3')
+})
+
+it('preserves composer focus during sending and after completion', async () => {
+  let finish!: (value: Awaited<ReturnType<typeof chatApi.send>>) => void
+  vi.mocked(chatApi.send).mockImplementation(() => new Promise(resolve => { finish = resolve }))
+  const view = render(<ChatPage />)
+  const input = screen.getByLabelText('메시지') as HTMLTextAreaElement
+  input.focus()
+  fireEvent.change(input, { target: { value: '안녕' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(input.disabled).toBe(false)
+  expect(input.readOnly).toBe(true)
+  expect(document.activeElement).toBe(input)
+  view.rerender(<ChatPage />)
+  expect(document.activeElement).toBe(input)
+  finish({} as Awaited<ReturnType<typeof chatApi.send>>)
+  await waitFor(() => expect(input.readOnly).toBe(false))
+  expect(document.activeElement).toBe(input)
+  expect(input.value).toBe('')
+})

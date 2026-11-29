@@ -81,8 +81,14 @@ function Conversation({ room }: { room: ChatRoom }) {
   const [historyBusy, setHistoryBusy] = useState(false)
   const viewport = useRef<HTMLDivElement>(null)
   const lastMessage = useRef<HTMLLIElement>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
   const pinned = useRef(true)
+  const initialSequence = useRef<number | undefined>(messages[room.id] ? items.at(-1)?.sequence ?? 0 : undefined)
+  useEffect(() => {
+    if (initialSequence.current === undefined && messages[room.id]) initialSequence.current = items.at(-1)?.sequence ?? 0
+  }, [items, messages, room.id])
   useEffect(() => { store.composers.set(room.id, { draft, pending }) }, [store, room.id, draft, pending])
+  const lastReadMessage = [...items].reverse().find(message => message.senderId === user!.id && room.members.every(member => member.userId === user!.id || member.lastReadSequence >= message.sequence))
   const lastSequence = items.at(-1)?.sequence
   useEffect(() => {
     if (pinned.current && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight
@@ -107,6 +113,7 @@ function Conversation({ room }: { room: ChatRoom }) {
     event?.preventDefault()
     if (busy || (!pending && !draft.trim())) return
     const request = pending || { id: crypto.randomUUID(), content: draft }
+    composer.current?.focus({ preventScroll: true })
     setPending(request); setBusy(true); setError('')
     try {
       await chatApi.send(room.id, request.id, request.content)
@@ -136,6 +143,7 @@ function Conversation({ room }: { room: ChatRoom }) {
     {leaving && <div className="chat-leave" role="alert"><p>그룹을 나가면 대화를 더 이상 볼 수 없습니다. 나가시겠어요?</p><button disabled={busy} onClick={async () => { setBusy(true); try { await chatApi.leave(room.id); store.select(null); await store.refresh() } catch { setError('그룹을 나가지 못했습니다. 다시 시도해 주세요.') } finally { setBusy(false) } }}>나가기</button><button onClick={() => setLeaving(false)}>취소</button></div>}
     <div className="chat-messages" ref={viewport} onScroll={() => { const node = viewport.current; if (node) pinned.current = node.scrollHeight - node.scrollTop - node.clientHeight < 60 }}>
       {older[room.id] && <button className="chat-history" disabled={historyBusy} onClick={() => void loadOlder()}>{historyBusy ? '불러오는 중…' : '이전 메시지 보기'}</button>}
+      {messages[room.id] && !older[room.id] && <div className="chat-start-notice"><Icon name="message-color" size={15} /><span>채팅방이 시작되었습니다.</span></div>}
       {!messages[room.id] ? <p className="chat-empty">대화를 불러오는 중…</p> : !items.length ? <div className="chat-empty"><Icon name="message-color" size={36} /><p>첫 인사를 건네 보세요.</p></div> : <ol>{items.map((message, index) => {
         const mine = message.senderId === user!.id
         const sender = room.members.find(member => member.userId === message.senderId)
@@ -145,11 +153,11 @@ function Conversation({ room }: { room: ChatRoom }) {
         const senderName = sender?.nickname || sender?.name || '이전 참여자'
         return <Fragment key={message.sequence}>
           {showDate && <li className="chat-date"><time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} ({new Date(message.sentAt).toLocaleDateString('ko-KR', { weekday: 'short' })})</time></li>}
-          <li ref={index === items.length - 1 ? lastMessage : undefined} className={`chat-message${mine ? ' is-mine' : ''}`}>
+          <li ref={index === items.length - 1 ? lastMessage : undefined} className={`chat-message${mine ? ' is-mine' : ''}${initialSequence.current !== undefined && message.sequence > initialSequence.current ? ' is-new' : ''}`}>
             {!mine && <CharacterAvatar name={senderName} seed={message.senderId} size="sm" className="chat-sender-avatar" />}
             <div className="chat-message-content">
               {!mine && <small className="chat-sender-name">{senderName}</small>}
-              <div className="chat-message-line"><div className="chat-bubble">{message.content}</div><div className="chat-message-meta">{mine && <span aria-label={unread ? `${unread}명 안 읽음` : '모두 읽음'}>{unread || '읽음'}</span>}<time dateTime={message.sentAt}>{messageTime(message.sentAt)}</time></div></div>
+              <div className="chat-message-line"><div className="chat-bubble">{message.content}</div><div className="chat-message-meta">{mine && (unread > 0 || message.sequence === lastReadMessage?.sequence) && <span aria-label={unread ? `${unread}명 안 읽음` : '모두 읽음'}>{unread || '읽음'}</span>}<time dateTime={message.sentAt}>{messageTime(message.sentAt)}</time></div></div>
             </div>
           </li>
         </Fragment>
@@ -157,7 +165,7 @@ function Conversation({ room }: { room: ChatRoom }) {
     </div>
     {error && <p role="alert" className="chat-error">{error}</p>}
     {pending && !busy && <p className="chat-muted">저장 여부가 확인되지 않은 메시지입니다. 다시 전송하여 확인해 주세요.</p>}
-    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea id="chat-message" value={pending ? pending.content : draft} disabled={Boolean(pending)} onChange={e => setDraft(e.target.value)} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><small><span className="chat-compose-hint">Shift+Enter 줄바꿈</span><span>{(pending?.content || draft).length.toLocaleString()}/4,000</span></small><button className="chat-primary" disabled={busy || (!pending && !draft.trim())}>{busy ? '전송 중…' : pending ? '다시 전송' : '보내기'}</button></div></form>
+    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onChange={e => setDraft(e.target.value)} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || (!pending && !draft.trim())}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
     {invite && <MemberPicker room={room} onClose={() => setInvite(false)} onDone={() => { setInvite(false); void store.refresh() }} />}
   </section>
 }
