@@ -5,8 +5,6 @@ import { featureError } from '../../shared/api/featureError'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { useApiResource } from '../../shared/hooks/useApiResource'
 import { Icon } from '../../shared/ui/Icon'
-import { LoadErrorState } from '../../shared/ui/LoadErrorState'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 
 type JupyterStatus = { launchUrl?: string }
 
@@ -50,22 +48,27 @@ export function JupyterPage() {
     }
   }
 
-  if (status.loading) return <LoadingSkeleton variant="cards" label="노트북 상태를 확인하는 중..." />
-  if (status.error) return <LoadErrorState message={status.error} onRetry={() => setRevision((value) => value + 1)} />
+  let description = '인증된 COALA 회원은 개인 JupyterLab을 계정당 하나씩 실행할 수 있습니다.'
+  if (status.loading) description = 'Jupyter 서버 연결 상태를 확인하는 중입니다.'
+  else if (status.error) description = status.error
+  else if (!launchUrl) description = 'Jupyter 서버 연결이 완료되면 실행할 수 있습니다.'
 
   return <section className="education-empty" aria-labelledby="jupyter-workspace-heading">
     <span className="education-empty-symbol"><Icon name="file" size={24} /></span>
     <h2 id="jupyter-workspace-heading">내 실습 노트북</h2>
-    <p>{launchUrl ? '인증된 COALA 회원은 개인 JupyterLab을 계정당 하나씩 실행할 수 있습니다.' : 'Jupyter 실행 환경을 준비 중입니다.'}</p>
-    {launchUrl && <div className="education-empty-action">
-      {!isLoggedIn
+    <p id="jupyter-workspace-status" role={status.error ? 'alert' : 'status'}>{description}</p>
+    <div className="education-empty-action">
+      {!launchUrl ? <>
+        <button className="education-button is-primary" type="button" aria-describedby="jupyter-workspace-status" disabled>JupyterLab 실행</button>
+        <button className="education-button" type="button" disabled={status.loading} onClick={() => setRevision((value) => value + 1)}>상태 다시 확인</button>
+      </> : !isLoggedIn
         ? <Link className="education-button is-primary" to="/login" state={{ from: location }}>COALA 로그인</Link>
         : isAuthorization
           ? <button className="education-button is-primary" onClick={() => void authorize()} disabled={connecting}>
             {connecting ? '연결 중...' : '노트북으로 계속'}
           </button>
-          : <a className="education-button is-primary" href={launchUrl}>노트북 열기</a>}
-    </div>}
+          : <a className="education-button is-primary" href={launchUrl}>JupyterLab 실행</a>}
+    </div>
     {authorizeError && <p className="education-message" role="alert">{authorizeError}</p>}
   </section>
 }

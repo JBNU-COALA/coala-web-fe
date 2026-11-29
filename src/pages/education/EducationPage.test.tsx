@@ -64,12 +64,17 @@ describe('database-backed education', () => {
     expect(headerSubNavItems.education?.[0].children?.every((item) => item.path.startsWith('/education/hacking/'))).toBe(true)
     expect(screen.getByRole('link', { name: /Jupyter 노트북/ }).getAttribute('href')).toBe('/education/jupyter')
   })
-  it('shows Jupyter without a launch link until configured', async () => {
+  it('keeps the launch button visible and rechecks the connection when requested', async () => {
+    authenticated()
+    const get = vi.mocked(client.get).getMockImplementation()!
     renderAt('/education/jupyter')
     expect(await screen.findByRole('heading', { name: 'Jupyter 노트북', level: 1 })).toBeTruthy()
-    expect(await screen.findByText('Jupyter 실행 환경을 준비 중입니다.')).toBeTruthy()
-    expect(screen.queryByRole('link', { name: '노트북 열기' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '노트북으로 계속' })).toBeNull()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'JupyterLab 실행' }).disabled).toBe(true)
+    expect(await screen.findByText('Jupyter 서버 연결이 완료되면 실행할 수 있습니다.')).toBeTruthy()
+    vi.mocked(client.get).mockImplementation((path, config) => path === '/api/education/jupyter/status'
+      ? Promise.resolve({ data: { launchUrl: 'https://jupyter.example/hub/oauth_login' } }) : get(path, config))
+    fireEvent.click(screen.getByRole('button', { name: '상태 다시 확인' }))
+    expect((await screen.findByRole('link', { name: 'JupyterLab 실행' })).getAttribute('href')).toBe('https://jupyter.example/hub/oauth_login')
   })
   it('forwards only the OAuth fields to the Coala notebook authorization endpoint', async () => {
     authenticated()
