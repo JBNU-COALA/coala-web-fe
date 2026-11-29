@@ -9,6 +9,7 @@ import { Icon } from '../../shared/ui/Icon'
 import { useCallback, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../shared/auth/AuthContext'
+import { authDestination, authReturnTo } from '../../shared/auth/returnTo'
 import { routes } from '../../shared/routes'
 
 type AuthMode = 'login' | 'signup'
@@ -31,8 +32,8 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
   const { login, signup } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from
-  const redirectTo = from?.pathname ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}` : '/'
+  const from = authDestination(location.state)
+  const redirectTo = authReturnTo(location.state, '/portal')
 
   const [email, setEmail] = useState(() => {
     try { return localStorage.getItem('coala.savedEmail') || '' } catch { return '' }
@@ -123,7 +124,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
         })
         navigate(routes.auth.verifyEmail, {
           replace: true,
-          state: { email: response.email },
+          state: { email: response.email, from },
         })
         return
       }
@@ -138,7 +139,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
       if (isLogin && axiosError.response?.data?.errorCode === 'EMAIL_NOT_VERIFIED') {
         navigate(`${routes.auth.verifyEmail}?email=${encodeURIComponent(normalizedEmail)}`, {
           replace: true,
-          state: { email: normalizedEmail },
+          state: { email: normalizedEmail, from },
         })
         return
       }

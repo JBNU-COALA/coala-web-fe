@@ -2,9 +2,11 @@ import { useCallback, useState } from 'react'
 import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { useAuth } from '../../../shared/auth/AuthContext'
+import { RequireAuth } from '../../../shared/auth/RequireAuth'
 import { featureError } from '../../../shared/api/featureError'
 import { prepareMarkdownForDisplay } from '../../../shared/markdown'
 import { CourseList } from '../CoursePages'
+import { PracticeAccessLink } from '../PracticeAccessLink'
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { judgeApi, verdictText, type JudgeSubmission } from './api'
@@ -19,7 +21,7 @@ export function AlgorithmsPage() {
       <NavLink to={base} end>문제</NavLink><NavLink to={`${base}/submissions`}>내 제출</NavLink><NavLink to={`${base}/courses`}>학습 자료</NavLink>
     </nav>
     <Routes><Route index element={<Problems />} /><Route path="problems/:id" element={<Problem />} />
-      <Route path="submissions" element={<History key={user?.id ?? 'guest'} />} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
+      <Route path="submissions" element={<RequireAuth><History key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
     <footer className="judge-attribution">채점 엔진 DMOJ · <a href="/api/education/algorithms/source.tar.gz">오픈소스 및 수정 소스 다운로드</a></footer>
   </div>
 }
@@ -63,7 +65,7 @@ function ProblemSolve({ id }: { id: string }) {
   const [result, setResult] = useState<JudgeSubmission | null>(null)
   const supported = resource.data?.languages.includes(language) ?? false
   const submit = async () => {
-    if (busy || !supported) return
+    if (busy || !supported || !isLoggedIn || !user?.verified) return
     if (new TextEncoder().encode(sources[language]).length > 65536) { setError('소스 코드는 64KB 이하로 제출해 주세요.'); return }
     setBusy(true); setError(null); setResult(null)
     try { setResult(await judgeApi.submit(id, language, sources[language])) }
@@ -87,8 +89,10 @@ function ProblemSolve({ id }: { id: string }) {
           filename={language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'main.cpp'} disabled={busy}
           onChange={(source) => setSources((value) => ({ ...value, [language]: source }))} />
         {!supported && <p className="education-muted">이 문제의 채점 서버는 선택한 언어를 아직 지원하지 않습니다. 코드 작성은 가능하며, 제출하려면 지원하는 언어를 선택해 주세요.</p>}
-        <div className="judge-submit-row"><button className="judge-submit-button" disabled={busy || !supported || !isLoggedIn || !user?.verified || !sources[language].trim()} onClick={() => void submit()}>{busy ? '채점 중…' : '제출'}</button>
-          <span>{!isLoggedIn ? 'COALA 로그인 후 제출할 수 있습니다.' : !user?.verified ? '이메일 인증 후 제출할 수 있습니다.' : '정답과 불필요한 안내 문구를 함께 출력하지 마세요.'}</span></div>
+        <div className="judge-submit-row">{isLoggedIn && user?.verified
+          ? <button className="judge-submit-button" disabled={busy || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '채점 중…' : '제출'}</button>
+          : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}
+          {isLoggedIn && user?.verified && <span>정답과 불필요한 안내 문구를 함께 출력하지 마세요.</span>}</div>
         {error && <p role="alert" className="education-message">{error}</p>}
         {busy && <p role="status">코드를 컴파일하고 테스트하고 있습니다. 잠시 기다려 주세요.</p>}
         {result && <div role="status" className={`judge-result ${result.verdict === 'ACCEPTED' ? 'accepted' : ''}`}><strong>{verdictText[result.verdict] ?? result.verdict}</strong>

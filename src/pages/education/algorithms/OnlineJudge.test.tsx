@@ -53,7 +53,7 @@ describe('algorithm practice', () => {
     vi.mocked(useAuth).mockReturnValue({ isLoggedIn: true, user: { id: 1, verified: false } as UserData } as ReturnType<typeof useAuth>)
     open('/education/algorithms/problems/1001')
     await screen.findByLabelText('소스 코드')
-    expect((screen.getByRole('button', { name: '제출' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('link', { name: '이메일 인증 후 제출하기' }).getAttribute('href')).toBe('/email-verification')
     expect(judgeApi.submit).not.toHaveBeenCalled()
   })
   it('retains source and shows an honest request failure', async () => {

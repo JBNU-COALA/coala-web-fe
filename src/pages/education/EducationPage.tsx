@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { educationApi, type EducationSubject } from '../../shared/api/education'
 import { Icon } from '../../shared/ui/Icon'
+import { RequireAuth } from '../../shared/auth/RequireAuth'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { routes } from '../../shared/routes'
 import { subjectPath, subjectIcon } from './subjects'
@@ -34,7 +35,7 @@ export function EducationPage() {
         <Route index element={<><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />{resource.data && <EducationSubjects subjects={resource.data} />}</>} />
         <Route path="hacking/*" element={<HackingPage />} />
         <Route path="algorithms/*" element={<AlgorithmsPage />} />
-        <Route path="jupyter" element={<JupyterPage />} />
+        <Route path="jupyter" element={<RequireAuth><JupyterPage /></RequireAuth>} />
         <Route path="subjects/:subjectId" element={<CourseList />} />
         <Route path="courses/:courseId" element={<CourseDetail />} />
         <Route path="*" element={<Navigate to={routes.education.root} replace />} />

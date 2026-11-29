@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { PracticeAccessLink } from '../PracticeAccessLink'
 import { routes } from '../../../shared/routes'
 import { Icon } from '../../../shared/ui/Icon'
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
@@ -10,7 +11,6 @@ import { ctfErrorMessage } from './api'
 import { CtfInstancePanel } from './CtfUi'
 
 export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace & { challenge: CtfChallengeDetail }) {
-  const location = useLocation()
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState<'launch' | 'stop' | 'switch' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -60,7 +60,7 @@ export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace &
       {other && <div className="ctf-environment-notice"><strong>다른 문제를 실습하고 있어요</strong><p>계정당 1개만 실행할 수 있습니다. 아래 버튼으로 기존 환경을 종료하고 이 문제로 전환할 수 있습니다.</p><Link to={routes.education.hacking.challenge(other.challenge_id)}>실행 중인 문제 보기 <Icon name="chevron-right" size={14} /></Link></div>}
       {(busy === 'launch' || busy === 'switch') && <p className="ctf-environment-notice" role="status">{busy === 'switch' ? '기존 환경을 종료하고 이 문제의 환경을 준비하고 있습니다.' : '환경을 준비하고 있습니다.'} 준비가 끝나면 여기에 접속 버튼이 표시됩니다.</p>}
       {(error || resource.error) && <p className="ctf-environment-error" role="alert">{error || resource.error}</p>}
-      {!session ? <Link className="education-button is-primary ctf-environment-action" to="/login" state={{ from: location }}>로그인하고 시작하기</Link>
+      {!session ? <PracticeAccessLink className="education-button is-primary ctf-environment-action" action="시작하기" />
         : resource.error ? <button className="education-button ctf-environment-action" onClick={() => setRevision((value) => value + 1)}>상태 다시 확인</button>
           : other ? <button className="education-button is-primary ctf-environment-action" disabled={!!busy || resource.loading} onClick={() => setReplaceId(other.challenge_id)}>기존 환경 종료 후 이 문제 시작</button>
             : own ? <button className="education-button ctf-environment-action" disabled={!!busy || resource.loading} onClick={() => setConfirmStop(true)}><Icon name="close" size={16} />{busy === 'stop' ? '종료 중…' : '실습환경 종료'}</button>

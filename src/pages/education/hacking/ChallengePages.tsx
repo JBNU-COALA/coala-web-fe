@@ -11,6 +11,7 @@ import type { CtfWorkspace } from './HackingPage'
 import { ctfErrorMessage, ctfFileUrl } from './api'
 import { CtfResourceState } from './CtfUi'
 import { ChallengeEnvironment } from './ChallengeEnvironment'
+import { PracticeAccessLink } from '../PracticeAccessLink'
 import { categoryLabels, difficultyLabels } from './labels'
 import { useCtfResource } from './useCtfResource'
 import { EducationEmptyState } from '../EducationEmptyState'
@@ -118,7 +119,7 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
           <div className="ctf-solved-character" role="img" aria-label="어나니머스 가면을 쓴 코알라 해커" />
           <div className="ctf-solved-copy"><span className="ctf-solved-terminal">coala@ctf:~$ <span>flag verified</span></span><strong>플래그 해독 완료.</strong><span>이 문제의 보안을 돌파했습니다.</span><Link to={routes.education.hacking.challenges}>다른 문제 풀기 <span aria-hidden="true">→</span></Link></div>
           <div className="ctf-solved-points"><span>획득 점수</span><strong>{challenge.points}<small>PT</small></strong></div>
-        </div> : session ? <form className="ctf-submit-form" onSubmit={submit}><label className="sr-only" htmlFor="ctf-flag">플래그</label><input id="ctf-flag" value={flag} onChange={(event) => setFlag(event.target.value)} placeholder="school{...}" autoComplete="off" spellCheck={false} maxLength={4096} required disabled={!!busy} /><button className="education-button is-primary" disabled={!!busy || !flag.trim()}>{busy === 'submit' ? '채점 중...' : '제출'}</button></form> : <p className="education-muted">문제 제출과 실습 환경 실행에는 실습 계정 로그인이 필요합니다.</p>}
+        </div> : session ? <form className="ctf-submit-form" onSubmit={submit}><label className="sr-only" htmlFor="ctf-flag">플래그</label><input id="ctf-flag" value={flag} onChange={(event) => setFlag(event.target.value)} placeholder="school{...}" autoComplete="off" spellCheck={false} maxLength={4096} required disabled={!!busy} /><button className="education-button is-primary" disabled={!!busy || !flag.trim()}>{busy === 'submit' ? '채점 중...' : '제출'}</button></form> : <PracticeAccessLink className="education-button" action="플래그 제출하기" />}
       </section>
       </div></div>
     </article>}

@@ -1,7 +1,10 @@
 import './auth.css'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi } from '../../shared/api/auth'
+import { useAuth } from '../../shared/auth/AuthContext'
+import { authDestination } from '../../shared/auth/returnTo'
+import { getStoredUser } from '../../shared/auth/tokenStorage'
 
 type VerificationLocationState = {
   email?: string
@@ -12,6 +15,8 @@ const jbnuEmailPattern = /^[A-Za-z0-9._%+-]+@jbnu\.ac\.kr$/i
 export function EmailVerificationPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { isLoggedIn, user, updateUser, logout } = useAuth()
+  const from = authDestination(location.state)
   const [searchParams] = useSearchParams()
   const stateEmail = (location.state as VerificationLocationState | null)?.email
   const initialEmail = useMemo(
@@ -30,6 +35,15 @@ export function EmailVerificationPage() {
 
   const normalizedEmail = email.trim().toLowerCase()
   const normalizedCode = code.replace(/\D/g, '').slice(0, 6)
+
+  const applyVerification = (response: { verified: boolean; message: string }) => {
+    setIsVerified(response.verified)
+    setMessage(response.message)
+    if (response.verified && isLoggedIn && user && normalizedEmail === user.email.toLowerCase()
+      && getStoredUser()?.id === user.id) {
+      updateUser({ verified: true })
+    }
+  }
 
   const validateEmail = () => {
     if (!jbnuEmailPattern.test(normalizedEmail)) {
@@ -53,8 +67,7 @@ export function EmailVerificationPage() {
     setIsSubmitting(true)
     try {
       const response = await authApi.confirmEmailVerification(normalizedEmail, normalizedCode)
-      setIsVerified(response.verified)
-      setMessage(response.message)
+      applyVerification(response)
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { message?: string } } }
       setError(axiosError.response?.data?.message ?? '인증에 실패했습니다.')
@@ -71,14 +84,18 @@ export function EmailVerificationPage() {
     setIsSubmitting(true)
     try {
       const response = await authApi.resendEmailVerification(normalizedEmail)
-      setIsVerified(response.verified)
-      setMessage(response.message)
+      applyVerification(response)
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { message?: string } } }
       setError(axiosError.response?.data?.message ?? '인증 메일 발송에 실패했습니다.')
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const returnToLogin = async () => {
+    if (isLoggedIn) await logout()
+    navigate('/login', { replace: true, state: { from } })
   }
 
   return (
@@ -123,7 +140,7 @@ export function EmailVerificationPage() {
           {error ? <p className="auth-error">{error}</p> : null}
 
           {isVerified ? (
-            <button type="button" className="auth-submit" onClick={() => navigate('/login', { replace: true })}>
+            <button type="button" className="auth-submit" onClick={() => void returnToLogin()}>
               로그인으로 이동
             </button>
           ) : (
@@ -141,9 +158,9 @@ export function EmailVerificationPage() {
             인증 메일 다시 보내기
           </button>
 
-          <Link className="auth-switch email-verification-link" to="/login">
-            로그인으로 돌아가기
-          </Link>
+          <button type="button" className="auth-switch email-verification-link" onClick={() => void returnToLogin()}>
+            {isLoggedIn ? '다른 계정으로 로그인' : '로그인으로 돌아가기'}
+          </button>
         </form>
       </article>
     </section>

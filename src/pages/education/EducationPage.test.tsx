@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import client from '../../shared/api/client'
 import { useAuth } from '../../shared/auth/AuthContext'
+import { authReturnTo } from '../../shared/auth/returnTo'
 import type { UserData } from '../../shared/api/auth'
 import { EducationPage } from './EducationPage'
 import { headerSubNavItems } from '../../navigation/navigationData'
@@ -13,7 +14,15 @@ const problem = { id: 'web-cors', title: 'CORS Misconfig', category: 'web', diff
 const lesson = { id: 'w01', title: '리눅스 시작', goals: ['터미널 이해'], tools: ['Linux'], challenges: ['web-cors'], done: [], homework: '기록' }
 const course = { id: 'hacking-first-year', subjectId: 'hacking', slug: 'first-year', title: '1학년', description: '첫 과정', content: '# 교육 문서', level: 'beginner', kind: 'TRACK', weeks: [lesson], completedLessons: [], published: true, version: 0 }
 let solved = false
-function renderAt(path: string) { return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/education/*" element={<EducationPage />} /></Routes></MemoryRouter>) }
+function AuthDestinationProbe() {
+  const location = useLocation()
+  return <p>{location.pathname} → {authReturnTo(location.state, '/portal')}</p>
+}
+function renderAt(path: string) { return render(<MemoryRouter initialEntries={[path]}><Routes>
+  <Route path="/education/*" element={<EducationPage />} />
+  <Route path="/login" element={<AuthDestinationProbe />} />
+  <Route path="/email-verification" element={<AuthDestinationProbe />} />
+</Routes></MemoryRouter>) }
 function authenticated() { vi.mocked(useAuth).mockReturnValue({ isLoggedIn: true, user: { id: 2, nickname: '학습자', role: 'USER', verified: true } as UserData } as ReturnType<typeof useAuth>) }
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
@@ -79,6 +88,20 @@ describe('database-backed education', () => {
       ? Promise.resolve({ data: { available: true } }) : get(path, config))
     fireEvent.click(screen.getByRole('button', { name: '상태 다시 확인' }))
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'JupyterLab 실행' }).disabled).toBe(false))
+  })
+  it.each([
+    '/education/jupyter?session=expired#workspace',
+    '/education/hacking/instances?view=active#details',
+    '/education/algorithms/submissions?page=2#history',
+  ])('sends a guest to login with the full private destination (%s)', async (path) => {
+    renderAt(path)
+    await screen.findByText(`/login → ${path}`)
+    expect(client.post).not.toHaveBeenCalled()
+  })
+  it('keeps the full Jupyter path when email verification is required', async () => {
+    vi.mocked(useAuth).mockReturnValue({ isLoggedIn: true, user: { id: 2, email: 'user@example.test', verified: false } as UserData } as ReturnType<typeof useAuth>)
+    renderAt('/education/jupyter?session=expired#workspace')
+    await screen.findByText('/email-verification → /education/jupyter?session=expired#workspace')
   })
   it('requests a notebook from the same-origin gateway and rejects an unexpected launch URL', async () => {
     authenticated()

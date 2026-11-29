@@ -72,6 +72,8 @@ export function JupyterPage() {
     <span className="education-empty-symbol"><Icon name="file" size={24} /></span>
     <h2 id="jupyter-workspace-heading">내 실습 노트북</h2>
     <p id="jupyter-workspace-status" role={status.error ? 'alert' : 'status'}>{description}</p>
+    {new URLSearchParams(location.search).get('session') === 'expired' && !href
+      && <p>이전 노트북이 종료됐습니다. 실행 버튼을 눌러 다시 열 수 있습니다.</p>}
     <div className="education-empty-action jupyter-page-actions">
       {!available ? <>
         <button className="education-button is-primary" type="button" aria-describedby="jupyter-workspace-status" disabled>JupyterLab 실행</button>

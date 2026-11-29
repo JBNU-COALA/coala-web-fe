@@ -56,6 +56,10 @@ async function workspaceFile(href: string, path: string) {
 
 export function NotebookGpuPanel({ href }: { href: string | null }) {
   const status = useApiResource(gpuStatus)
+  return status.data?.available ? <GpuControls href={href} status={status.data} /> : null
+}
+
+function GpuControls({ href, status }: { href: string | null; status: GpuStatus }) {
   const [historyRevision, setHistoryRevision] = useState(0)
   const history = useApiResource(gpuHistory, historyRevision)
   const [selected, setSelected] = useState('')
@@ -89,10 +93,9 @@ export function NotebookGpuPanel({ href }: { href: string | null }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (!status.data?.available) return
     void act(async () => {
       const { data } = await client.post<GpuJob>(`${base}/jobs`, {
-        name, description, tier: tier || status.data?.tiers[0]?.id, timeoutSeconds: minutes * 60, code,
+        name, description, tier: tier || status.tiers[0]?.id, timeoutSeconds: minutes * 60, code,
       })
       setSelected(data.id)
       setHistoryRevision(value => value + 1)
@@ -102,15 +105,12 @@ export function NotebookGpuPanel({ href }: { href: string | null }) {
   return <section className="jupyter-gpu" aria-labelledby="jupyter-gpu-heading">
     <h2 id="jupyter-gpu-heading">GPU 작업</h2>
     <p>저장한 Jupyter 노트북의 코드나 파이썬 코드를 JPUShare 대기열에 제출합니다.</p>
-    {status.loading ? <p role="status">GPU 서버 확인 중…</p>
-      : status.error ? <p role="alert">{status.error}</p>
-      : !status.data?.available ? <p role="status">운영 백엔드에 JPUShare 키가 연결되면 GPU 작업을 제출할 수 있습니다.</p>
-      : <form onSubmit={submit}>
+    <form onSubmit={submit}>
         <div className="jupyter-gpu-fields">
           <label>작업 이름<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
           <label>작업 목적<input required maxLength={500} value={description} onChange={event => setDescription(event.target.value)} /></label>
-          <label>GPU 서버<select value={tier || status.data.tiers[0]?.id} onChange={event => setTier(event.target.value)}>
-            {status.data.tiers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          <label>GPU 서버<select value={tier || status.tiers[0]?.id} onChange={event => setTier(event.target.value)}>
+            {status.tiers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select></label>
           <label>최대 실행 시간 (분)<input type="number" required min={1} max={10080} value={minutes}
             onChange={event => setMinutes(event.target.valueAsNumber || 0)} /></label>
@@ -126,7 +126,7 @@ export function NotebookGpuPanel({ href }: { href: string | null }) {
         <label>파이썬 코드<textarea required rows={7} maxLength={262144} value={code} spellCheck={false}
           onChange={event => setCode(event.target.value)} /></label>
         <button type="submit" className="education-button is-primary" disabled={busy || !code.trim()}>GPU 작업 제출</button>
-      </form>}
+    </form>
     {!!history.data?.length && <div className="jupyter-gpu-history">
       <label>내 GPU 작업<select value={id} onChange={event => setSelected(event.target.value)}>
         {history.data.map(jobId => <option value={jobId} key={jobId}>{jobId}</option>)}

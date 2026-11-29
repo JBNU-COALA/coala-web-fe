@@ -13,6 +13,7 @@ import { usePageTransition } from './shared/ui/usePageTransition'
 import { CharacterAvatar } from './shared/ui/CharacterAvatar'
 import { useAuth } from './shared/auth/AuthContext'
 import { RequireAuth } from './shared/auth/RequireAuth'
+import { authDestination, authReturnTo } from './shared/auth/returnTo'
 import { isAdminUser } from './shared/auth/adminAccess'
 import { notificationsApi, type NotificationItem } from './shared/api/notifications'
 import { routes } from './shared/routes'
@@ -821,10 +822,10 @@ function AppSession() {
             </RequireAuth>
           }
         />
-        <Route path="/service/*" element={<Navigate to={routes.services.officialInstance} replace />} />
-        <Route path="/services/official" element={<Navigate to={routes.services.officialInstance} replace />} />
-        <Route path="/services/official/instance" element={<ServicesPage />} />
-        <Route path="/services/official/domain" element={<ServicesPage />} />
+        <Route path="/service/*" element={<Navigate to={{ pathname: routes.services.officialInstance, search: location.search, hash: location.hash }} replace />} />
+        <Route path="/services/official" element={<Navigate to={{ pathname: routes.services.officialInstance, search: location.search, hash: location.hash }} replace />} />
+        <Route path="/services/official/instance" element={<RequireAuth><ServicesPage /></RequireAuth>} />
+        <Route path="/services/official/domain" element={<RequireAuth><ServicesPage /></RequireAuth>} />
         <Route path="/services/unofficial" element={<Navigate to={routes.services.user} replace />} />
         <Route path="/services/user/:serviceId" element={<ServicesPage />} />
         <Route path="/services/user" element={<ServicesPage />} />
@@ -841,12 +842,12 @@ function AppSession() {
           element={
             isLoggedIn ? (
               user?.verified === false ? (
-                <Navigate to={routes.auth.verifyEmail} replace state={{ email: user.email }} />
+                <Navigate to={routes.auth.verifyEmail} replace state={{ email: user.email, from: authDestination(location.state) }} />
               ) : (
-                <Navigate to={(location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/portal'} replace />
+                <Navigate to={authReturnTo(location.state, '/portal')} replace />
               )
             ) : (
-              <AuthPage mode="login" onSwitchMode={() => navigate('/signup')} />
+              <AuthPage mode="login" onSwitchMode={() => navigate('/signup', { state: { from: authDestination(location.state) } })} />
             )
           }
         />
@@ -855,12 +856,12 @@ function AppSession() {
           element={
             isLoggedIn ? (
               user?.verified === false ? (
-                <Navigate to={routes.auth.verifyEmail} replace state={{ email: user.email }} />
+                <Navigate to={routes.auth.verifyEmail} replace state={{ email: user.email, from: authDestination(location.state) }} />
               ) : (
-                <Navigate to="/" replace />
+                <Navigate to={authReturnTo(location.state, '/')} replace />
               )
             ) : (
-              <AuthPage mode="signup" onSwitchMode={() => navigate('/login')} />
+              <AuthPage mode="signup" onSwitchMode={() => navigate('/login', { state: { from: authDestination(location.state) } })} />
             )
           }
         />
@@ -868,7 +869,7 @@ function AppSession() {
           path="/email-verification"
           element={
             isLoggedIn && user?.verified !== false ? (
-              <Navigate to="/" replace />
+              <Navigate to={authReturnTo(location.state, '/')} replace />
             ) : (
               <EmailVerificationPage />
             )
