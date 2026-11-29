@@ -22,6 +22,7 @@ beforeEach(() => {
   vi.mocked(client.get).mockReset().mockImplementation(async (path) => {
     let data: unknown
     if (path === '/api/education/subjects') data = [{ id: 'hacking', name: '해킹', topics: '보안 학습', courseCount: 10 }, { id: 'algorithms', name: '알고리즘', topics: '문제 해결', courseCount: 0 }]
+    else if (path === '/api/education/jupyter/status') data = {}
     else if (path === '/api/education/subjects/algorithms/courses') data = []
     else if (path === '/api/education/algorithms/problems') data = { problems: [], available: true }
     else if (path === '/api/education/subjects/hacking/courses') data = [course, { ...course, id: 'guide', title: '교육 프로그램', kind: 'GUIDE' }]
@@ -61,6 +62,28 @@ describe('database-backed education', () => {
     expect(screen.getByText('10개 과정')).toBeTruthy()
     expect(client.get).toHaveBeenCalledTimes(1)
     expect(headerSubNavItems.education?.[0].children?.every((item) => item.path.startsWith('/education/hacking/'))).toBe(true)
+    expect(screen.getByRole('link', { name: /Jupyter 노트북/ }).getAttribute('href')).toBe('/education/jupyter')
+  })
+  it('shows the Jupyter pilot without a launch link until configured', async () => {
+    renderAt('/education/jupyter')
+    expect(await screen.findByRole('heading', { name: 'Jupyter 노트북', level: 1 })).toBeTruthy()
+    expect(await screen.findByText('CPU 노트북 시범 운영을 준비 중입니다.')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '노트북 열기' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '노트북으로 계속' })).toBeNull()
+  })
+  it('forwards only the OAuth fields to the Coala notebook authorization endpoint', async () => {
+    authenticated()
+    const get = vi.mocked(client.get).getMockImplementation()!
+    vi.mocked(client.get).mockImplementation((path, config) => path === '/api/education/jupyter/status'
+      ? Promise.resolve({ data: { launchUrl: 'https://jupyter.example/hub/oauth_login' } }) : get(path, config))
+    vi.mocked(client.post).mockResolvedValue({ data: { callbackUrl: 'https://elsewhere.example/hub/oauth_callback' } })
+    renderAt('/education/jupyter?client_id=coala-jupyter&state=pilot-state&response_type=code&code_challenge_method=S256&code_challenge=proof&redirect_uri=https%3A%2F%2Fjupyter.example%2Fhub%2Foauth_callback&next=elsewhere')
+    fireEvent.click(await screen.findByRole('button', { name: '노트북으로 계속' }))
+    await screen.findByRole('alert')
+    expect(client.post).toHaveBeenCalledWith('/api/education/jupyter/authorize', {
+      clientId: 'coala-jupyter', state: 'pilot-state', responseType: 'code',
+      codeChallengeMethod: 'S256', codeChallenge: 'proof', redirectUri: 'https://jupyter.example/hub/oauth_callback',
+    })
   })
   it('keeps algorithms separate and displays the database empty state', async () => {
     renderAt('/education/algorithms')

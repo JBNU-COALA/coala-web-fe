@@ -13,6 +13,7 @@ export const routes = {
       instances: '/education/hacking/instances',
     },
     algorithms: { root: '/education/algorithms' },
+    jupyter: { root: '/education/jupyter' },
   },
   community: {
     employment: '/community/employment',

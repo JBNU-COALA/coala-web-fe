@@ -121,6 +121,7 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
       ],
     },
     { id: 'education-algorithms', label: '알고리즘', icon: 'list', path: routes.education.algorithms.root },
+    { id: 'education-jupyter', label: 'Jupyter 노트북', icon: 'file', path: routes.education.jupyter.root },
   ],
   about: [
     { id: 'about-root', label: '동아리 소개', icon: 'layout', path: routes.about },
