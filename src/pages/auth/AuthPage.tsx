@@ -1,4 +1,5 @@
 import './auth.css'
+import { SignupAgreements, type SignupConsent } from './SignupAgreements'
 import { AuthForm } from './AuthForm'
 import { AuthInlineError } from './AuthInlineError'
 import { LoginEmailInput } from './LoginEmailInput'
@@ -48,6 +49,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
   const [customLab, setCustomLab] = useState('')
   const [githubId, setGithubId] = useState('')
   const [linkedinUrl, setLinkedinUrl] = useState('')
+  const [consent, setConsent] = useState<SignupConsent>({ terms: false, required: false, optional: false })
   const [error, setError] = useState<string | null>(null)
   const dismissError = useCallback(() => setError(null), [])
   const [isLoading, setIsLoading] = useState(false)
@@ -77,8 +79,13 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
       return
     }
 
-    if (!isLogin && trimmedLinkedinUrl && !linkedinProfilePattern.test(trimmedLinkedinUrl)) {
+    if (!isLogin && consent.optional && trimmedLinkedinUrl && !linkedinProfilePattern.test(trimmedLinkedinUrl)) {
       setError('LinkedIn URL은 https://www.linkedin.com/in/아이디 형식으로 입력해주세요.')
+      return
+    }
+
+    if (!isLogin && (!consent.terms || !consent.required)) {
+      setError('서비스 이용약관과 필수 개인정보 수집·이용에 동의해주세요.')
       return
     }
 
@@ -98,11 +105,11 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
           gender,
           studentId: studentId.trim(),
           department: academicStatus === 'GENERAL' ? '일반' : DEFAULT_DEPARTMENT,
-          lab: resolvedLab || undefined,
+          lab: consent.optional ? resolvedLab || undefined : undefined,
           academicStatus,
           grade,
           githubId: trimmedGithubId,
-          linkedinUrl: trimmedLinkedinUrl || undefined,
+          linkedinUrl: consent.optional ? trimmedLinkedinUrl || undefined : undefined,
         })
         navigate(routes.auth.verifyEmail, {
           replace: true,
@@ -289,6 +296,8 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
             </>
           )}
 
+          {!isLogin && <SignupAgreements value={consent} onChange={setConsent} />}
+
           {error && <AuthInlineError key={error} message={error} onDismiss={dismissError} />}
 
           {isLogin && <div className="auth-login-options">
@@ -301,7 +310,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
             <button type="button" className="auth-recovery" onClick={() => navigate(routes.auth.passwordReset, { state: { email: normalizeLoginEmail(email) } })}>비밀번호 찾기</button>
           </div>}
 
-          <button type="submit" className="auth-submit" disabled={isLoading}>
+          <button type="submit" className="auth-submit" disabled={isLoading || (!isLogin && (!consent.terms || !consent.required))}>
             {isLoading ? '처리 중...' : isLogin ? '로그인' : '회원가입'}
           </button>
 

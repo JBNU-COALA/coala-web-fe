@@ -1,7 +1,11 @@
+import { useState } from 'react'
+import { PolicyDialog } from '../../shared/legal/PolicyDialog'
+import type { PolicyId } from '../../shared/legal/policies'
 import { Link } from 'react-router-dom'
 import './public-footer.css'
 
 export function PublicFooter() {
+  const [policy, setPolicy] = useState<PolicyId | null>(null)
   return <footer className="public-footer">
     <div className="public-footer-inner">
       <Link to="/" className="public-footer-brand" aria-label="코알라 홈"><img src="/coala-logo.svg" alt="COALA 로고" /></Link>
@@ -12,7 +16,9 @@ export function PublicFooter() {
         <Link to="/portal" className="public-footer-channel" aria-label="코알라 커뮤니티" data-tooltip="코알라 커뮤니티"><img src="/coala-logo.svg" alt="" /></Link>
       </div>
       <p>동아리방 : 공과대학 7호관 지하 7009-1호</p>
+      <div className="public-footer-policies"><button type="button" onClick={() => setPolicy('terms')}>이용약관</button><button type="button" onClick={() => setPolicy('privacy')}>개인정보처리방침</button></div>
       <small>© COALA. All rights reserved.</small>
     </div>
+    <PolicyDialog policy={policy} onClose={() => setPolicy(null)} />
   </footer>
 }

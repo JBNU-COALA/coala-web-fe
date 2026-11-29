@@ -510,18 +510,16 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
   }
 
   const profileEditActions = (canEdit ? (
-            <div className="profile-edit-actions">
-            {editing && <button type="button" className="profile-cancel-icon" aria-label="프로필 편집 취소" title="프로필 편집 취소" disabled={profileSaveState === 'saving' || isUploadingProfilePhoto}
-              onClick={() => { setEditing(false); setProfileSaveState('idle'); setPhotoError(null) }}><Icon name="close" size={20} /></button>}
+            <div className="profile-edit-actions profile-edit-footer">
+            {editing && <button type="button" className="profile-cancel-button" disabled={profileSaveState === 'saving' || isUploadingProfilePhoto}
+              onClick={() => { setEditing(false); setProfileSaveState('idle'); setPhotoError(null) }}>취소하기</button>}
             <button
               type="button"
               className={editing ? 'profile-edit-button profile-edit-button--active' : 'profile-edit-button'}
-              aria-label={editing ? '프로필 저장' : '프로필 편집'}
-              title={editing ? '프로필 저장' : '프로필 편집'}
               onClick={handleEditClick}
               disabled={profileSaveState === 'saving' || isUploadingProfilePhoto}
             >
-              <Icon name="pencil-color" size={20} />
+              {profileSaveState === 'saving' ? '저장 중...' : editing ? '저장하기' : '편집하기'}
 
             </button>
             </div>
@@ -547,7 +545,6 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
           </aside>
           <div className={`profile-page profile-settings-main${editing ? ' is-editing' : ''}`}>
             <div className="profile-editor-heading">{editing && <h2 className="profile-settings-section-title">프로필 편집</h2>}
-          {tab !== 'overview' && tab !== 'activity' && profileEditActions}
 </div>
         <div className="profile-page-hero surface-card">
           <div className="profile-page-hero-main">
@@ -601,7 +598,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
               ) : null}
             </div>
             <div className="profile-page-identity">
-              <div className="profile-identity-heading"><div className="profile-name-row"><div className="profile-name-affiliation"><h2 className="profile-page-name">{displayName}</h2>{department && <span className="profile-department">{department}</span>}</div>{tab === 'activity' && profileEditActions}</div>{joinedAt ? <p className="profile-joined-top">{joinedAt} 가입</p> : null}</div>
+              <div className="profile-identity-heading"><div className="profile-name-row"><div className="profile-name-affiliation"><h2 className="profile-page-name">{displayName}</h2>{department && <span className="profile-department">{department}</span>}</div></div>{joinedAt ? <p className="profile-joined-top">{joinedAt} 가입</p> : null}</div>
               <p className="profile-page-role">{displayRole}</p>
               <div className="profile-page-meta">
                 {labName && labName !== department && <span className="profile-lab-badge" onMouseEnter={() => setLabInfoOpen(true)} onMouseLeave={() => setLabInfoOpen(false)}>
@@ -652,7 +649,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
             </div>
 
             <div className="surface-card profile-section-card">
-              <div className="profile-section-title-row profile-basic-heading"><h3 className="profile-section-title">기본 정보</h3>{profileEditActions}</div>
+              <div className="profile-section-title-row profile-basic-heading"><h3 className="profile-section-title">기본 정보</h3></div>
               {editing ? (
                 <UserDetailsFields value={accountDraft} onChange={setAccountDraft}
                   email={user?.email ?? ''} disabled={profileSaveState === 'saving'} />
@@ -1100,6 +1097,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
           <ProfileActivityList {...overview} items={(overview.data?.items ?? []).filter((item) => ['service', 'instance', 'domain'].includes(item.kind))}
             emptyText="등록된 서비스 내역이 없습니다." />
         </section>}
+        {profileEditActions}
         </div>
           </div>
         </div>
