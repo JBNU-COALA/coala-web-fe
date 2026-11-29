@@ -280,14 +280,18 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
 
             <div className="recruit-process-section">
               <p className="recruit-process-label">진행 프로세스</p>
-              <ol className="recruit-process-list">
-                {item.processList.map((process, index) => (
-                  <li key={process} className="recruit-process-item">
-                    <span className="recruit-process-check">{index + 1}</span>
-                    <span>{process}</span>
-                  </li>
-                ))}
-              </ol>
+              {item.processList.length > 0 ? (
+                <ol className="recruit-process-list">
+                  {item.processList.map((process, index) => (
+                    <li key={process} className="recruit-process-item">
+                      <span className="recruit-process-check">{index + 1}</span>
+                      <span>{process}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="recruit-process-empty">등록된 진행 프로세스가 없습니다.</p>
+              )}
             </div>
           </article>
 
@@ -357,7 +361,6 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
               <span className="recruit-member-count">
                 {totalCurrent} / {totalMax}명
               </span>
-              <span className="recruit-member-sub">참여 중</span>
             </div>
             <div className="recruit-progress-track">
               <div className="recruit-progress-fill" style={{ width: `${participationRate}%` }} />

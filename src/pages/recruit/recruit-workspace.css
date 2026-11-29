@@ -125,3 +125,8 @@
 .coala-app .coala-content--recruit .recruit-card-meta-row > span { font-size: 11px; font-weight: 400; color: #7a8087; border-radius: 0; }
 
 .coala-content--recruit.recruit-detail-page .recruit-comment-list:empty { display: none; border-top: 0; }
+
+/* 질문 등록 버튼은 상세 화면의 다른 액션 버튼과 같은 크기로 맞춘다. */
+.coala-content--recruit.recruit-detail-page .recruit-qa-submit { height: 34px; min-height: 34px; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.coala-content--recruit.recruit-detail-page .recruit-process-empty { margin: 0; color: #8a8f96; font-size: 13px; }
+.coala-content--recruit.recruit-detail-page .recruit-member-count { font-size: 20px; font-weight: 700; }
