@@ -116,3 +116,31 @@ it('preserves composer focus during sending and after completion', async () => {
   expect(document.activeElement).toBe(input)
   expect(input.value).toBe('')
 })
+
+it('jumps to the latest message and follows viewport resizing while composing', () => {
+  let resize = () => {}
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { resize = callback }
+    observe() {}
+    disconnect() {}
+  })
+  const view = render(<ChatPage />)
+  const viewport = view.container.querySelector('.chat-messages') as HTMLDivElement
+  Object.defineProperties(viewport, { scrollHeight: { value: 1000, configurable: true }, clientHeight: { value: 400, configurable: true } })
+  viewport.scrollTop = 200
+  fireEvent.scroll(viewport)
+  fireEvent.click(screen.getByRole('button', { name: '맨 아래로' }))
+  expect(viewport.scrollTop).toBe(1000)
+  expect(screen.queryByRole('button', { name: '맨 아래로' })).toBeNull()
+  viewport.scrollTop = 200
+  fireEvent.scroll(viewport)
+  fireEvent.focus(screen.getByLabelText('메시지'))
+  expect(viewport.scrollTop).toBe(1000)
+  viewport.scrollTop = 600
+  resize()
+  expect(viewport.scrollTop).toBe(1000)
+  viewport.scrollTop = 200
+  fireEvent.scroll(viewport)
+  resize()
+  expect(viewport.scrollTop).toBe(200)
+})

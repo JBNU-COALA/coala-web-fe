@@ -166,3 +166,6 @@
 @keyframes chat-message-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes chat-send-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .chat-message.is-new, .chat-send-spinner { animation: none; } }
+
+.chat-latest-wrap { position: relative; height: 0; flex-shrink: 0; z-index: 1; display: flex; justify-content: center; }
+.chat-page .chat-latest { position: absolute; bottom: 10px; border-radius: 20px; padding: 8px 14px; box-shadow: 0 3px 14px #00000014; font-size: 11px; }
