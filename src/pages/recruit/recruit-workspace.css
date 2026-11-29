@@ -75,3 +75,5 @@
   .coala-content--recruit.recruit-detail-page .recruit-detail-section-card { padding: 20px 0; }
   .coala-content--recruit.recruit-detail-page .recruit-detail-sidebar { grid-template-columns: 1fr; }
 }
+
+.coala-content--recruit.recruit-detail-page .recruit-manage-footer { display: flex; justify-content: space-between; width: 100%; order: 6; margin-top: 16px; }

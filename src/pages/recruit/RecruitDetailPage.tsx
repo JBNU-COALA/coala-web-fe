@@ -164,24 +164,11 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             <h1 className="recruit-detail-title">{item.title}</h1>
             <p className="recruit-detail-summary">{item.shortDesc}</p>
 
-            {canManageRecruit ? (
-              <div className="recruit-manage-actions">
-                <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing((value) => !value) }}>
-                  <Icon name="pencil-color" size={14} />
-                  {isEditing ? '수정 취소' : '수정'}
-                </button>
-                <button type="button" className="ghost-button" disabled={saving} onClick={handleDeleteRecruit}>
-                  <Icon name="trash-color" size={14} />
-                  삭제
-                </button>
-              </div>
-            ) : null}
-
             {isEditing && editDraft ? (
               <form className="recruit-edit-form" onSubmit={handleUpdateRecruit}>
                 <label className="jcloud-field">
                   <span className="jcloud-label">제목</span>
-                  <input className="jcloud-input" value={editDraft.title} onChange={(event) => updateEditDraft('title', event.target.value)} />
+                  <input autoFocus className="jcloud-input" value={editDraft.title} onChange={(event) => updateEditDraft('title', event.target.value)} />
                 </label>
                 <label className="jcloud-field">
                   <span className="jcloud-label">한 줄 소개</span>
@@ -348,6 +335,14 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
               ))}
             </ul>
           </article>
+          {canManageRecruit && <footer className="recruit-manage-actions recruit-manage-footer">
+            <button type="button" className="ghost-button" disabled={saving} onClick={handleDeleteRecruit}>
+              <Icon name="trash-color" size={14} />삭제
+            </button>
+            <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing((value) => !value) }}>
+              <Icon name="pencil-color" size={14} />{isEditing ? '수정 취소' : '수정'}
+            </button>
+          </footer>}
         </div>
 
         <aside className="recruit-detail-sidebar">

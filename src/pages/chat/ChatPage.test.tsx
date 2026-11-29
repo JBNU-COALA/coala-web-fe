@@ -162,3 +162,20 @@ it('counts new incoming messages while scrolled up without replacing the draft',
   expect(viewport.scrollTop).toBe(1000)
   expect((screen.getByLabelText('메시지') as HTMLTextAreaElement).value).toBe('작성 중')
 })
+
+it('uses smooth scrolling for the latest-message button', () => {
+  const view = render(<ChatPage />)
+  const viewport = view.container.querySelector('.chat-messages') as HTMLDivElement
+  Object.defineProperties(viewport, { scrollHeight: { value: 1000 }, clientHeight: { value: 400 } })
+  viewport.scrollTo = vi.fn()
+  viewport.scrollTop = 200
+  fireEvent.scroll(viewport)
+  fireEvent.click(screen.getByRole('button', { name: '맨 아래로' }))
+  expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'smooth' })
+  viewport.scrollTop = 350
+  fireEvent.scroll(viewport)
+  expect(screen.queryByRole('button', { name: '맨 아래로' })).toBeNull()
+  fireEvent.wheel(viewport)
+  fireEvent.scroll(viewport)
+  expect(screen.getByRole('button', { name: '맨 아래로' })).toBeTruthy()
+})
