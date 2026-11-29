@@ -190,3 +190,18 @@
 .chat-typing-dots span:nth-child(3) { animation-delay: .32s; }
 @keyframes chat-typing-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chat-typing-dots span { animation: none; } }
+
+/* 로딩 스켈레톤: 실제 목록·말풍선과 같은 자리를 잡아 레이아웃이 밀리지 않게 한다. */
+.chat-skeleton { display: flex; flex-direction: column; }
+.chat-skeleton--list { gap: 4px; padding: 6px 4px; }
+.chat-skeleton-row { display: flex; align-items: center; gap: 10px; padding: 10px 8px; }
+.chat-skeleton-avatar { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; }
+.chat-skeleton-avatar--sm { width: 30px; height: 30px; border-radius: 10px; }
+.chat-skeleton-copy { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; }
+.chat-skeleton-line { height: 11px; border-radius: 5px; }
+.chat-skeleton-line--sub { height: 9px; }
+.chat-skeleton--messages { gap: 18px; padding: 8px 0; }
+.chat-skeleton-message { display: flex; align-items: flex-end; gap: 8px; }
+.chat-skeleton-message.is-mine { justify-content: flex-end; }
+.chat-skeleton-bubble { height: 38px; max-width: 70%; border-radius: 14px 14px 14px 4px; }
+.chat-skeleton-message.is-mine .chat-skeleton-bubble { border-radius: 14px 14px 4px 14px; }
