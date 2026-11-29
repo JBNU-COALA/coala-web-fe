@@ -19,11 +19,11 @@
 .auth-agreement-all { display: flex; align-items: center; gap: 12px; min-height: 36px; padding-bottom: 18px; border-bottom: 1px solid #e1e4e8; font-size: 15px; font-weight: 700; cursor: pointer; }
 .auth-agreement-items { display: grid; gap: 8px; padding-top: 16px; }
 .auth-agreement-row { display: flex; align-items: flex-start; gap: 12px; min-height: 36px; }
-.coala-content--auth .auth-agreements input[type="checkbox"] { appearance: none; box-sizing: border-box; position: relative; width: 18px; height: 18px; flex: 0 0 18px; margin: 9px 0 0; padding: 0; border: 2px solid #aab2bc; border-radius: 1px; background: transparent; cursor: pointer; }
+.coala-content--auth .auth-agreements input[type="checkbox"] { appearance: none; box-sizing: border-box; position: relative; width: 18px; height: 18px; flex: 0 0 18px; margin: 9px 0 0; padding: 0; border: 2px solid #aab2bc; border-radius: 5px; background: #fff; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
 .coala-content--auth .auth-agreement-all input[type="checkbox"] { margin-top: 0; }
-.coala-content--auth .auth-agreements input:checked, .coala-content--auth .auth-agreements input:indeterminate { background: #252b33; border-color: #252b33; }
-.auth-agreements input:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.auth-agreements input:indeterminate::after { content: ''; position: absolute; left: 2px; right: 2px; top: 6px; height: 2px; background: #fff; }
+.coala-content--auth .auth-agreements input:checked, .coala-content--auth .auth-agreements input:indeterminate { background: #525252; border-color: #525252; }
+.auth-agreements input:checked::after { content: ''; position: absolute; inset: 0; background: center / 12px 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3.5 8 3 3 6-6' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.auth-agreements input:indeterminate::after { content: ''; position: absolute; left: 3px; right: 3px; top: 6px; height: 2px; border-radius: 1px; background: #fff; }
 .auth-agreements input:focus-visible { outline: 2px solid #374151; outline-offset: 4px; }
 .auth-agreement-copy { min-width: 0; padding: 6px 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .auth-agreement-copy label { cursor: pointer; white-space: nowrap; }
@@ -44,8 +44,9 @@
 .auth-agreements .auth-agreement-items { gap: 2px; padding-top: 8px; }
 .auth-agreements .auth-agreement-row { align-items: center; gap: 9px; min-height: 28px; }
 .auth-agreements .auth-agreement-copy { padding: 3px 0; font-size: 12px; line-height: 1.6; word-break: keep-all; }
-.coala-app .coala-content--auth .auth-agreements input[type="checkbox"] { width: 15px; height: 15px; min-height: 0; flex-basis: 15px; margin: 0; border-width: 1px; border-color: #a3a3a3; }
-.auth-agreements input:checked::after { left: 4px; top: 1px; width: 3px; height: 7px; }
+.coala-app .coala-content--auth .auth-agreements input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; flex-basis: 16px; margin: 0; border-width: 1px; border-color: #b5b5b5; }
+.coala-app .coala-content--auth .auth-agreements input:is(:checked, :indeterminate) { border-color: #525252; }
+.coala-app .coala-content--auth .auth-agreements input:disabled { opacity: .5; cursor: not-allowed; }
 .auth-agreements input:indeterminate::after { top: 6px; }
 .auth-agreements .auth-agreement-required { color: #404040; font-weight: 600; }
 .auth-agreements .auth-agreement-optional { color: #737373; }

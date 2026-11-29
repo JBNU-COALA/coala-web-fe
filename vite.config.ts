@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': {
           target: apiProxyTarget,
+          ws: true,
           changeOrigin: true,
         },
         '/media': {

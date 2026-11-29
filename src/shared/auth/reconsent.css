@@ -1,0 +1,13 @@
+.reconsent-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f5f7fa; }
+.reconsent-card { width: min(100%, 560px); padding: 32px; border: 1px solid #dce2ea; border-radius: 16px; background: white; color: #253044; }
+.reconsent-card h1 { font-size: 1.5rem; margin: 0 0 20px; }
+.reconsent-card p { line-height: 1.65; }
+.reconsent-fields { border: 0; padding: 0; margin: 24px 0; min-width: 0; }
+.reconsent-card [role="alert"] { color: #a12a24; }
+.reconsent-logout { display: block; margin: 16px auto 0; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+@media (max-width: 480px) { .reconsent-page { padding: 16px; } .reconsent-card { padding: 22px 18px; } }
+.reconsent-page, .reconsent-card { box-sizing: border-box; }
+.reconsent-page .reconsent-card { color: #262626; }
+.reconsent-card .auth-submit { width: 100%; min-height: 42px; border: 1px solid #262626; border-radius: 8px; background: #262626; color: #fff; font: inherit; cursor: pointer; }
+.reconsent-card .auth-submit:disabled { background: #f1f1f1; border-color: #e5e5e5; color: #737373; cursor: not-allowed; }
+.reconsent-card button:focus-visible { outline: 2px solid #737373; outline-offset: 3px; }

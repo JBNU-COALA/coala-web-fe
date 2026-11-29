@@ -1,3 +1,4 @@
+import { POLICY_VERSION } from '../../shared/legal/policies'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -145,12 +146,38 @@ describe('signup consent', () => {
     signup.mockRejectedValueOnce(new Error('retry'))
     fireEvent.submit(form)
     await screen.findByRole('alert')
+    expect(signup.mock.calls[0][0].consents).toEqual({ termsAccepted: true, requiredPrivacyAccepted: true, optionalPrivacyAccepted: false, documentVersion: POLICY_VERSION })
     expect(signup.mock.calls[0][0].lab).toBeUndefined()
     expect(signup.mock.calls[0][0].linkedinUrl).toBeUndefined()
     fireEvent.click(screen.getByRole('checkbox', { name: '[선택] 연구실·LinkedIn 정보 수집·이용 동의' }))
     fireEvent.submit(form)
     await waitFor(() => expect(signup).toHaveBeenCalledTimes(2))
+    expect(signup.mock.calls[1][0].consents).toEqual({ termsAccepted: true, requiredPrivacyAccepted: true, optionalPrivacyAccepted: true, documentVersion: POLICY_VERSION })
     expect(signup.mock.calls[1][0]).toMatchObject({ lab: '연구실', linkedinUrl: 'https://www.linkedin.com/in/member' })
+  })
+  it('invalidates all consent and blocks stale submissions after a version conflict', async () => {
+    const form = prepareSignup()
+    fireEvent.click(screen.getByRole('checkbox', { name: '전체 동의' }))
+    signup.mockRejectedValueOnce({ response: { status: 409 } })
+    fireEvent.submit(form)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain('동의 문서가 변경되었습니다')
+    expect(screen.getByRole('button', { name: '최신 문서 불러오기' })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox').every(input => !(input as HTMLInputElement).checked)).toBe(true)
+    expect((screen.getByRole('button', { name: '회원가입' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: '전체 동의' }))
+    fireEvent.submit(form)
+    expect(signup).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: '최신 문서 불러오기' })).not.toBeNull()
+  })
+  it('shows a rejected consent request without claiming registration succeeded', async () => {
+    const form = prepareSignup()
+    agreeRequired()
+    signup.mockRejectedValueOnce({ response: { status: 400, data: { message: '필수 동의가 필요합니다.' } } })
+    fireEvent.submit(form)
+    expect((await screen.findByRole('alert')).textContent).toContain('필수 동의가 필요합니다.')
+    expect(signup).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: '최신 문서 불러오기' })).toBeNull()
   })
   it('toggles all agreements and tracks partial selection without requiring optional consent', () => {
     prepareSignup()

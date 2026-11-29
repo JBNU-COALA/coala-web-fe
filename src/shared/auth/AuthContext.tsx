@@ -1,3 +1,4 @@
+import { ReconsentGate } from './ReconsentGate'
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { authApi, type UserData, type SignupRequest, type EmailVerificationResponse } from '../api/auth'
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await authApi.login({ email, password })
     clearDevUser()
     setAuthSession(data)
-    setUser(data.user)
+    setUser(getStoredUser() ?? data.user)
   }
 
   const signup = async (signupData: SignupRequest) => {
@@ -85,9 +86,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
+  const refreshConsent = useCallback(async () => {
+    const refreshToken = getRefreshToken()
+    if (!refreshToken) throw new Error('다시 로그인해주세요.')
+    const data = await authApi.refresh(refreshToken)
+    if (data.consentRequired ?? data.user.consentRequired) throw new Error('동의 상태가 아직 반영되지 않았습니다. 다시 확인해주세요.')
+  }, [])
+
   return (
     <AuthContext.Provider value={{ user, isLoggedIn: user !== null && Boolean(getDevUser() || getRefreshToken()), isDevSession: Boolean(getDevUser()), login, signup, updateUser, logout }}>
-      {children}
+      {user?.consentRequired && !getDevUser() ? <ReconsentGate key={user.id} onComplete={refreshConsent} onLogout={logout} /> : children}
     </AuthContext.Provider>
   )
 }

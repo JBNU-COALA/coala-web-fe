@@ -3,13 +3,13 @@ import { PolicyDialog } from '../../shared/legal/PolicyDialog'
 import type { PolicyId } from '../../shared/legal/policies'
 
 export type SignupConsent = { terms: boolean; required: boolean; optional: boolean }
-export function SignupAgreements({ value, onChange }: { value: SignupConsent; onChange: (value: SignupConsent) => void }) {
+export function SignupAgreements({ value, onChange, disabled = false }: { value: SignupConsent; onChange: (value: SignupConsent) => void; disabled?: boolean }) {
   const [policy, setPolicy] = useState<PolicyId | null>(null)
   const id = useId()
   const allChecked = value.terms && value.required && value.optional
   const partlyChecked = !allChecked && (value.terms || value.required || value.optional)
   return <>
-    <fieldset className="auth-agreements">
+    <fieldset className="auth-agreements" disabled={disabled}>
       <legend className="auth-agreements-legend">약관 및 개인정보 동의</legend>
       <label className="auth-agreement-all">
         <input type="checkbox" checked={allChecked} ref={node => { if (node) node.indeterminate = partlyChecked }}

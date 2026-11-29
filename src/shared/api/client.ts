@@ -6,6 +6,7 @@ import {
   getRefreshToken,
   getAuthSessionVersion,
   replaceRefreshedSession,
+  requireConsent,
 } from '../auth/tokenStorage'
 import type { AuthResponse } from './auth'
 
@@ -134,6 +135,9 @@ client.interceptors.response.use(
   async (error) => {
     const original = error.config as RetryableRequestConfig | undefined
     const status = error.response?.status
+    if (status === 403 && error.response?.data?.errorCode === 'CONSENT_REQUIRED' && original?._sessionVersion !== undefined) {
+      requireConsent(original._sessionVersion, original._accessToken)
+    }
     const refreshToken = getRefreshToken()
     const shouldRefresh =
       status === 401 &&

@@ -6,6 +6,12 @@ export type LoginRequest = {
 }
 
 export type SignupRequest = {
+  consents: {
+    termsAccepted: boolean
+    requiredPrivacyAccepted: boolean
+    optionalPrivacyAccepted: boolean
+    documentVersion: string
+  }
   email: string
   password: string
   name: string
@@ -22,6 +28,7 @@ export type SignupRequest = {
 }
 
 export type UserData = {
+  consentRequired?: boolean
   id: number
   email: string
   name: string
@@ -43,6 +50,7 @@ export type UserData = {
 }
 
 export type AuthResponse = {
+  consentRequired?: boolean
   accessToken: string
   refreshToken: string
   tokenType: string
@@ -66,6 +74,8 @@ export type PasswordResetConfirmRequest = {
 }
 
 export const authApi = {
+  consentStatus: () => client.get<{ documentVersion: string; consentRequired: boolean }>('/api/auth/consents').then(r => r.data),
+  reconfirmConsent: (consents: SignupRequest['consents']) => client.post('/api/auth/consents', consents).then(() => undefined),
   login: (data: LoginRequest) =>
     client.post<AuthResponse>('/api/auth/login', data).then((r) => r.data),
 

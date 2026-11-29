@@ -1,4 +1,5 @@
 import './auth.css'
+import { POLICY_VERSION } from '../../shared/legal/policies'
 import { SignupAgreements, type SignupConsent } from './SignupAgreements'
 import { AuthForm } from './AuthForm'
 import { AuthInlineError } from './AuthInlineError'
@@ -50,6 +51,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
   const [customLab, setCustomLab] = useState('')
   const [githubId, setGithubId] = useState('')
   const [linkedinUrl, setLinkedinUrl] = useState('')
+  const [policyOutdated, setPolicyOutdated] = useState(false)
   const [consent, setConsent] = useState<SignupConsent>({ terms: false, required: false, optional: false })
   const [error, setError] = useState<string | null>(null)
   const dismissError = useCallback(() => setError(null), [])
@@ -58,6 +60,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setError(null)
+    if (!isLogin && policyOutdated) return
 
     const normalizedEmail = isLogin ? normalizeLoginEmail(email) : email.trim().toLowerCase()
 
@@ -100,6 +103,12 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
         } catch { /* Login remains available when browser storage is disabled. */ }
       } else {
         const response = await signup({
+          consents: {
+            termsAccepted: consent.terms,
+            requiredPrivacyAccepted: consent.required,
+            optionalPrivacyAccepted: consent.optional,
+            documentVersion: POLICY_VERSION,
+          },
           email: normalizedEmail,
           password,
           name: name.trim(),
@@ -120,7 +129,12 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
       }
       navigate(redirectTo, { replace: true })
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { message?: string; errorCode?: string } } }
+      const axiosError = err as { response?: { status?: number; data?: { message?: string; errorCode?: string } } }
+      if (!isLogin && axiosError.response?.status === 409) {
+        setConsent({ terms: false, required: false, optional: false })
+        setPolicyOutdated(true)
+        return
+      }
       if (isLogin && axiosError.response?.data?.errorCode === 'EMAIL_NOT_VERIFIED') {
         navigate(`${routes.auth.verifyEmail}?email=${encodeURIComponent(normalizedEmail)}`, {
           replace: true,
@@ -306,8 +320,13 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
             </>
           )}
 
-          {!isLogin && <SignupAgreements value={consent} onChange={setConsent} />}
+          {!isLogin && <SignupAgreements value={consent} onChange={setConsent} disabled={policyOutdated || isLoading} />}
 
+          {!isLogin && policyOutdated && <div className="auth-policy-update" role="alert">
+            <p>동의 문서가 변경되었습니다. 페이지를 새로 불러와 최신 문서를 확인하고 다시 동의해주세요.</p>
+            <p>새로고침하면 입력한 가입 정보가 초기화됩니다.</p>
+            <button type="button" onClick={() => window.location.reload()}>최신 문서 불러오기</button>
+          </div>}
           {error && <AuthInlineError key={error} message={error} onDismiss={dismissError} />}
 
           {isLogin && <div className="auth-login-options">
@@ -320,7 +339,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
             <button type="button" className="auth-recovery" onClick={() => navigate(routes.auth.passwordReset, { state: { email: normalizeLoginEmail(email) } })}>비밀번호 찾기</button>
           </div>}
 
-          <button type="submit" className="auth-submit" disabled={isLoading || (!isLogin && (!consent.terms || !consent.required))}>
+          <button type="submit" className="auth-submit" disabled={isLoading || (!isLogin && (policyOutdated || !consent.terms || !consent.required))}>
             {isLoading ? '처리 중...' : isLogin ? '로그인' : '회원가입'}
           </button>
 

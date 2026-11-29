@@ -138,3 +138,36 @@ describe('session-bound refresh', () => {
     expect(getAuthSessionVersion()).toBe(version + 1)
   })
 })
+
+describe('consent restrictions', () => {
+  it('persists the top-level consent flag from login and clears it after refresh', async () => {
+    setAuthSession({ ...session(1), consentRequired: true })
+    expect(getStoredUser()?.consentRequired).toBe(true)
+    vi.spyOn(axios, 'post').mockResolvedValue(response({ ...session(1, '-new'), consentRequired: false }))
+    await refreshAuthToken(session(1).refreshToken)
+    expect(getStoredUser()?.consentRequired).toBe(false)
+  })
+  it('opens the gate on a CONSENT_REQUIRED error without retrying the operation', async () => {
+    setAuthSession(session(1))
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      throw new AxiosError('Consent required', 'ERR_BAD_REQUEST', config, undefined, { ...response({ errorCode: 'CONSENT_REQUIRED' }, config), status: 403 })
+    })
+    client.defaults.adapter = adapter
+    await expect(client.get('/api/chat/rooms')).rejects.toThrow('Consent required')
+    expect(getStoredUser()?.consentRequired).toBe(true)
+    expect(adapter).toHaveBeenCalledOnce()
+  })
+  it('ignores a delayed consent error from a previous account', async () => {
+    setAuthSession(session(1))
+    const pending = deferred<AxiosResponse>()
+    let config!: InternalAxiosRequestConfig
+    client.defaults.adapter = async request => { config = request; return pending.promise }
+    const result = client.get('/api/chat/rooms').catch(error => error)
+    await vi.waitFor(() => expect(config).toBeDefined())
+    setAuthSession({ ...session(2), consentRequired: false })
+    pending.reject(new AxiosError('Consent required', 'ERR_BAD_REQUEST', config, undefined, { ...response({ errorCode: 'CONSENT_REQUIRED' }, config), status: 403 }))
+    await result
+    expect(getStoredUser()?.id).toBe(2)
+    expect(getStoredUser()?.consentRequired).toBe(false)
+  })
+})

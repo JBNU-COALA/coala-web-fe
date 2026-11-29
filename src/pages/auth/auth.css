@@ -260,3 +260,7 @@
 .coala-app .coala-content--login .auth-password-field .auth-password-toggle { position: absolute; top: 3px; bottom: 3px; right: 5px; display: grid; place-items: center; box-sizing: border-box; width: 32px; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; color: #525252; cursor: pointer; }
 .coala-app .coala-content--login .auth-password-field .auth-password-toggle:hover { color: #171717; background: transparent; }
 .coala-content--login .auth-password-toggle:focus-visible { outline: 2px solid #737373; outline-offset: -3px; }
+
+.auth-policy-update { padding: 14px; border: 1px solid #d4d4d4; border-radius: 6px; color: #404040; font-size: 13px; line-height: 1.7; }
+.auth-policy-update p { margin: 0 0 8px; }
+.auth-policy-update button { min-height: 40px; padding: 0 12px; border: 1px solid #555; border-radius: 4px; background: #fff; color: #222; font: inherit; cursor: pointer; }

@@ -1,0 +1,125 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { chatApi, mergeMessages, type ChatMessage, type ChatRoom } from '../../shared/api/chat'
+import { ChatStore } from './ChatStore'
+vi.mock('../../shared/api/chat', async importOriginal => ({ ...await importOriginal<typeof import('../../shared/api/chat')>(), chatApi: { rooms: vi.fn(), room: vi.fn(), history: vi.fn(), presence: vi.fn(), read: vi.fn() } }))
+const message = (sequence: number): ChatMessage => ({ id: sequence, sequence, roomId: 'room', senderId: 2, clientMessageId: `uuid-${sequence}`, content: 'hello', sentAt: '2026-11-29T01:00:00Z' })
+const room: ChatRoom = { id: 'room', kind: 'DIRECT', name: null, ownerId: null, members: [], lastSequence: 2, lastReadSequence: 0, unreadCount: 2, lastMessage: message(2) }
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.mocked(chatApi.rooms).mockResolvedValue({ items: [room], hasNext: false })
+  vi.mocked(chatApi.room).mockResolvedValue(room)
+  vi.mocked(chatApi.history).mockResolvedValue({ items: [message(1), message(2)], hasMore: false })
+  vi.mocked(chatApi.presence).mockResolvedValue([])
+  vi.mocked(chatApi.read).mockResolvedValue({} as Awaited<ReturnType<typeof chatApi.read>>)
+})
+afterEach(() => vi.useRealTimers())
+async function open(store: ChatStore) { store.select('room'); await store.refresh() }
+describe('chat synchronization', () => {
+  it('deduplicates by room and sequence while preserving order', () => {
+    expect(mergeMessages([message(2)], [message(1), message(2)]).map(m => m.sequence)).toEqual([1, 2])
+  })
+  it('drains every after page without advancing from room metadata', async () => {
+    const store = new ChatStore()
+    await open(store)
+    vi.mocked(chatApi.room).mockResolvedValue({ ...room, lastSequence: 100 })
+    vi.mocked(chatApi.history).mockImplementation(async (_id, cursor) => cursor?.before ? { items: [message(1)], hasMore: false } : cursor?.after === 2 ? { items: [message(3)], hasMore: true } : { items: [message(4)], hasMore: false })
+    await store.refresh()
+    expect(chatApi.history).toHaveBeenCalledWith('room', { after: 3 })
+    expect(store.snapshot().messages.room.map(m => m.sequence)).toEqual([1, 2, 3, 4])
+    expect(chatApi.history).not.toHaveBeenCalledWith('room', { after: 100 })
+  })
+  it('serializes concurrent refreshes and merges moving room pages', async () => {
+    const store = new ChatStore()
+    let active = 0, maximum = 0
+    vi.mocked(chatApi.rooms).mockImplementation(async page => {
+      active++; maximum = Math.max(maximum, active)
+      await Promise.resolve(); active--
+      return { items: page === 0 ? [room] : [room, { ...room, id: 'second' }], hasNext: page === 0 }
+    })
+    await Promise.all([store.refresh(), store.refresh()])
+    expect(maximum).toBe(1)
+    expect(store.snapshot().rooms.map(r => r.id)).toEqual(['room', 'second'])
+  })
+  it('discards history that is no longer visible after re-invitation', async () => {
+    const store = new ChatStore(); await open(store)
+    vi.mocked(chatApi.history).mockImplementation(async (_id, cursor) => ({ items: cursor?.before ? [] : [message(10)], hasMore: false }))
+    await store.refresh()
+    expect(store.snapshot().messages.room.map(m => m.sequence)).toEqual([10])
+  })
+  it('removes cached data when membership is lost', async () => {
+    const store = new ChatStore(); await open(store)
+    vi.mocked(chatApi.rooms).mockResolvedValue({ items: [], hasNext: false })
+    vi.mocked(chatApi.room).mockRejectedValue({ isAxiosError: true, response: { status: 403 } })
+    await store.refresh()
+    expect(store.snapshot().messages.room).toBeUndefined()
+    expect(store.snapshot().active).toBeNull()
+  })
+  it('never sends a lower read sequence', async () => {
+    const store = new ChatStore(); await open(store)
+    vi.mocked(chatApi.room).mockResolvedValue({ ...room, lastReadSequence: 2 })
+    await store.read('room', 2)
+    await store.read('room', 1)
+    expect(chatApi.read).toHaveBeenCalledTimes(1)
+    expect(chatApi.read).toHaveBeenCalledWith('room', 2)
+  })
+})
+
+class TestSocket {
+  static OPEN = 1
+  static CLOSED = 3
+  static instances: TestSocket[] = []
+  readyState = 0
+  onopen?: () => void
+  onmessage?: (event: { data: string }) => void
+  onclose?: (event: { code: number }) => void
+  sent: string[] = []
+  readonly url: string | URL
+  constructor(url: string | URL) { this.url = url; TestSocket.instances.push(this) }
+  send(data: string) { this.sent.push(data) }
+  close() { this.readyState = 3; this.onclose?.({ code: 1000 }) }
+  open() { this.readyState = 1; this.onopen?.() }
+  receive(type: string) { this.onmessage?.({ data: JSON.stringify({ type }) }) }
+}
+describe('chat realtime lifecycle', () => {
+  beforeEach(() => {
+    vi.useFakeTimers(); TestSocket.instances = []
+    vi.stubGlobal('WebSocket', TestSocket)
+    localStorage.setItem('accessToken', 'test-token')
+  })
+  afterEach(() => { localStorage.clear(); vi.unstubAllGlobals() })
+  it('authenticates in a frame and sends heartbeat only after ready', async () => {
+    const store = new ChatStore(), stop = store.start()
+    const socket = TestSocket.instances[0]
+    expect(String(socket.url)).not.toContain('test-token')
+    expect(String(socket.url)).toMatch(/\/api\/chat\/ws$/)
+    socket.open()
+    expect(JSON.parse(socket.sent[0])).toEqual({ type: 'auth', accessToken: 'test-token' })
+    socket.receive('ready')
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(socket.sent.map(frame => JSON.parse(frame).type)).toEqual(['auth', 'ping'])
+    stop()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(TestSocket.instances).toHaveLength(1)
+  })
+  it('reconnects with backoff and authenticates again', async () => {
+    const store = new ChatStore(), stop = store.start()
+    const first = TestSocket.instances[0]; first.open(); first.receive('ready'); first.close()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(TestSocket.instances).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(TestSocket.instances).toHaveLength(2)
+    TestSocket.instances[1].open()
+    expect(JSON.parse(TestSocket.instances[1].sent[0]).type).toBe('auth')
+    stop()
+  })
+  it('coalesces duplicate room notifications into REST synchronization', async () => {
+    const store = new ChatStore(), stop = store.start()
+    await vi.advanceTimersByTimeAsync(0)
+    vi.mocked(chatApi.rooms).mockClear()
+    const socket = TestSocket.instances[0]; socket.open()
+    socket.receive('room.updated'); socket.receive('room.updated'); socket.receive('room.updated')
+    await vi.advanceTimersByTimeAsync(250)
+    expect(chatApi.rooms).toHaveBeenCalledTimes(1)
+    stop()
+  })
+})

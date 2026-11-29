@@ -1,0 +1,29 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { ChatPage } from './ChatPage'
+import { chatApi, type ChatRoom } from '../../shared/api/chat'
+const mocks = vi.hoisted(() => ({ chat: {} as Record<string, unknown> }))
+vi.mock('./ChatContext', () => ({ useChat: () => mocks.chat }))
+vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
+vi.mock('../../shared/api/chat', async original => ({ ...await original<typeof import('../../shared/api/chat')>(), chatApi: { send: vi.fn() } }))
+const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+  mocks.chat = { rooms: [room], active: 'r', loading: false, error: '', status: '실시간 연결됨', messages: { r: [{ id: 1, roomId: 'r', sequence: 1, senderId: 2, clientMessageId: 'old', content: '<img src=x onerror=alert(1)>', sentAt: '2026-11-29T01:00:00Z' }] }, older: {}, presence: [], store: { read: vi.fn(), select: vi.fn(), refresh: vi.fn().mockResolvedValue(undefined), composers: new Map() } }
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetAllMocks() })
+it('renders message bodies as plain text', () => {
+  const view = render(<ChatPage />)
+  expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy()
+  expect(view.container.querySelector('.chat-bubble img')).toBeNull()
+})
+it('retries uncertain sends with the same UUID and body', async () => {
+  vi.mocked(chatApi.send).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({} as Awaited<ReturnType<typeof chatApi.send>>)
+  render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('메시지'), { target: { value: '안녕하세요' } })
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '다시 전송' }))
+  await waitFor(() => expect(chatApi.send).toHaveBeenCalledTimes(2))
+  expect(vi.mocked(chatApi.send).mock.calls[0]).toEqual(vi.mocked(chatApi.send).mock.calls[1])
+  expect(vi.mocked(chatApi.send).mock.calls[0][2]).toBe('안녕하세요')
+})

@@ -38,10 +38,12 @@ import { RecruitingPage } from './pages/landing/RecruitingPage'
 import { PublicFooter } from './pages/landing/PublicFooter'
 import './pages/landing/forest-theme.css'
 import { LoadingSkeleton } from './shared/ui/LoadingSkeleton'
+import { ChatProvider, useChat } from './pages/chat/ChatContext'
 import { PracticeWidget } from './shared/ui/PracticeWidget'
 
 const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }
 
+const ChatPage = lazy(() => import('./pages/chat/ChatPage').then(m => ({ default: m.ChatPage })))
 const HomePage = lazy(() => import('./pages/home/HomePage').then((m) => ({ default: m.HomePage })))
 const AllPostsPage = lazy(() => import('./pages/posts/AllPostsPage').then((m) => ({ default: m.AllPostsPage })))
 const QnaBoardPage = lazy(() => import('./pages/community/QnaBoardPage').then((m) => ({ default: m.QnaBoardPage })))
@@ -244,7 +246,7 @@ function App() {
   }, [location.pathname, location.hash])
   const publicPath = location.pathname === '/' ? '/' : (/^\/recruiting(?:\/[^/]+)?\/?$/.test(location.pathname) ? location.pathname : null)
   if (publicPath) return <PublicPageTransition pathname={publicPath} />
-  return <AppSession key={isLoggedIn ? `user:${user?.id}` : 'guest'} />
+  return <ChatProvider key={isLoggedIn ? `user:${user?.id}` : 'guest'}><AppSession /></ChatProvider>
 }
 
 function PublicPageTransition({ pathname }: { pathname: string }) {
@@ -253,6 +255,8 @@ function PublicPageTransition({ pathname }: { pathname: string }) {
 }
 
 function AppSession() {
+  const { rooms: chatRooms } = useChat()
+  const unreadChatCount = chatRooms.reduce((sum, room) => sum + room.unreadCount, 0)
   const headerRef = useRef<HTMLElement>(null)
   const location = useLocation()
   useLayoutEffect(() => {
@@ -624,6 +628,7 @@ function AppSession() {
           }
         />
 
+        <Route path="/chat" element={<RequireAuth><ChatPage /></RequireAuth>} />
         <Route path="/about" element={<Navigate to="/" replace />} />
         <Route path="/education/*" element={<EducationPage />} />
         <Route path={routes.management} element={<ManagementPage />} />
@@ -1036,6 +1041,10 @@ function AppSession() {
             </button>
             {isLoggedIn ? (
               <>
+                <button type="button" className="header-icon-button" aria-label={`채팅 ${unreadChatCount}개 안 읽음`} title="채팅" onClick={() => navigate('/chat')}>
+                  <Icon name="message" size={28} strokeWidth={1.8} />
+                  {unreadChatCount > 0 && <span className="header-notification-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}
+                </button>
                 <div className="header-notification-menu">
                   <button
                     type="button"

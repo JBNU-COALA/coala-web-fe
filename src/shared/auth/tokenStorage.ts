@@ -51,7 +51,7 @@ function storeAuthSession(data: AuthResponse) {
 
   storage.setItem(ACCESS_TOKEN_KEY, data.accessToken)
   storage.setItem(REFRESH_TOKEN_KEY, data.refreshToken)
-  storage.setItem(USER_KEY, JSON.stringify(data.user))
+  storage.setItem(USER_KEY, JSON.stringify(data.consentRequired === undefined ? data.user : { ...data.user, consentRequired: data.consentRequired }))
   notifySessionChanged()
 }
 
@@ -81,5 +81,14 @@ export function clearAuthSession() {
   storage.removeItem(ACCESS_TOKEN_KEY)
   storage.removeItem(REFRESH_TOKEN_KEY)
   storage.removeItem(USER_KEY)
+  notifySessionChanged()
+}
+
+// Only the session and token that received the restriction may change the gate.
+export function requireConsent(version: number, accessToken: string | null | undefined) {
+  if (version !== getAuthSessionVersion() || !accessToken || accessToken !== getAccessToken()) return
+  const user = getStoredUser()
+  if (!user || user.consentRequired) return
+  setStoredUser({ ...user, consentRequired: true })
   notifySessionChanged()
 }
