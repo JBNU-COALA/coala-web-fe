@@ -392,7 +392,7 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
     <section className="coala-content coala-content--recruit">
       <CommunityBanner title="모집" description="스터디와 프로젝트를 함께할 팀원을 찾고, 관심 있는 모집에 참여해 보세요." tone="recruit" />
 
-      {mode !== 'write' && <div className="page-container recruit-page-actions">
+      {mode !== 'write' && mode !== 'list' && <div className="page-container recruit-page-actions">
         <div className="recruit-mobile-navigation"><SelectControl label="모집 메뉴" value={mode} options={workspaceTabs.map((tab) => ({ value: tab.id, label: tab.label }))} onChange={changeMode} /></div>
         <button type="button" className="recruit-create-button" onClick={() => changeMode('write')}>
           <Icon name="pencil-color" size={16} />공고 등록
@@ -550,7 +550,9 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
                 value={query}
                 onChange={setQuery}
                 placeholder="주제, 기술 스택, 역할 검색"
-              />} className="page-container" label="모집 공고 필터">
+              />} className="page-container recruit-list-controls" label="모집 공고 필터"
+              filters={<div className="recruit-mobile-navigation"><SelectControl label="모집 메뉴" value={mode} options={workspaceTabs.map((tab) => ({ value: tab.id, label: tab.label }))} onChange={changeMode} /></div>}
+              actions={<button type="button" className="recruit-create-button" onClick={() => changeMode('write')}><Icon name="pencil-color" size={16} />공고 등록</button>}>
               <SelectControl label="분류" value={activeCategory} onChange={setActiveCategory}
                 options={categories.map((category) => ({ value: category.id, label: category.label }))} />
 
