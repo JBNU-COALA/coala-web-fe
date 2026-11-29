@@ -12,6 +12,8 @@ import { CtfResourceState } from '../hacking/CtfUi'
 import { judgeApi, verdictText, type JudgeSubmission } from './api'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
 import { JudgeSample } from './JudgeSample'
+import { ListingControls } from '../../../shared/ui/ListingControls'
+import { SearchField } from '../../../shared/ui/SearchField'
 import { SelectControl, type SelectControlOption } from '../../../shared/ui/SelectControl'
 import './judge.css'
 
@@ -35,12 +37,14 @@ function Problems() {
   const resource = useCtfResource(judgeApi.problems, revision)
   const rows = resource.data?.problems.filter((p) => `${p.id} ${p.title}`.toLowerCase().includes(search.toLowerCase())) ?? []
   return <>
-    <div className="education-list-heading"><h2>문제 목록</h2><span>기초부터 차근차근</span></div>
-    <p className="education-muted">문제를 읽고 코드를 제출해 보세요. 문제에서 지원하는 언어로 제출할 수 있습니다.</p>
+    <div className="judge-view-heading"><h2>알고리즘 문제</h2></div>
+    <div className="judge-banner">
+      <img src="/coala-algorithms.webp" alt="Coala Algorithm — 코알라 알고리즘" width={1774} height={887} />
+    </div>
+    <ListingControls label="알고리즘 문제 검색" search={<SearchField value={search} onChange={setSearch} placeholder="번호 또는 제목 검색" />} />
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <>
       {!resource.data.available && <p className="education-message">채점 서버를 준비 중입니다. 문제와 입출력 예제를 먼저 살펴보세요.</p>}
-      <label className="judge-search">문제 검색<input type="search" placeholder="번호 또는 제목" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       <div className="judge-table-wrap"><table className="judge-table"><thead><tr><th scope="col">번호</th><th scope="col">문제</th><th scope="col">지원 언어</th></tr></thead>
         <tbody>{rows.map((p) => <tr key={p.id}><td>{p.id}</td><td><Link to={`${base}/problems/${p.id}`}>{p.title}</Link></td><td>문제별 지원 언어</td></tr>)}</tbody>
       </table></div>

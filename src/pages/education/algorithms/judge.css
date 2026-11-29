@@ -1,6 +1,4 @@
 .judge-page { min-width: 0; }
-.judge-search { display: flex; align-items: center; gap: 12px; margin: 24px 0 12px; font-size: 13px; }
-.judge-search input, .judge-submit select { padding: 9px 12px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; font: inherit; }
 .judge-table-wrap { overflow-x: auto; }
 .judge-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
 .judge-table th { color: #737373; background: #fafafa; font-weight: 500; }
@@ -27,7 +25,7 @@
 .judge-result a { color: #525252; font-size: 12px; }
 .judge-attribution { margin-top: 36px; padding-top: 16px; border-top: 1px solid #eee; color: #8a8a8a; font-size: 11px; }
 .judge-attribution a { color: inherit; }
-@media (max-width: 640px) { .judge-examples { grid-template-columns: 1fr; gap: 0; } .judge-submit-row { align-items: flex-start; } .judge-table { min-width: 460px; } .judge-search input { min-width: 0; width: 100%; } }
+@media (max-width: 640px) { .judge-examples { grid-template-columns: 1fr; gap: 0; } .judge-submit-row { align-items: flex-start; } .judge-table { min-width: 460px; } }
 
 .judge-code-field { display: grid; gap: 8px; margin-top: 16px; }
 .judge-code-editor { overflow: hidden; border: 1px solid #3b3b3b; border-radius: 10px; background: #1e1e1e; }
@@ -87,3 +85,11 @@
 /* 제출 버튼은 맨 오른쪽, 안내 문구가 있으면 왼쪽에 둔다. */
 .judge-submit-row { justify-content: flex-end; }
 .judge-submit-row > span { order: -1; margin-right: auto; }
+
+/* 문제 목록 머리: 해킹 CTF 목록과 같은 제목·배너·검색 구성. */
+.judge-view-heading { display: flex; align-items: center; min-height: 32px; margin-bottom: 12px; }
+.judge-view-heading h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.judge-banner { overflow: hidden; margin-bottom: 16px; border-radius: 10px; background: #bfeedd; animation: judge-banner-in 320ms ease-out both; }
+.judge-banner img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
+@keyframes judge-banner-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .judge-banner { animation: none; } }
