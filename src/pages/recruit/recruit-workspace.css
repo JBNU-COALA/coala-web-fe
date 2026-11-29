@@ -249,3 +249,9 @@
   .coala-app .coala-content--recruit.recruit-detail-page .recruit-facts { padding-inline: 14px; }
   .coala-app .coala-content--recruit.recruit-detail-page .recruit-facts-row { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* 편집 화면: 모바일에서도 뒤로가기 → 카드 순서를 유지하고, 저장하기는 맨 오른쪽에 둔다. */
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-detail-main.recruit-edit-page { display: flex; flex-direction: column; min-width: 0; }
+.coala-app .coala-content--recruit.recruit-detail-page .recruit-edit-page .recruit-detail-back { order: 0; }
+.coala-app .coala-content--recruit .recruit-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid #eceef0; }
+.coala-app .coala-content--recruit .recruit-edit-actions > button { height: 34px; min-height: 34px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }

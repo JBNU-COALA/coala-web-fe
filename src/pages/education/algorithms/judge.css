@@ -89,7 +89,9 @@
 /* 문제 목록 머리: 해킹 CTF 목록과 같은 제목·배너·검색 구성. */
 .judge-view-heading { display: flex; align-items: center; min-height: 32px; margin-bottom: 12px; }
 .judge-view-heading h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
-.judge-banner { overflow: hidden; margin-bottom: 16px; border-radius: 10px; background: #bfeedd; animation: judge-banner-in 320ms ease-out both; }
-.judge-banner img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
+.judge-banner { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 16px; border-radius: 10px; background: #8fdcbc url('/coala-algorithms.webp') center / cover no-repeat; animation: judge-banner-in 320ms ease-out both; }
+/* 넓은 화면에서는 원본을 자르지 않고, 남는 좌우를 같은 이미지를 흐리게 깔아 채운다. */
+.judge-banner::before { content: ''; position: absolute; inset: -24px; z-index: -1; background: inherit; filter: blur(22px) saturate(1.1); opacity: .9; }
+.judge-banner img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; }
 @keyframes judge-banner-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .judge-banner { animation: none; } }

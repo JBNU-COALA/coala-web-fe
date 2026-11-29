@@ -517,3 +517,10 @@
 .coala-app .profile-settings .profile-edit-footer button { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 44px; padding: 0 18px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #333; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .coala-app .profile-settings .profile-edit-footer button:hover { background: #f5f5f5; }
 .coala-app .profile-settings .profile-edit-footer button:disabled { opacity: .5; cursor: wait; }
+
+/* 하단 편집 버튼: 다른 페이지 관리 버튼처럼 테두리 있는 34px 버튼, 저장하기만 검정으로 채운다.
+   (.profile-edit-button:not(--active)의 테두리 제거 규칙보다 우선하도록 선택자를 맞춘다.) */
+.coala-app .profile-settings .profile-edit-footer :is(.profile-edit-button, .profile-cancel-button) { height: 34px; min-height: 34px; padding: 0 14px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #444; box-shadow: none; font-size: 12px; font-weight: 600; transition: background 150ms, border-color 150ms; }
+.coala-app .profile-settings .profile-edit-footer :is(.profile-edit-button, .profile-cancel-button):hover:not(:disabled) { background: #f5f5f5; border-color: #a3a3a3; }
+.coala-app .profile-settings .profile-edit-footer .profile-edit-button.profile-edit-button--active { border-color: #111; background: #111; color: #fff; }
+.coala-app .profile-settings .profile-edit-footer .profile-edit-button.profile-edit-button--active:hover:not(:disabled) { background: #333; }
