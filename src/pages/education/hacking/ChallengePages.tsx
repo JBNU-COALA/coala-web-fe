@@ -55,8 +55,8 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
     {resource.data && <>
       {visible.length ? <div ref={revealRef} className="ctf-table-scroll"><table className="ctf-table"><thead><tr><th>문제</th><th>분야</th><th>난이도</th><th>점수</th><th>풀이 방식</th><th>상태</th></tr></thead><tbody key={pagination.page} className="ctf-challenge-page">
         {pagination.pageItems.map((challenge) => <tr key={challenge.id} className="ctf-challenge-row">
-          <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link></td>
-          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td><span className="ctf-problem-mode">{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}<small>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? '해결' : session ? '미해결' : '—'}</span></td>
+          <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link><span className="ctf-problem-mode"><small>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td>
+          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? '해결' : session ? '미해결' : '—'}</span></td>
         </tr>)}
       </tbody></table></div> : <EducationEmptyState icon="search" title={all.length ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'} />}
       <Pagination {...pagination} onChange={pagination.setPage} />
