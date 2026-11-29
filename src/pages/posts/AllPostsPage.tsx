@@ -15,7 +15,7 @@ import { usePagination } from '../../shared/ui/usePagination'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { isCommunityBoard, resolveCommunityBoardFilter } from '../../shared/communityBoards'
 import { resolveApiAssetUrl } from '../../shared/api/client'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { CommunityBanner } from '../community/CommunityBanner'
 import './all-posts.css'
 
@@ -153,7 +153,7 @@ export function AllPostsPage({
             </ListingControls>
             {likeError && <p className="auth-error" role="alert">{likeError}</p>}
             <ul key={activeBoard} className="community-board-posts community-board-posts--reveal" aria-busy={isLoading}>
-              {isLoading ? <li className="community-board-empty"><LoadingSpinner label="게시글을 불러오는 중..." /></li>
+              {isLoading ? <li className="skeleton-list-slot"><LoadingSkeleton variant="list" label="게시글을 불러오는 중..." /></li>
                 : loadError ? <li><LoadErrorState message={loadError} onRetry={() => setLoadRevision((value) => value + 1)} /></li>
                 : pagination.pageItems.map((post) => {
                   const category = post.board ? resolveCommunityBoardFilter(post.board) ?? 'free' : 'free'

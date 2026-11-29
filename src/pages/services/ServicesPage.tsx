@@ -10,7 +10,7 @@ import { SearchField } from '../../shared/ui/SearchField'
 import { ViewModeToggle } from '../../shared/ui/ViewModeToggle'
 import { type FilterTabOption } from '../../shared/ui/FilterTabs'
 import { ListingControls } from '../../shared/ui/ListingControls'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { SelectControl } from '../../shared/ui/SelectControl'
 import { SafeImage } from '../../shared/ui/SafeImage'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
@@ -672,7 +672,7 @@ export function ServicesPage() {
                   )}
                 </li>
               ))}
-              {listLoading ? <li className="empty-post-state"><LoadingSpinner label="서비스를 불러오는 중입니다." /></li> : listError ? (
+              {listLoading ? <li className="skeleton-list-slot"><LoadingSkeleton variant={viewMode === 'card' ? 'cards' : 'list'} label="서비스를 불러오는 중입니다." /></li> : listError ? (
                 <li><LoadErrorState message={listError} onRetry={() => { setListLoading(true); setListError(null); setListRevision((value) => value + 1) }} /></li>
               ) : visibleServices.length === 0 ? (
                 <li className="empty-post-state">조건에 맞는 서비스가 없습니다.</li>

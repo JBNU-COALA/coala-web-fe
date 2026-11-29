@@ -31,7 +31,7 @@ import {
 } from '../../shared/communityBoards'
 import { infoApi, type InfoFilterId } from '../../shared/api/info'
 import { useRequestScope } from '../../useRequestScope'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import posthog, { isPostHogConfigured } from '../../posthog'
 
 const TITLE_MAX = 100
@@ -452,9 +452,9 @@ function PostWriterSession({ onClose, writerType = 'community', editPostId }: Po
       />
       <form className="post-writer-layout post-writer-layout--velog" onSubmit={handlePublish}>
         <article className="post-writer post-writer--velog">
-          {isEditLoading && <LoadingSpinner label="게시글을 불러오는 중..." />}
+          {(isEditLoading || isBoardsLoading) && <LoadingSkeleton variant="form" label="게시글을 불러오는 중..." />}
           {loadError && <p className="auth-error" role="alert">{loadError}</p>}
-          <fieldset className="post-writer-fields velog-writer-fields" disabled={isPublishing || isEditLoading || Boolean(loadError)} style={{ border: 0, margin: 0, minWidth: 0 }}>
+          <fieldset className="post-writer-fields velog-writer-fields" disabled={isPublishing || isEditLoading || Boolean(loadError)} style={{ border: 0, margin: 0, minWidth: 0, display: isEditLoading || isBoardsLoading ? 'none' : undefined }}>
             {publishError && <p className="auth-error">{publishError}</p>}
             {imageError && <p className="auth-error">{imageError}</p>}
 

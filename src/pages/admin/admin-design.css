@@ -115,12 +115,10 @@
 .admin-page .admin-list-row > b { width: fit-content; justify-self: start; flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; font-size: 10px; line-height: 1.3; white-space: nowrap; }
 .admin-page button { transition: background-color 140ms ease, border-color 140ms ease; }
 .admin-page .admin-refresh-icon { display: inline-flex; font-size: 19px; line-height: 1; }
-.admin-page .admin-refresh-icon.is-loading { animation: admin-refresh-spin 1s linear infinite; }
 .admin-editor-enter { animation: admin-editor-enter 240ms ease-out both; }
 .admin-page .admin-tone--green { background: #a8dbc8; }
 .admin-page .admin-tone--blue { background: #abc8ed; }
 .admin-page .admin-tone--coral { background: #efbacb; }
-@keyframes admin-refresh-spin { to { transform: rotate(360deg); } }
 @keyframes admin-editor-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
 }

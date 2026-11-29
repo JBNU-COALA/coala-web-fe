@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { AdminAiPanel } from './AdminAiPanel'
 import { AdminSearch } from './AdminSearch'
 import { AdminDetail } from './AdminDetail'
@@ -736,7 +737,7 @@ export function AdminPage() {
               onAnimationEnd={(event) => {
                 if (event.animationName === 'admin-status-notice') setStatusMessage(current => current === '최신 상태입니다.' ? '' : current)
               }}
-            >{isLoading ? '불러오는 중...' : statusMessage}</p>
+            >{isLoading ? null : statusMessage}</p>
 
           </div>
         </header>
@@ -753,11 +754,12 @@ export function AdminPage() {
         {activeTab === 'about' && <AdminAboutPanel refreshKey={refreshKey} />}
         {activeTab === 'activity' && <AdminActivityPanel refreshKey={refreshKey} />}
         {activeTab === 'domains' && <AdminDomainsPanel refreshKey={refreshKey} />}
+        {isLoading && <LoadingSkeleton variant="table" label="관리자 데이터를 불러오는 중입니다." />}
         {activeTab === 'boards' && !isLoading && !loadFailures.includes('boards') && <AdminBoardsPanel boards={boards} onChange={setBoards} />}
         {activeTab === 'services' && !isLoading && !loadFailures.includes('services') && <AdminServicesPanel services={memberServices} onChange={setMemberServices} />}
 
         {activeTab === 'stats' && <AdminOperationsPanel key={refreshKey} onNavigate={setActiveTab} />}
-        {activeTab === 'stats' && <AdminOverview counts={{
+        {activeTab === 'stats' && !isLoading && <AdminOverview counts={{
           users: isLoading || loadFailures.includes('users') ? null : stats.userCount,
           posts: isLoading || loadFailures.includes('posts') ? null : stats.postCount,
           services: isLoading || loadFailures.includes('services') ? null : stats.activeServices,
@@ -946,7 +948,8 @@ export function AdminPage() {
                         </div>
                       </>
                     ) : null}
-                    {selectedPost.contentType === 'INFO' ? (
+                    {isContentDraftLoading && <LoadingSkeleton variant="form" label="편집할 내용을 불러오는 중입니다." />}
+                    {selectedPost.contentType === 'INFO' && !isContentDraftLoading ? (
                       <form className="admin-content-edit-form" onSubmit={saveInfoContent}>
                         {hasContentDraftError && <p className="admin-error" role="alert">상세 조회에 실패하여 편집할 수 없습니다. 새로고침해 주세요.</p>}
                         <div className="admin-panel-subhead">
@@ -1026,7 +1029,7 @@ export function AdminPage() {
                         </button>
                       </form>
                     ) : null}
-                    {selectedPost.contentType === 'RECRUIT' ? (
+                    {selectedPost.contentType === 'RECRUIT' && !isContentDraftLoading ? (
                       <form className="admin-content-edit-form" onSubmit={saveRecruitContent}>
                         {hasContentDraftError && <p className="admin-error" role="alert">상세 조회에 실패하여 편집할 수 없습니다. 새로고침해 주세요.</p>}
                         <div className="admin-panel-subhead">

@@ -17,7 +17,7 @@ import { extractFirstContentImage, toPlainContentPreview } from '../../shared/co
 import { resolveApiAssetUrl } from '../../shared/api/client'
 import { useAuth } from '../../shared/auth/AuthContext'
 import './info-share.css'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 
 // Break previews at word boundaries instead of cutting a Korean word in half.
 function previewLines(content: string) {
@@ -323,7 +323,7 @@ export function InfoSharePage({ onWriteInfo, onOpenInfo }: InfoSharePageProps) {
               )
             })}
 
-            {loading ? <li><LoadingSpinner label="정보를 불러오는 중입니다." /></li> : loadError ? <li><LoadErrorState message={loadError} onRetry={() => { setLoading(true); setLoadRevision((value) => value + 1) }} /></li> : visibleResources.length === 0 ? (
+            {loading ? <li className="skeleton-list-slot"><LoadingSkeleton variant={viewMode === 'card' ? 'cards' : 'list'} label="정보를 불러오는 중입니다." /></li> : loadError ? <li><LoadErrorState message={loadError} onRetry={() => { setLoading(true); setLoadRevision((value) => value + 1) }} /></li> : visibleResources.length === 0 ? (
               <li className="empty-post-state">조건에 맞는 정보가 없습니다.</li>
             ) : null}
           </ul>

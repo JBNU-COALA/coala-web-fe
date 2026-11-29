@@ -1,0 +1,29 @@
+.loading-skeleton { width: 100%; min-width: 0; padding: 20px 0; text-align: left; }
+.skeleton-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skeleton-layout, .skeleton-copy, .skeleton-body { display: grid; gap: 12px; min-width: 0; }
+.skeleton-block { display: block; background: var(--skeleton-color, #e9ecef); border-radius: 6px; animation: skeleton-pulse 1.8s ease-in-out infinite; }
+.skeleton-line { height: 12px; width: 100%; }
+.skeleton-line--title { width: 72%; height: 18px; }
+.skeleton-line--short { width: 30%; }
+.skeleton-items { display: grid; gap: 0; }
+.skeleton-item { display: flex; align-items: center; gap: 20px; padding: 22px 16px; border-bottom: 1px solid #eceef0; min-width: 0; }
+.skeleton-copy { flex: 1; width: 100%; }
+.skeleton-image { width: 100%; aspect-ratio: 16 / 9; }
+.skeleton-avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; }
+.skeleton-heading { width: 65%; height: 34px; margin: 12px 0; }
+.skeleton-input { width: 100%; height: 44px; }
+.skeleton-editor { width: 100%; min-height: 300px; }
+.skeleton-button { width: 90px; height: 34px; flex-shrink: 0; }
+.skeleton-body { gap: 32px; padding-top: 32px; padding-bottom: 48px; }
+.loading-skeleton--cards .skeleton-items, .loading-skeleton--page .skeleton-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px; }
+.loading-skeleton--cards .skeleton-item, .loading-skeleton--page .skeleton-item { display: grid; padding: 0 0 24px; gap: 20px; }
+.loading-skeleton--page { padding: 32px 24px; }
+.skeleton-page-header { display: grid; gap: 20px; margin-bottom: 24px; }
+.loading-skeleton--image { padding: 0; }
+.skeleton-list-slot { grid-column: 1 / -1; width: 100%; min-width: 0; list-style: none; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-block { animation: none; } }
+@media (max-width: 600px) { .skeleton-item { padding: 20px 0; } .loading-skeleton--page { padding: 20px 16px; } .skeleton-heading { width: 85%; } }
+
+.recruit-application-empty:has(.loading-skeleton) { flex-direction: column; align-items: stretch; }
+.recruit-application-empty:has(.loading-skeleton) > button { align-self: flex-start; }

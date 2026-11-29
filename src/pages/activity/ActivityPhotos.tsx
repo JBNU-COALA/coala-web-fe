@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import client from '../../shared/api/client'
 import type { ActivityPhoto } from '../../shared/activity'
@@ -22,7 +23,7 @@ export function ActivityPhotoPreview({ photo, link = false }: { photo: ActivityP
   return source
     ? link ? <a href={source} target="_blank" rel="noreferrer" title="원본 사진 보기"><img src={source} alt={photo.originalName} /></a>
       : <img src={source} alt={photo.originalName} loading="lazy" />
-    : <span className="activity-photo-placeholder" role="status">{failed ? '사진을 불러오지 못했습니다' : '불러오는 중'}</span>
+    : <>{failed ? <span className="activity-photo-placeholder" role="alert">사진을 불러오지 못했습니다</span> : <LoadingSkeleton variant="image" label="사진을 불러오는 중입니다." />}</>
 }
 
 export function ActivityPhotos({ photos, onChange, onBusy }: {

@@ -10,7 +10,7 @@ import type { StudyGroup } from '../activity'
 import { routes } from '../routes'
 import { Icon } from './Icon'
 import './studyConnections.css'
-import { LoadingSpinner } from './LoadingSpinner'
+import { LoadingSkeleton } from './LoadingSkeleton'
 
 type StudyConnectionsProps = {
   userId?: string
@@ -70,7 +70,7 @@ function StudyConnectionsContent({
         </h3>
       </header>
       {error && <LoadErrorState message={error} onRetry={() => { setError(''); setLoading(true); setRevision((value) => value + 1) }} />}
-      {loading && <LoadingSpinner label="활동을 불러오는 중입니다." />}
+      {loading && <LoadingSkeleton variant="cards" label="활동을 불러오는 중입니다." />}
       {groups.map((group) => (
         <div className="study-connection-row" key={group.id}>
           <Link to={routes.community.activityGroup(group.id)}>

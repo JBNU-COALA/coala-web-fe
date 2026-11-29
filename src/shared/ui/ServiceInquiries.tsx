@@ -6,7 +6,7 @@ import { mutationError } from '../api/mutationError'
 import { useAuth } from '../auth/AuthContext'
 import { Icon } from './Icon'
 import './serviceInquiries.css'
-import { LoadingSpinner } from './LoadingSpinner'
+import { LoadingSkeleton } from './LoadingSkeleton'
 
 type InquiryKind = 'instances' | 'domains'
 const serviceNames = { instances: '인스턴스', domains: '도메인' } as const
@@ -142,7 +142,7 @@ function AuthenticatedInquiries({ kind }: { kind: InquiryKind }) {
     </form>}
     {message && <p className="service-inquiries-feedback" role="status">{message}</p>}
     {loadError && <LoadErrorState message={loadError} onRetry={reload} disabled={saving} />}
-    {!writing && loading && <LoadingSpinner label="문의 내역을 불러오는 중입니다." />}
+    {!writing && loading && <LoadingSkeleton variant="list" label="문의 내역을 불러오는 중입니다." />}
     {!writing && !loading && !loadError && items?.length === 0 && <p className="service-inquiries-empty">등록된 문의가 없습니다.</p>}
     {!writing && <ul className="service-inquiries-list" aria-busy={loading}>
       {items?.map((item) => {

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { RecruitRoleFields } from './RecruitRoleFields'
 import { buildRecruitPayload, itemToDraft, type RecruitDraft } from './recruitDraft'
@@ -71,7 +72,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
     return (
       <section className="coala-content coala-content--recruit">
         <div className="surface-card recruit-application-empty">
-          <strong>{loading ? '모집 공고를 불러오는 중입니다.' : actionError || '모집 공고가 없습니다.'}</strong>
+          <>{loading ? <LoadingSkeleton variant="detail" label="모집 공고를 불러오는 중입니다." /> : <strong>{actionError || '모집 공고가 없습니다.'}</strong>}</>
           <button type="button" className="recruit-row-button recruit-row-button--primary" onClick={onBack}>
             목록으로 돌아가기
           </button>

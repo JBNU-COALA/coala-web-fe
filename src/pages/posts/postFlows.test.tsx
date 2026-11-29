@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { StrictMode, type ComponentProps } from 'react'
+import { StrictMode } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type MDEditor from '@uiw/react-md-editor/nohighlight'
 import { moderationApi } from '../../shared/api/moderation'
 import { postsApi, type PostDetail } from '../../shared/api/posts'
 import { boardsApi, type BoardData } from '../../shared/api/boards'
@@ -27,23 +26,6 @@ vi.mock('../../shared/api/info', () => ({ infoApi: {
   getArticle: vi.fn(), createArticle: vi.fn(), updateArticle: vi.fn(),
 } }))
 vi.mock('../../shared/api/attachments', () => ({ attachmentsApi: { uploadImage: vi.fn() } }))
-vi.mock('@uiw/react-md-editor/nohighlight', () => {
-  function Editor({ value, onChange, textareaProps, commands }: ComponentProps<typeof MDEditor>) {
-    const upload = commands?.find((command) => command?.name === 'image-upload')
-    return <>
-      <textarea aria-label={textareaProps?.['aria-label']} placeholder={textareaProps?.placeholder}
-        onKeyDown={textareaProps?.onKeyDown} onPaste={textareaProps?.onPaste}
-        onDrop={textareaProps?.onDrop} onDragOver={textareaProps?.onDragOver}
-        className="w-md-editor-text-input" value={value}
-        onChange={(event) => onChange?.(event.target.value)} />
-      <button type="button" aria-label="이미지 첨부" onClick={() => upload?.execute?.({} as never, {
-        replaceSelection: (text: string) => onChange?.(`${value}${text}`),
-      } as never)}>Upload</button>
-    </>
-  }
-  Editor.Markdown = ({ source }: { source: string }) => <div>{source}</div>
-  return { default: Editor, commands: { image: {} } }
-})
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -71,7 +53,14 @@ const article = (id: number): InfoArticle => ({
 })
 const detailProps = { onBack: vi.fn(), onWrite: vi.fn(), onEdit: vi.fn() }
 const titleInput = () => screen.getByRole<HTMLInputElement>('textbox', { name: '게시글 제목' })
-const contentInput = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: '게시글 본문 입력' })
+const contentInput = () => screen.getByRole<HTMLDivElement>('textbox', { name: '게시글 본문 입력' })
+// Exercise the real contenteditable editor through its clipboard handlers.
+function pasteContent(text = '', files: File[] = []) {
+  fireEvent.paste(contentInput(), { clipboardData: {
+    files, items: [], types: files.length ? ['Files'] : ['text/plain'],
+    getData: (type: string) => type === 'text/plain' ? text : '',
+  } })
+}
 const submit = () => fireEvent.submit(titleInput().closest('form')!)
 
 beforeEach(() => {
@@ -86,8 +75,6 @@ afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('post detail request boundaries', () => {
   it('collects a report in a modal and submits only after confirmation', async () => {
-    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) { this.setAttribute('open', '') })
-    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.removeAttribute('open') })
     vi.mocked(postsApi.getPostDetail).mockResolvedValue({ ...post(1), userId: 2 })
     vi.mocked(moderationApi.report).mockResolvedValue({} as never)
     render(<PostDetailPage {...detailProps} postId="1-1" />)
@@ -194,10 +181,11 @@ describe('writer draft and request boundaries', () => {
     const view = render(<PostWriterPage onClose={onClose} editPostId="1-1" />)
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장하기' }).disabled).toBe(true)
     view.rerender(<PostWriterPage onClose={onClose} />)
+    await screen.findByRole('textbox', { name: '게시글 제목' })
     fireEvent.change(titleInput(), { target: { value: 'New draft' } })
     await act(async () => loading.resolve(post(1)))
     expect(titleInput().value).toBe('New draft')
-    expect(contentInput().value).toBe('')
+    expect(contentInput().textContent).toBe('')
   })
 
   it('does not reset or reload an edited draft when the author profile changes', async () => {
@@ -216,8 +204,10 @@ describe('writer draft and request boundaries', () => {
     vi.mocked(boardsApi.getBoards).mockReturnValue(boards.promise)
     vi.mocked(postsApi.getPostDetail).mockResolvedValue(post(1, 2))
     render(<PostWriterPage onClose={vi.fn()} editPostId="2-1" />)
-    await waitFor(() => expect(titleInput().value).toBe('Post 1'))
+    expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true')
+    expect(screen.queryByRole('textbox', { name: '게시글 제목' })).toBeNull()
     await act(async () => boards.resolve([board(1, 'free'), board(2, 'humor')]))
+    expect(titleInput().value).toBe('Post 1')
     expect(screen.getByRole('button', { name: /게시판 선택: humor/ })).toBeTruthy()
   })
 
@@ -256,13 +246,13 @@ describe('writer draft and request boundaries', () => {
     render(<PostWriterPage onClose={onClose} />)
     await screen.findByRole('button', { name: /게시판 선택: free/ })
     fireEvent.change(titleInput(), { target: { value: 'Draft' } })
-    fireEvent.change(contentInput(), { target: { value: 'Body' } })
+    pasteContent('Body')
     submit()
     submit()
     expect(postsApi.createPost).toHaveBeenCalledTimes(1)
     await act(async () => saving.reject(new Error('offline')))
     expect(titleInput().value).toBe('Draft')
-    expect(contentInput().value).toBe('Body')
+    expect(contentInput().textContent).toBe('Body')
     expect(onClose).not.toHaveBeenCalled()
     submit()
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
@@ -284,14 +274,20 @@ describe('writer draft and request boundaries', () => {
   })
 
   it('keeps existing attachments when an edited post adds another image', async () => {
-    vi.mocked(postsApi.getPostDetail).mockResolvedValue({ ...post(1), content: '![old](/media/attachments/7/download)', thumbnailAttachmentId: 7 })
+    vi.mocked(postsApi.getPostDetail).mockResolvedValue({ ...post(1), content: 'Original body\n\n![old](/media/attachments/7/download)', thumbnailAttachmentId: 7 })
     vi.mocked(attachmentsApi.uploadImage).mockResolvedValue({ attachmentId: 8, url: '/media/attachments/8/download' } as Awaited<ReturnType<typeof attachmentsApi.uploadImage>>)
     render(<PostWriterPage onClose={vi.fn()} editPostId="1-1" />)
     await waitFor(() => expect(titleInput().value).toBe('Post 1'))
-    fireEvent.paste(contentInput(), { clipboardData: { files: [new File(['image'], 'image.png', { type: 'image/png' })] } })
-    await waitFor(() => expect(contentInput().value).toContain('/media/attachments/8/download'))
+    // Move the cursor into the text so paste adds an image rather than replacing the selected image.
+    fireEvent.keyDown(contentInput(), { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 })
+    pasteContent('', [new File(['image'], 'image.png', { type: 'image/png' })])
+    await waitFor(() => expect(contentInput().querySelector('img[src$="/api/attachments/8/download"]')).not.toBeNull())
+    expect(contentInput().querySelector('img[src$="/api/attachments/7/download"]')).not.toBeNull()
     submit()
     expect(postsApi.updatePost).toHaveBeenCalledWith(1, expect.objectContaining({ attachmentIds: [7, 8], thumbnailAttachmentId: 7 }))
+    const savedContent = vi.mocked(postsApi.updatePost).mock.calls[0][1].content
+    expect(savedContent).toContain('/media/attachments/7/download')
+    expect(savedContent).toContain('/media/attachments/8/download')
   })
 
   it('does not insert a late upload into a new draft', async () => {
@@ -300,13 +296,13 @@ describe('writer draft and request boundaries', () => {
     const onClose = vi.fn()
     const view = render(<PostWriterPage onClose={onClose} />)
     await screen.findByRole('button', { name: /게시판 선택: free/ })
-    fireEvent.paste(contentInput(), { clipboardData: { files: [new File(['image'], 'image.png', { type: 'image/png' })] } })
+    pasteContent('', [new File(['image'], 'image.png', { type: 'image/png' })])
     await waitFor(() => expect(attachmentsApi.uploadImage).toHaveBeenCalledTimes(1))
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '작성하기' }).disabled).toBe(true)
     view.rerender(<PostWriterPage onClose={onClose} writerType="info" />)
-    fireEvent.change(contentInput(), { target: { value: 'Fresh body' } })
+    pasteContent('Fresh body')
     await act(async () => uploading.resolve({ attachmentId: 8, url: '/media/attachments/8/download' } as Awaited<ReturnType<typeof attachmentsApi.uploadImage>>))
-    expect(contentInput().value).toBe('Fresh body')
+    expect(contentInput().textContent).toBe('Fresh body')
     expect(screen.queryByText('종료된 편집 화면입니다.')).toBeNull()
   })
 
@@ -325,7 +321,7 @@ describe('writer draft and request boundaries', () => {
       fireEvent.change(picker, { target: { files: [new File(['image'], 'image.png', { type: 'image/png' })] } })
     })
     expect(attachmentsApi.uploadImage).not.toHaveBeenCalled()
-    expect(contentInput().value).toBe('')
+    expect(contentInput().textContent).toBe('')
   })
 
   it('discards the first StrictMode load after its effect cleanup', async () => {

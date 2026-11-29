@@ -1,5 +1,6 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
-﻿import { usePageTransition } from '../../shared/ui/usePageTransition'
+import { usePageTransition } from '../../shared/ui/usePageTransition'
 import { useScrollReveal } from '../landing/useScrollReveal'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -528,7 +529,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
 
   if (profileMember === emptyProfileMember) return (
     <PageFrame title="프로필" tone="users">
-      {profileError ? <LoadErrorState message={profileError} onRetry={() => { setProfileError(''); setProfileRevision((value) => value + 1) }} /> : <p role="status">프로필을 불러오는 중입니다.</p>}
+      {profileError ? <LoadErrorState message={profileError} onRetry={() => { setProfileError(''); setProfileRevision((value) => value + 1) }} /> : <><LoadingSkeleton variant="members" count={1} label="프로필을 불러오는 중입니다." /><LoadingSkeleton variant="cards" count={3} label="프로필 활동을 불러오는 중입니다." /></>}
     </PageFrame>
   )
 

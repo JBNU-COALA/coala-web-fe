@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import client from '../../shared/api/client'
 import './admin-ai.css'
@@ -74,7 +75,7 @@ export function AdminAiPanel() {
     </div>
     {error && <p className="admin-error" role="alert">{error} <button type="button" onClick={() => void load()}>다시 불러오기</button></p>}
     {message && <p role="status">{message}</p>}
-    {loading ? <p role="status">검수 결과를 불러오는 중입니다.</p> : <>
+    {loading ? <LoadingSkeleton variant="table" label="검수 결과를 불러오는 중입니다." /> : <>
       {rows.length === 0 && !error && <p>이 상태에 해당하는 검수 결과가 없습니다.</p>}
       {rows.map(row => {
         const proposal = row.review.editorial

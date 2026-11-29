@@ -19,7 +19,7 @@ import {
   weekdayLabels, resolveArchiveCategory, toLocalDateKey, currentMonthKey, getArchiveItemDate,
   formatArchiveDay, formatArchiveMonth, shiftMonth, buildCalendarDays, getMaterialLabel, getArchiveSourceHref,
 } from './archiveModel'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 
 export function ArchivePage() {
   const location = useLocation()
@@ -251,7 +251,7 @@ export function ArchivePage() {
 
             <section className="archive-results" aria-label={`${activeTab.label} 목록`}>
               <div ref={revealRef} key={`${activeCategory}:${pagination.page}`} className="archive-resource-grid archive-page-enter">
-                {isLoading ? <div className="archive-load-state"><LoadingSpinner label="자료를 불러오는 중입니다." /></div>
+                {isLoading ? <div className="skeleton-list-slot"><LoadingSkeleton variant="cards" label="자료를 불러오는 중입니다." /></div>
                   : archiveError ? <LoadErrorState message={archiveError} onRetry={() => setLoadRevision((value) => value + 1)} />
                   : visibleItems.length === 0 ? <p className="archive-empty">등록된 자료가 없습니다.</p>
                   : pagination.pageItems.map((item) => <ArchiveResourceCard key={item.id} item={item} ordinal={visibleItems.indexOf(item) + 1}

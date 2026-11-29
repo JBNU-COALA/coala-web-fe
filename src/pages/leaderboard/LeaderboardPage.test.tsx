@@ -13,6 +13,7 @@ const member = (id: string, name: string) => ({ id, name, githubHandle: name, ro
 const record = (id: string, attendance: StudyRecord['attendance']) => ({ id, attendance } as StudyRecord)
 const mount = () => render(<MemoryRouter><LeaderboardPage /></MemoryRouter>)
 beforeEach(() => {
+  vi.clearAllMocks()
   vi.mocked(usersApi.getUsers).mockResolvedValue([member('1', '가람'), member('2', '나래'), member('3', '다온')])
 })
 it('ranks confirmed attendance instead of directory order and excludes absences', async () => {
@@ -42,7 +43,9 @@ it('distinguishes a failed read from an empty directory and supports retry', asy
   expect(screen.queryByText('멤버 0명')).toBeNull()
   expect(screen.queryByText('조건에 맞는 유저가 없습니다.')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
-  await screen.findByText('멤버 0명')
+  await screen.findByText('조건에 맞는 유저가 없습니다.')
+  expect(usersApi.getUsers).toHaveBeenCalledTimes(2)
+  expect(screen.getByRole('region', { name: '전체 유저 목록' })).toBeTruthy()
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.getByText('조건에 맞는 유저가 없습니다.')).toBeTruthy()
 })

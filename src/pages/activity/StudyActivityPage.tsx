@@ -1,6 +1,6 @@
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { ListingControls } from '../../shared/ui/ListingControls'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { ActivityPhotos } from './ActivityPhotos'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -157,7 +157,7 @@ function ActivityContent({
           <LoadErrorState message={error} onRetry={() => setReload((value) => value + 1)} />
         </div>
       ) : !data ? (
-        <div className="study-loading"><LoadingSpinner label="출석 기록을 불러오는 중입니다." /></div>
+        <div className="study-loading"><LoadingSkeleton variant="cards" label="출석 기록을 불러오는 중입니다." /></div>
       ) : mode === 'new' ? (
         <>
           {data.groupsError ? <LoadErrorState message={data.groupsError} onRetry={() => setReload((value) => value + 1)} /> : selectedGroup !== 'all' && !manageableGroups.some((group) => group.id === selectedGroup) ? (

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
-import { LoadingSpinner } from '../../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../../shared/ui/LoadingSkeleton'
 import { ctfInstanceHref } from './api'
 import type { CtfInstance } from './types'
 import { LoadErrorState } from '../../../shared/ui/LoadErrorState'
 
 export function CtfResourceState({ loading, error, retry }: { loading: boolean; error: string | null; retry: () => void }) {
-  if (loading) return <LoadingSpinner label="실습 자료를 불러오는 중..." />
+  if (loading) return <LoadingSkeleton variant="cards" label="실습 자료를 불러오는 중..." />
   if (!error) return null
   return <LoadErrorState message={error} onRetry={retry} />
 }

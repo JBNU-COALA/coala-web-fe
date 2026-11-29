@@ -12,7 +12,7 @@ import { SearchField } from '../../shared/ui/SearchField'
 import { ViewModeToggle, type ViewMode } from '../../shared/ui/ViewModeToggle'
 import { SelectControl } from '../../shared/ui/SelectControl'
 import { CommunityBanner } from '../community/CommunityBanner'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import './directory.css'
 
 function getPublicUserId(member: ActivityMember, currentUserId?: number) {
@@ -170,7 +170,7 @@ export function LeaderboardPage() {
                 <div><h2><span aria-hidden="true">👑</span> 출석 우수 멤버</h2><p>최근 30일간 출석 기록이 많은 멤버입니다.</p></div>
                 <a href="#all-members">전체 보기 <Icon name="chevron-right" size={14} /></a>
               </header>
-              {attendanceState === 'loading' ? <LoadingSpinner label="출석 현황을 불러오는 중입니다." />
+              {attendanceState === 'loading' ? <LoadingSkeleton variant="members" label="출석 현황을 불러오는 중입니다." />
                 : attendanceState === 'error' ? <p className="activity-empty">출석 현황을 불러오지 못했습니다.</p>
                   : attendanceLeaders.length === 0 ? <p className="activity-empty">최근 30일간 확인된 출석 기록이 없습니다.</p> : null}
               <div className={`activity-directory-grid activity-directory-grid--${viewMode}`}>
@@ -198,7 +198,7 @@ export function LeaderboardPage() {
               />
             ))}
           </section></>}
-          {isLoading ? <LoadingSpinner label="유저 목록을 불러오는 중입니다." />
+          {isLoading ? <LoadingSkeleton variant="members" label="유저 목록을 불러오는 중입니다." />
             : !loadError && filteredMembers.length === 0 ? <p className="activity-empty">조건에 맞는 유저가 없습니다.</p> : null}
         </div>
       </div>

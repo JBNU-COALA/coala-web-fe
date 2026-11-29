@@ -12,7 +12,7 @@ import { SelectControl } from '../../shared/ui/SelectControl'
 import { Icon } from '../../shared/ui/Icon'
 import { buildUploadedFileContent, emptyDraft, itemToDraft, resolveArchiveCategory, stripFileExtension, toPayload } from './archiveModel'
 import './archive.css'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import posthog, { isPostHogConfigured } from '../../posthog'
 
 export function ArchiveEditorPage() {
@@ -101,7 +101,7 @@ export function ArchiveEditorPage() {
 
   return <PageFrame title={formIsLabs ? '연구실 자료' : '에이전트 / 스킬'} tone="archive" className="coala-content--archive" bodyClassName="archive-content">
     {!isLoggedIn ? <LoginRequiredState />
-      : loading ? <LoadingSpinner label="자료를 불러오는 중입니다." />
+      : loading ? <LoadingSkeleton variant="form" label="자료를 불러오는 중입니다." />
       : !allowed ? <p role="alert">{archiveError}</p>
       : <form className="archive-form archive-editor" onSubmit={handleSubmit}>
                 <div className="archive-form-head">

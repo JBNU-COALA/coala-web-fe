@@ -7,7 +7,7 @@ import { SearchField } from '../../shared/ui/SearchField'
 import { CommunityBanner } from './CommunityBanner'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { isAnonymousBoard } from '../../shared/communityBoards'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import './qna-board.css'
 import { ListingControls } from '../../shared/ui/ListingControls'
@@ -158,7 +158,7 @@ export function QnaBoardPage({ onOpenPost, onWritePost }: QnaBoardPageProps) {
           </div>}
           <ul className={`board-post-list board-post-list--editorial board-post-list--${viewMode}`}>
             {isLoading ? (
-              <li><LoadingSpinner label="게시글을 불러오는 중..." /></li>
+              <li className="skeleton-list-slot"><LoadingSkeleton variant={viewMode === 'card' ? 'cards' : 'list'} label="게시글을 불러오는 중..." /></li>
             ) : loadError ? (
               <li><LoadErrorState message={loadError} onRetry={() => setRevision((value) => value + 1)} /></li>
             ) : !board ? (

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { useNavigate } from 'react-router-dom'
 import type { RecruitStatus } from '../../shared/api/recruits'
 import { routes } from '../../shared/routes'
@@ -60,7 +61,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
             <h2 id="home-posts-title"><span className="home-section-icon" aria-hidden="true">💬</span>게시판</h2>
             <button type="button" onClick={openPosts}>더보기 <Icon name="chevron-right" size={18} /></button>
           </header>
-          {loading ? <div className="home-editorial-loading" aria-label="게시글 불러오는 중" /> : <ul className="home-feed-list">
+          {loading ? <LoadingSkeleton variant="list" count={3} label="게시글 불러오는 중" /> : <ul className="home-feed-list">
             {posts.slice(0, 4).map((post) => (
               <li key={`${post.boardId}-${post.postId}`}>
                 <button type="button" className="home-feed-row" onClick={() => openPost(post.boardId, post.postId)}>
@@ -86,7 +87,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
             <h2 id="home-info-title"><span className="home-section-icon" aria-hidden="true">📚</span>정보공유</h2>
             <button type="button" onClick={openInfo}>더보기 <Icon name="chevron-right" size={18} /></button>
           </header>
-          {loading ? <div className="home-editorial-loading" aria-label="정보공유 불러오는 중" /> : <ul className="home-feed-list">
+          {loading ? <LoadingSkeleton variant="list" count={3} label="정보공유 불러오는 중" /> : <ul className="home-feed-list">
             {articles.slice(0, 4).map((article) => (
               <li key={article.id}>
                 <button type="button" className="home-feed-row" onClick={() => openArticle(article.id)}>
@@ -108,7 +109,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
             <h2 id="home-recruit-title"><span className="home-section-icon" aria-hidden="true">🤝</span>멤버 모집</h2>
             <button type="button" onClick={() => navigate(routes.community.recruit)}>더보기 <Icon name="chevron-right" size={18} /></button>
           </header>
-          {loading ? <div className="home-editorial-loading" aria-label="모집 불러오는 중" /> : <ul className="home-recruit-list">
+          {loading ? <LoadingSkeleton variant="list" count={3} label="모집 불러오는 중" /> : <ul className="home-recruit-list">
             {recruits.map((recruit) => (
               <li key={recruit.id}>
                 <button type="button" onClick={() => navigate(routes.community.recruitNotice(recruit.id))}>
@@ -135,6 +136,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
           </button>
         </header>
         <div className="home-service-grid">
+          {loading && <LoadingSkeleton variant="cards" count={3} className="skeleton-list-slot" label="서비스를 불러오는 중입니다." />}
           {services.map((service) => (
             <button key={service.id} type="button" className="home-service-item" onClick={() => navigate(routes.services.userDetail(service.id))}>
               <span className="home-service-image">

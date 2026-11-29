@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -210,7 +211,7 @@ function RecruitApplicationContent({ recruitId }: { recruitId: string | null }) 
           {loadError || applications.error ? <LoadErrorState message={loadError || applications.error || ''} onRetry={() => {
             if (loadError) { setLoadError(''); setLoading(true); setRevision((value) => value + 1) }
             if (applications.error) applications.retry()
-          }} /> : <strong role="status">{loading || applications.loading || item ? '지원서를 불러오는 중입니다.' : '지원할 모집 공고를 찾을 수 없습니다.'}</strong>}
+          }} /> : <>{loading || applications.loading || item ? <LoadingSkeleton variant="form" label="지원서를 불러오는 중입니다." /> : <strong>지원할 모집 공고를 찾을 수 없습니다.</strong>}</>}
           <button type="button" className="recruit-row-button recruit-row-button--primary" onClick={() => navigate(routes.community.recruit)}>
             모집 목록
           </button>

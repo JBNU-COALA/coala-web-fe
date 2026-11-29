@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { useEffect, useRef, useState } from 'react'
 import { useRequestScope } from '../../useRequestScope'
@@ -121,7 +122,7 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
             </button>
           </header>
           {loadError && !invalidId ? <LoadErrorState message="정보공유 글을 불러오지 못했습니다. 삭제되었거나 접근 권한이 없는 글일 수 있습니다." onRetry={() => { setLoadError(false); setLoadRevision((value) => value + 1) }} /> : <div className="info-detail-load-state">
-          <p className="empty-post-state" role={loadError || invalidId ? 'alert' : 'status'}>{invalidId ? '올바르지 않은 게시글 주소입니다.' : loadError ? '정보공유 글을 불러오지 못했습니다. 삭제되었거나 접근 권한이 없는 글일 수 있습니다.' : '정보공유 글을 불러오는 중입니다.'}</p>
+          {invalidId ? <p className="empty-post-state" role="alert">올바르지 않은 게시글 주소입니다.</p> : <LoadingSkeleton variant="detail" label="정보공유 글을 불러오는 중입니다." />}
           </div>}
         </article>
       </section>

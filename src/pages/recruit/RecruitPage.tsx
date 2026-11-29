@@ -30,7 +30,7 @@ import { useRecruitBookmarks } from './useRecruitBookmarks'
 import { applicationStatusLabel, useRecruitApplications } from './useRecruitApplications'
 import './recruit-workspace.css'
 import { TechStackPicker } from '../../shared/ui/TechStackPicker'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import posthog, { isPostHogConfigured } from '../../posthog'
 
 type RecruitPageProps = {
@@ -496,7 +496,7 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
       ) : mode !== 'list' && !isLoggedIn ? (
         <LoginRequiredState />
       ) : listLoading || (mode === 'applied' && applications.loading) || (mode === 'saved' && bookmarks.loading) ? (
-        <LoadingSpinner label="모집 내역을 불러오는 중입니다." />
+        <LoadingSkeleton variant="list" label="모집 내역을 불러오는 중입니다." />
       ) : listError || (mode === 'applied' && applications.error) || (mode === 'saved' && bookmarks.error) ? (
         <LoadErrorState message={(mode === 'applied' && applications.error) || (mode === 'saved' && bookmarks.error) || listError} onRetry={() => {
           if (listError) { setListError(''); setListLoading(true); setListRevision((value) => value + 1) }

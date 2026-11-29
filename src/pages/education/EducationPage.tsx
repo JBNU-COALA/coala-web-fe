@@ -3,7 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { educationApi, type EducationSubject } from '../../shared/api/education'
 import { Icon } from '../../shared/ui/Icon'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { routes } from '../../shared/routes'
 import { subjectPath, subjectIcon } from './subjects'
 import { CourseDetail, CourseList } from './CoursePages'
@@ -25,7 +25,7 @@ export function EducationPage() {
   return <section className="coala-content page-frame education-page" aria-labelledby="education-heading">
     <CommunityBanner title={subject?.name?.trim() || bannerFallback.title} description={subject?.topics?.trim() || bannerFallback.description} headingLevel={1} titleId="education-heading" />
     <div className="page-container page-frame-body education-body">
-      <Suspense fallback={<LoadingSpinner label="교육 과정을 불러오는 중..." />}><Routes>
+      <Suspense fallback={<LoadingSkeleton variant="page" label="교육 과정을 불러오는 중..." />}><Routes>
         <Route index element={<><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />{resource.data && <EducationSubjects subjects={resource.data} />}</>} />
         <Route path="hacking/*" element={<HackingPage />} />
         <Route path="algorithms" element={<CourseList subjectId="algorithms" />} />

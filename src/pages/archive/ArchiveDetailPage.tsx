@@ -12,7 +12,7 @@ import { Icon } from '../../shared/ui/Icon'
 import { routes } from '../../shared/routes'
 import { getArchiveSourceHref, getMaterialLabel, isArchiveFileSource, resolveArchiveCategory } from './archiveModel'
 import './archive.css'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { ArchiveSourceLink } from './ArchiveSourceLink'
 
 export function ArchiveDetailPage() {
@@ -43,7 +43,7 @@ export function ArchiveDetailPage() {
   return <PageFrame title={category === 'labs' ? '연구실 자료' : '에이전트/스킬'} tone="archive" bodyClassName="archive-content">
     <Link className="archive-back-link" to={routes.archive[category]}><Icon name="chevron-left" size={16} />목록으로 돌아가기</Link>
     {error && <p role="alert" className="auth-error">{error}</p>}
-    {!item && !error && <LoadingSpinner label="자료를 불러오는 중입니다." />}
+    {!item && !error && <LoadingSkeleton variant="detail" label="자료를 불러오는 중입니다." />}
     {item && <article className="archive-document archive-document--with-tools">
       <header className="archive-document-header">
         <span className="archive-document-type">{getMaterialLabel(item.materialType)}</span>

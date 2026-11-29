@@ -2,7 +2,7 @@ import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../shared/ui/Icon'
 import { profileActivityHref, type ProfileActivityItem } from './profileOverview'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 
 const applicationStatuses: Record<string, string> = {
   submitted: '검토 중', accepted: '승인', rejected: '미선정',
@@ -16,7 +16,7 @@ export function ProfileActivityList({ items, loading, error, retry, emptyText = 
   retry: () => void
   emptyText?: string
 }) {
-  if (loading) return <LoadingSpinner label="활동을 불러오는 중입니다." />
+  if (loading) return <LoadingSkeleton variant="list" label="활동을 불러오는 중입니다." />
   if (error) return <LoadErrorState message={error} onRetry={retry} />
   if (!items.length) return <p className="profile-empty-text">{emptyText}</p>
   return <ul className="profile-content-list">

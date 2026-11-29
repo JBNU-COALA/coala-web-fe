@@ -14,7 +14,7 @@ import { rewriteMarkdownImageUrls, normalizeMarkdownAttachmentUrl, prepareMarkdo
 import { parsePostRouteKey, resolveCommunityBoardFilter } from '../../shared/communityBoards'
 import { resolveApiAssetUrl } from '../../shared/api/client'
 import { useRequestScope } from '../../useRequestScope'
-import { LoadingSpinner } from '../../shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 
 type PostDetailPageProps = {
   postId: string
@@ -346,7 +346,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
         </form>
       </dialog>
       <article className="surface-card post-detail">
-          <LoadingSpinner label="게시글을 불러오는 중..." />
+          <LoadingSkeleton variant="detail" label="게시글을 불러오는 중..." />
         </article>
       </section>
     )

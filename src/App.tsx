@@ -37,7 +37,7 @@ import { ManagementPage } from './pages/landing/ManagementPage'
 import { RecruitingPage } from './pages/landing/RecruitingPage'
 import { PublicFooter } from './pages/landing/PublicFooter'
 import './pages/landing/forest-theme.css'
-import { LoadingSpinner } from './shared/ui/LoadingSpinner'
+import { LoadingSkeleton } from './shared/ui/LoadingSkeleton'
 
 const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }
 
@@ -607,7 +607,7 @@ function AppSession() {
   }
 
   const appRoutes = (
-    <Suspense fallback={<LoadingSpinner label="로딩 중..." />}>
+    <Suspense fallback={<LoadingSkeleton variant="page" label="로딩 중..." />}>
       <Routes>
         <Route
           path="/portal"
@@ -1062,7 +1062,7 @@ function AppSession() {
                         </button>
                       </div>
                       {isNotificationLoading ? (
-                        <LoadingSpinner size="sm" label="알림을 불러오는 중..." />
+                        <LoadingSkeleton variant="list" count={3} label="알림을 불러오는 중..." />
                       ) : notificationError ? (
                         <p className="header-notification-empty">{notificationError}</p>
                       ) : notifications.length > 0 ? (
