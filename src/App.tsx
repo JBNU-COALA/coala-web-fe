@@ -38,6 +38,7 @@ import { RecruitingPage } from './pages/landing/RecruitingPage'
 import { PublicFooter } from './pages/landing/PublicFooter'
 import './pages/landing/forest-theme.css'
 import { LoadingSkeleton } from './shared/ui/LoadingSkeleton'
+import { PracticeWidget } from './shared/ui/PracticeWidget'
 
 const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }
 
@@ -1204,6 +1205,7 @@ function AppSession() {
           </div>
         ) : appRoutes}
       </main>
+      {isLoggedIn && user && <PracticeWidget key={user.id} />}
 
       <PublicFooter />
     </div>
