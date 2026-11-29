@@ -15,3 +15,10 @@
 .confirm-dialog[data-closing]::backdrop { animation: confirm-backdrop 180ms ease-in reverse forwards; }
 @keyframes confirm-exit { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .confirm-dialog[open][data-closing], .confirm-dialog[data-closing]::backdrop { animation: none; } }
+
+/* 취소(계속하기)는 왼쪽 끝, 주 버튼은 오른쪽 끝. 열릴 때 자동 포커스로 생기는 회색 테두리는 숨기고,
+   키보드로 이동할 때만 은은한 테두리로 표시한다. */
+.confirm-dialog-actions:has(> :nth-child(2)) { justify-content: space-between; }
+.confirm-dialog .confirm-dialog-actions button:focus { outline: none; box-shadow: none; }
+.confirm-dialog .confirm-dialog-actions button:focus-visible { border-color: #8a8a8a; }
+.confirm-dialog .confirm-dialog-actions .confirm-dialog-primary:focus-visible { border-color: #171717; box-shadow: 0 0 0 3px #17171726; }
