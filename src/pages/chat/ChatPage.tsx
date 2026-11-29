@@ -247,9 +247,22 @@ export function ChatPage() {
   useEffect(() => {
     const viewport = window.visualViewport
     if (!viewport) return
-    const resize = () => document.documentElement.style.setProperty('--chat-viewport-height', `${viewport.height}px`)
-    resize(); viewport.addEventListener('resize', resize)
-    return () => { viewport.removeEventListener('resize', resize); document.documentElement.style.removeProperty('--chat-viewport-height') }
+    // iOS는 키보드가 올라올 때 창을 위로 밀어 올린다. 보이는 영역의 높이와 위치를 함께 따라가
+    // 헤더·대화·입력창이 키보드 위에 그대로 붙어 있게 한다.
+    const root = document.documentElement
+    const sync = () => {
+      root.style.setProperty('--chat-viewport-height', `${viewport.height}px`)
+      root.style.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`)
+    }
+    sync()
+    viewport.addEventListener('resize', sync)
+    viewport.addEventListener('scroll', sync)
+    return () => {
+      viewport.removeEventListener('resize', sync)
+      viewport.removeEventListener('scroll', sync)
+      root.style.removeProperty('--chat-viewport-height')
+      root.style.removeProperty('--chat-viewport-top')
+    }
   }, [])
   const room = rooms.find(item => item.id === active)
   const visibleRooms = rooms.filter(item => (filter === 'ALL' || item.kind === filter) && (!unreadOnly || item.unreadCount > 0) && roomTitle(item, user!.id).toLowerCase().includes(query.toLowerCase()))
