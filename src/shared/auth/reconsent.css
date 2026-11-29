@@ -15,8 +15,6 @@
   font-family: inherit;
 }
 .reconsent-modal::backdrop { background: rgb(15 23 18 / 45%); backdrop-filter: blur(3px); }
-.reconsent-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; font-weight: 750; letter-spacing: .03em; }
-.reconsent-brand small { display: block; margin-top: 2px; font-size: 9px; font-weight: 400; letter-spacing: 0; color: #737373; }
 .reconsent-heading h1 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; letter-spacing: -.035em; font-weight: 750; outline: none; box-shadow: none; }
 .reconsent-heading p { margin: 0; font-size: 12px; line-height: 1.55; color: #737373; word-break: keep-all; }
 .reconsent-fields { min-width: 0; border: 0; padding: 0; margin: 14px 0 8px; }
@@ -29,7 +27,6 @@
 .reconsent-modal .auth-agreement-policy-link { margin-top: 4px; padding-top: 4px; }
 .reconsent-modal .auth-agreement-policy-link button { min-height: 22px; font-size: 10px; color: #737373; }
 .reconsent-modal .auth-agreements input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; flex-basis: 16px; margin: 0; border-width: 1px; }
-.reconsent-modal .reconsent-note { margin: 0; color: #737373; font-size: 10px; line-height: 1.6; word-break: keep-all; }
 .reconsent-modal [role="alert"] { color: #a12a24; font-size: 12px; line-height: 1.6; margin: 12px 0; }
 .reconsent-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
 .reconsent-modal .reconsent-actions button { min-height: 32px; padding: 6px 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: #737373; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -44,8 +41,6 @@
     border-radius: 14px;
     scroll-padding-block: 12px;
   }
-  .reconsent-brand { gap: 8px; margin-bottom: 14px; font-size: 12px; }
-  .reconsent-brand small { font-size: 9px; }
   .reconsent-heading h1 { margin-bottom: 6px; font-size: 18px; }
   .reconsent-heading p { font-size: 12px; line-height: 1.55; }
   .reconsent-fields { margin: 12px 0 8px; }
@@ -55,13 +50,19 @@
   .reconsent-modal .auth-agreement-row { gap: 8px; min-height: 26px; }
   .reconsent-modal .auth-agreement-copy { font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
   .reconsent-modal .auth-agreement-policy-link { margin-top: 5px; padding-top: 4px; }
-  .reconsent-modal .reconsent-note { font-size: 10px; line-height: 1.6; }
   .reconsent-actions { gap: 7px; margin-top: 14px; }
   .reconsent-modal .reconsent-actions button { min-height: 34px; padding: 6px 11px; font-size: 11px; }
 }
 @media (max-height: 600px) {
   .reconsent-modal { max-height: calc(100dvh - 16px); padding-block: 16px; }
-  .reconsent-brand { margin-bottom: 12px; }
   .reconsent-fields { margin-block: 12px 8px; }
   .reconsent-actions { margin-top: 12px; }
 }
+
+.consent-help { position: relative; display: inline-flex; flex-shrink: 0; align-self: center; margin-left: auto; }
+.reconsent-modal .consent-help-trigger { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8a8a8a; cursor: pointer; }
+.reconsent-modal .consent-help-trigger:hover { color: #404040; }
+.consent-help-content { position: absolute; z-index: 2; right: 0; bottom: calc(100% + 5px); box-sizing: border-box; width: min(245px, calc(100vw - 84px)); padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 9px; background: #fff; color: #525252; box-shadow: 0 6px 24px #0002; font-size: 11px; line-height: 1.65; word-break: keep-all; visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity 150ms ease, transform 150ms ease, visibility 150ms; }
+.consent-help-content::after { content: ''; position: absolute; inset: 100% 0 auto; height: 7px; }
+.consent-help-content.is-open { visibility: visible; opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .consent-help-content { transition: none; transform: none; } }

@@ -1,9 +1,9 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { PolicyDialog } from '../../shared/legal/PolicyDialog'
 import type { PolicyId } from '../../shared/legal/policies'
 
 export type SignupConsent = { terms: boolean; required: boolean; optional: boolean }
-export function SignupAgreements({ value, onChange, disabled = false }: { value: SignupConsent; onChange: (value: SignupConsent) => void; disabled?: boolean }) {
+export function SignupAgreements({ value, onChange, disabled = false, optionalHelp }: { value: SignupConsent; onChange: (value: SignupConsent) => void; disabled?: boolean; optionalHelp?: ReactNode }) {
   const [policy, setPolicy] = useState<PolicyId | null>(null)
   const id = useId()
   const allChecked = value.terms && value.required && value.optional
@@ -31,6 +31,7 @@ export function SignupAgreements({ value, onChange, disabled = false }: { value:
               <label htmlFor={`${id}-${key}`} className={required ? 'auth-agreement-required' : 'auth-agreement-optional'}>({required ? '필수' : '선택'})</label>{' '}
               <button type="button" aria-label={`${label} 전문 보기`} onClick={() => setPolicy(key)}>{title}</button>
             </div>
+            {!required && optionalHelp}
           </div>
         })}
       </div>
