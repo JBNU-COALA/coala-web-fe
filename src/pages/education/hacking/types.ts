@@ -10,6 +10,7 @@ export type CtfInstance = {
 }
 export type CtfChallengeDetail = CtfChallenge & {
   description: string; author: string; hints: string[]; solve_count: number
+  source?: string | null; license?: string | null
   files: { name: string; size: number; url: string }[]
   instance: { required: boolean; port: number | null; kind: string | null; ttl_minutes: number | null }
 }

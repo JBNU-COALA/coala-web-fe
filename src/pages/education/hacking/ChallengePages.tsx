@@ -109,6 +109,10 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
       <ChallengeEnvironment api={api} session={session} challenge={challenge} />
       <div className="ctf-detail-main">
       <section className="ctf-detail-section" id="ctf-problem"><h3>문제</h3><div className="ctf-description">{challenge.description}</div></section>
+      {(challenge.source || challenge.license) && <section className="ctf-detail-section"><h3>문제 출처</h3>
+        {challenge.source && /^https:\/\//i.test(challenge.source) && <p><a href={challenge.source} rel="noreferrer">원본 문제 보기</a></p>}
+        {challenge.license && <p>라이선스 {challenge.license}</p>}
+      </section>}
       {challenge.files.length > 0 && <section className="ctf-detail-section" id="ctf-files"><h3>첨부 파일</h3><ul className="ctf-file-list">{challenge.files.map((file) => {
         const href = ctfFileUrl(file.url)
         return <li key={file.name}>{href ? <a href={href} download rel="noreferrer"><Icon name="file-color" size={16} />{file.name}</a> : <span>{file.name} · 다운로드 경로 확인 필요</span>}<span>{(file.size / 1024).toFixed(1)} KB</span></li>
