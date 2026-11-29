@@ -77,3 +77,36 @@
 }
 
 .coala-content--recruit.recruit-detail-page .recruit-manage-footer { display: flex; justify-content: space-between; width: 100%; order: 6; margin-top: 16px; }
+
+/* Use the otherwise reserved right column on recruitment pages. */
+@media (min-width: 901px) {
+  .coala-section-layout .coala-section-main:has(.coala-content--recruit) { grid-column: 2 / -1; }
+}
+.coala-content--recruit.recruit-detail-page .recruit-detail-shell { max-width: none; }
+.coala-content--recruit.recruit-detail-page :is(.recruit-apply-button, .recruit-interest-button) { height: 34px; min-height: 34px; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.coala-content--recruit.recruit-detail-page .study-group-create button { min-height: 34px; height: 34px; font-size: 12px; }
+.coala-content--recruit.recruit-detail-page .recruit-manage-footer button { min-height: 32px; padding: 5px 12px; font-size: 12px; }
+
+.coala-app .coala-content--recruit .recruit-card--page { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; align-items: center; padding: 16px; gap: 16px; border-radius: 10px; }
+.coala-app .coala-content--recruit .recruit-card-open--with-image { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: 16px; padding: 0; }
+.coala-app .coala-content--recruit .recruit-card-cover { grid-row: 1; width: 76px; height: 76px; border-radius: 8px; }
+.coala-app .coala-content--recruit .recruit-card-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.coala-app .coala-content--recruit .recruit-card-topline { justify-content: flex-start; gap: 6px; }
+.coala-app .coala-content--recruit :is(.recruit-status-pill, .recruit-category-chip) { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 4px 7px; border: 0; border-radius: 5px; background: #f2f3f5; background-image: none; box-shadow: none; color: #626870; font-size: 10px; font-weight: 600; animation: none; }
+.coala-app .coala-content--recruit .recruit-status-dot { width: 5px; height: 5px; }
+.coala-app .coala-content--recruit .recruit-card-title { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 650; }
+.coala-app .coala-content--recruit .recruit-card-desc { font-size: 12px; line-height: 1.5; }
+.coala-app .coala-content--recruit .recruit-card-author { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; color: #737980; font-size: 11px; font-weight: 400; }
+.coala-app .coala-content--recruit .recruit-card-author .character-avatar { width: 20px; height: 20px; flex-shrink: 0; }
+.coala-app .coala-content--recruit .recruit-card-meta-row { flex-wrap: wrap; gap: 8px; font-size: 11px; font-weight: 400; line-height: 1.5; }
+.coala-app .coala-content--recruit .recruit-card-meta-row > span + span { border-left: 1px solid #e2e4e7; padding-left: 8px !important; }
+.coala-app .coala-content--recruit .recruit-card-techs:empty { display: none; }
+.coala-app .coala-content--recruit .recruit-card-actions--footer { grid-column: 2; grid-row: 1; min-width: 0; padding: 0; border: 0; gap: 8px; align-self: center; }
+.coala-app .coala-content--recruit :is(.recruit-save-chip, .recruit-apply-chip) { min-height: 32px; height: 32px; padding: 0 11px; font-size: 11px; font-weight: 600; border-radius: 6px; }
+@media (max-width: 640px) {
+  .coala-app .coala-content--recruit .recruit-card--page { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 10px; }
+  .coala-app .coala-content--recruit .recruit-card-open--with-image { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .coala-app .coala-content--recruit .recruit-card-cover { width: 56px; height: 56px; }
+  .coala-app .coala-content--recruit .recruit-card-title { white-space: normal; font-size: 14px; }
+  .coala-app .coala-content--recruit .recruit-card-actions--footer { grid-column: 1; grid-row: 2; justify-content: flex-end; }
+}

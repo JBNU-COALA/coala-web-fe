@@ -337,10 +337,10 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
           </article>
           {canManageRecruit && <footer className="recruit-manage-actions recruit-manage-footer">
             <button type="button" className="ghost-button" disabled={saving} onClick={handleDeleteRecruit}>
-              <Icon name="trash-color" size={14} />삭제
+              삭제하기
             </button>
             <button type="button" className="ghost-button" disabled={saving} onClick={() => { setEditDraft(itemToDraft(item)); setIsEditing((value) => !value) }}>
-              <Icon name="pencil-color" size={14} />{isEditing ? '수정 취소' : '수정'}
+              {isEditing ? '편집 취소' : '편집하기'}
             </button>
           </footer>}
         </div>

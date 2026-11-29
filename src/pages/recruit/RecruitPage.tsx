@@ -142,6 +142,7 @@ function RecruitList({
                 style={{ backgroundImage: `url(${previewImageUrl})` }}
                 aria-hidden="true"
               />
+              <div className="recruit-card-copy">
               <span className="recruit-card-topline">
                 <span className={`recruit-status-pill ${getStatusClass(item.status)}`}>
                   <span className="recruit-status-dot" />
@@ -187,6 +188,7 @@ function RecruitList({
               </span>
             </div>
 
+            </div>
             <div className="recruit-card-actions recruit-card-actions--footer">
               {variant === 'managed' ? (
                 <button
