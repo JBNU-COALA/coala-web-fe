@@ -123,7 +123,7 @@ function RecruitList({
         const canApply = (isOpen || isClosingSoon) && application?.status !== 'accepted'
         const isApplied = appliedIds.has(item.id)
         const previewSource = [item.shortDesc, ...item.detailContent].join('\n')
-        const previewImageUrl = extractFirstContentImage(previewSource) || '/coala-card-placeholder.png'
+        const previewImageUrl = extractFirstContentImage(previewSource) || '/recruit-card-default.webp'
         const summary = toPlainContentPreview(item.shortDesc) || toPlainContentPreview(item.detailContent.join(' '))
         const techPreview = item.techStack.slice(0, 4)
         const rolePreview = item.roles.slice(0, 3)

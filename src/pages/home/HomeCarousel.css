@@ -344,3 +344,6 @@
   .coala-app .home-carousel-description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-block: 4px; }
   .coala-app .home-carousel-controls { bottom: 4px; }
 }
+/* 배너 응답 전 자리 표시: 기본 문구 없이 높이만 유지한다. */
+.home-carousel--loading { min-height: var(--carousel-height); background: #f2f2f2; }
+.home-carousel--loading::after { content: none; }

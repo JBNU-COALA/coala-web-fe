@@ -91,10 +91,7 @@
 .home-feed-meta .home-feed-tag { max-width: 140px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #e4e4e4; border-radius: 4px; padding: 3px 7px; color: #595959; }
 .home-feed-meta time { margin-left: auto; white-space: nowrap; }
 .home-feed-row:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.home-feed-column--recruit .home-recruit-list { border: 0; border-radius: 0; padding: 0; background: transparent; }
 .home-feed-column :is(.home-feed-list, .home-recruit-list) > .home-editorial-empty { min-height: 100px; box-sizing: border-box; margin: 0; padding: 24px 0; border: 0; font-size: 13px; font-weight: 400; line-height: 1.6; }
-.home-feed-column--recruit .home-recruit-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 144px; padding-block: 22px; }
-.home-feed-column--recruit .home-recruit-list strong, .home-feed-column--recruit .home-recruit-list button > span { max-width: 100%; }
 .home-services { border-top: 1px solid var(--home-line); }
 @media (max-width: 1050px) {
   .home-feed-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -147,10 +144,6 @@
 .home-editorial .home-feed-thumb { flex-basis: 56px; width: 56px; height: 44px; }
 .home-editorial .home-feed-meta { gap: 6px; font-size: 10px; }
 .home-editorial .home-feed-meta .home-feed-tag { padding: 2px 5px; }
-.home-editorial .home-feed-column--recruit .home-recruit-list button { min-height: 94px; padding-block: 12px; gap: 6px; }
-.home-editorial .home-recruit-list strong { font-size: 13px; }
-.home-editorial .home-recruit-list button > span:not(.home-recruit-status) { font-size: 11px; }
-.home-editorial .home-recruit-list small { font-size: 10px; }
 .home-editorial .home-feed-column :is(.home-feed-list, .home-recruit-list) > .home-editorial-empty { min-height: 64px; padding-block: 16px; font-size: 11px; }
 .home-editorial .home-services { padding-block: 20px 24px; }
 .home-editorial .home-service-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; align-items: start; }

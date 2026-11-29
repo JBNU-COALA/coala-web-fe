@@ -12,7 +12,7 @@
   animation: portal-badge-flow 9s ease-in-out infinite alternate;
 }
 .coala-app .home-editorial .home-feed-column:nth-child(2) .home-feed-tag { animation-delay: -4s; }
-.coala-app .home-editorial .home-recruit-status { animation-delay: -7s; }
+.coala-app .home-editorial .home-feed-column--recruit .home-feed-tag { animation-delay: -7s; }
 @keyframes portal-badge-flow {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }

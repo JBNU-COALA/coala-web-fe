@@ -109,14 +109,17 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
             <h2 id="home-recruit-title"><span className="home-section-icon" aria-hidden="true">🤝</span>멤버 모집</h2>
             <button type="button" onClick={() => navigate(routes.community.recruit)}>더보기 <Icon name="chevron-right" size={18} /></button>
           </header>
-          {loading ? <LoadingSkeleton variant="list" count={3} label="모집 불러오는 중" /> : <ul className="home-recruit-list">
-            {recruits.map((recruit) => (
+          {loading ? <LoadingSkeleton variant="list" count={3} label="모집 불러오는 중" /> : <ul className="home-feed-list">
+            {recruits.slice(0, 4).map((recruit) => (
               <li key={recruit.id}>
-                <button type="button" onClick={() => navigate(routes.community.recruitNotice(recruit.id))}>
-                  <span className={`home-recruit-status home-recruit-status--${recruit.status}`}>{recruitStatusLabel[recruit.status]}</span>
-                  <strong>{recruit.title}</strong>
-                  <span>{recruit.shortDesc}</span>
-                  <small>{recruit.currentMembers}/{recruit.maxMembers}명 · {recruit.meetingType}</small>
+                <button type="button" className="home-feed-row" onClick={() => navigate(routes.community.recruitNotice(recruit.id))}>
+                  <span className="home-feed-body"><span className="home-feed-copy"><strong>{recruit.title}</strong><span>{recruit.shortDesc}</span></span></span>
+                  <span className="home-feed-meta">
+                    <span className={`home-feed-tag home-recruit-status--${recruit.status}`}>{recruitStatusLabel[recruit.status]}</span>
+                    <span aria-label={`모집 인원 ${recruit.currentMembers}/${recruit.maxMembers}명`}>{recruit.currentMembers}/{recruit.maxMembers}명</span>
+                    {recruit.meetingType && <span>{recruit.meetingType}</span>}
+                    <time dateTime={recruit.createdAt}>{formatHomeDate(recruit.createdAt)}</time>
+                  </span>
                 </button>
               </li>
             ))}

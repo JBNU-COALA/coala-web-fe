@@ -39,12 +39,18 @@ describe('home banner carousel', () => {
     await waitFor(() => expect(container.querySelector('.home-carousel')).toBeNull())
   })
 
-  it('keeps working navigation banners when the API is unavailable', async () => {
+  it('shows no hardcoded banners while loading', () => {
+    vi.mocked(siteApi.getBanners).mockReturnValue(new Promise(() => {}))
+    const { container } = mount()
+    expect(container.querySelector('.home-carousel--loading')).toBeTruthy()
+    expect(container.querySelector('.home-carousel-slide')).toBeNull()
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
+  it('hides the carousel when the API is unavailable', async () => {
     vi.mocked(siteApi.getBanners).mockRejectedValue(new Error('offline'))
-    mount()
-    await act(async () => {})
-    expect(screen.getByRole('heading', { name: '동아리의 소식과 활동을 한곳에서.' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: '동아리 소개' }).getAttribute('href')).toBe('/about')
+    const { container } = mount()
+    await waitFor(() => expect(container.querySelector('.home-carousel')).toBeNull())
   })
 
   it('rejects external redirects in configured action links', async () => {

@@ -81,6 +81,7 @@
 /* Use the otherwise reserved right column on recruitment pages. */
 @media (min-width: 901px) {
   .coala-section-layout .coala-section-main:has(.coala-content--recruit) { grid-column: 2 / -1; }
+  .coala-section-layout .coala-section-main:has(.coala-content--recruit) .community-banner { width: calc(100% + var(--section-sidebar-width) + var(--section-column-gap)); }
 }
 .coala-content--recruit.recruit-detail-page .recruit-detail-shell { max-width: none; }
 .coala-content--recruit.recruit-detail-page :is(.recruit-apply-button, .recruit-interest-button) { height: 34px; min-height: 34px; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }

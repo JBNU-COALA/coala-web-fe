@@ -7,14 +7,9 @@ import { SafeImage } from '../../shared/ui/SafeImage'
 import { resolveApiAssetUrl } from '../../shared/api/client'
 import './HomeCarousel.css'
 
-const defaultBanners: SiteBanner[] = [
-  { id: -1, eyebrow: '', title: '동아리의 소식과 활동을 한곳에서.', description: '새로운 소식을 확인하고, 함께할 멤버를 찾고, 필요한 서비스를 이용하세요. 코알라의 활동을 이어주는 공간입니다.', targetPath: routes.about, actionLabel: '동아리 소개', tone: 'green', imageUrl: '', sortOrder: 0, enabled: true },
-  { id: -2, eyebrow: '', title: '개발 이야기를 나누고, 함께할 팀을 찾아보세요.', description: '게시판에서 질문과 경험을 나누고, 정보공유에서 대회와 학습 자료를 확인하세요. 스터디와 프로젝트 모집도 함께 살펴보세요.', targetPath: routes.community.board, actionLabel: '커뮤니티', tone: 'blue', imageUrl: '', sortOrder: 1, enabled: true },
-  { id: -3, eyebrow: '', title: '프로젝트에 필요한 서비스, 여기서 시작하세요.', description: '인스턴스 대여와 도메인을 신청하고 진행 내역을 확인하세요. 멤버들이 직접 만든 서비스도 둘러볼 수 있습니다.', targetPath: routes.services.root, actionLabel: '서비스 보기', tone: 'coral', imageUrl: '', sortOrder: 2, enabled: true },
-]
-
 export function HomeCarousel() {
-  const [banners, setBanners] = useState(defaultBanners)
+  const [banners, setBanners] = useState<SiteBanner[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [hovered, setHovered] = useState(false)
@@ -30,7 +25,9 @@ export function HomeCarousel() {
         const items = await siteApi.getBanners()
         if (active) setBanners(items.filter((item) => item.enabled).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id))
       } catch {
-        // Keep the navigation banners usable when this optional API is unavailable.
+        // 배너는 선택 콘텐츠라 불러오지 못하면 영역을 숨긴다.
+      } finally {
+        if (active) setLoaded(true)
       }
     }
     void loadBanners()
@@ -52,6 +49,8 @@ export function HomeCarousel() {
     setIndex((current) => (current + direction + banners.length) % banners.length)
   }
 
+  // 불러오는 동안에는 같은 크기의 빈 자리만 잡아 레이아웃이 밀리지 않게 한다.
+  if (!loaded) return <div className="home-carousel home-carousel--loading" aria-hidden="true" />
   if (banners.length === 0) return null
 
   return (
