@@ -12951,15 +12951,15 @@
   grid-template-areas: none;
 }
 
-.coala-content--info > *,
-.coala-content--recruit > *,
-.coala-content--activity > *,
-.coala-content--profile > *,
-.coala-content--service > *,
-.coala-content--services > *,
-.coala-content--archive > *,
-.coala-content--post-detail > *,
-.coala-content--posts > * {
+.coala-content--info > :not(dialog),
+.coala-content--recruit > :not(dialog),
+.coala-content--activity > :not(dialog),
+.coala-content--profile > :not(dialog),
+.coala-content--service > :not(dialog),
+.coala-content--services > :not(dialog),
+.coala-content--archive > :not(dialog),
+.coala-content--post-detail > :not(dialog),
+.coala-content--posts > :not(dialog) {
   width: 100%;
   max-width: none;
 }
