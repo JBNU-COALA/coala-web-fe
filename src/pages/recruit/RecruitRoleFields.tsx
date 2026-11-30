@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import type { RecruitRoleDraft } from './recruitDraft'
 import './recruitForm.css'
-import '@/components/editor/techStackPicker.css'
+import '@/components/editor/TechStackPicker/techStackPicker.css'
 
 export function RecruitRoleFields({ roles, onChange }: {
   roles: RecruitRoleDraft[]

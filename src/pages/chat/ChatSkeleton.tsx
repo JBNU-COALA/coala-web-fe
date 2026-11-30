@@ -1,4 +1,4 @@
-import '@/components/ui/loadingSkeleton.css'
+import '@/components/ui/LoadingSkeleton/loadingSkeleton.css'
 
 type ChatSkeletonProps = {
   label: string
