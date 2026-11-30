@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
-import { createCtfApi } from './api'
+import { createCtfApi } from '@/api/ctf'
 import { CtfScoreboard } from './LearningPages'
 
 it('uses the current account name by user ID and renders podium ranks', async () => {

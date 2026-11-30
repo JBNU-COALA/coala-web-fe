@@ -3,11 +3,11 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuth } from '@/auth/AuthContext'
 import type { UserData } from '@/api/auth'
-import { judgeApi, type JudgeSubmission } from './api'
+import { judgeApi, type JudgeSubmission } from '@/api/judge'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
-vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submissions: vi.fn() } }))
+vi.mock('@/api/judge', async (original) => ({ ...await original<typeof import('@/api/judge')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submissions: vi.fn() } }))
 
 const row = (id: string, verdict: string, values: Partial<JudgeSubmission> = {}): JudgeSubmission => ({
   id, problemId: '1001', title: '동아리 간식 나누기', language: 'python', verdict, diagnostic: '', createdAt: '2026-11-29T06:01:41', finishedAt: '2026-11-29T06:01:42', ...values,

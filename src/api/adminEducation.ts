@@ -1,6 +1,6 @@
 import client from './client'
 import type { EducationSubject, EducationCourse } from './education'
-import type { CtfChallengeDetail, CtfInstance } from '@/pages/education/hacking/types'
+import type { CtfChallengeDetail, CtfInstance } from './ctfTypes'
 
 export type ManagedChallenge = CtfChallengeDetail & { published: boolean; version: number }
 export type SeedStatus = { available: boolean; reason?: string; challenges?: number; courses?: number; assets?: number; missingChallenges?: number; missingCourses?: number; missingAssets?: number }

@@ -4,9 +4,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { useAuth } from '@/auth/AuthContext'
 import type { UserData } from '@/api/auth'
 import { AlgorithmsPage } from './OnlineJudge'
-import { judgeApi } from './api'
+import { judgeApi } from '@/api/judge'
 
-vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
+vi.mock('@/api/judge', async (original) => ({ ...await original<typeof import('@/api/judge')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: '1001', title: '두 수의 합', statement: '두 정수를 더하세요.', samples: [{ input: '2 3', output: '5' }], timeLimitMs: 2000, memoryLimitMb: 128, languages: ['python', 'cpp17'] }
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn() })

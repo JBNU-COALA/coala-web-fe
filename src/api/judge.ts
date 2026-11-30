@@ -1,4 +1,4 @@
-import client from '@/api/client'
+import client from './client'
 
 export type JudgeProblem = { id: string; title: string; statement: string; samples: { input: string; output: string }[]; timeLimitMs: number; memoryLimitMb: number; languages: string[] }
 export const isJudgeActive = (verdict: string) => verdict === 'QUEUED' || verdict === 'RUNNING'

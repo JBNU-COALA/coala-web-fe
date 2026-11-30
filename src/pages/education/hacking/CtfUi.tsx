@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { HelpTip } from './HelpTip'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
-import { ctfInstanceHref } from './api'
-import type { CtfInstance } from './types'
+import { ctfInstanceHref } from '@/api/ctf'
+import type { CtfInstance } from '@/api/ctfTypes'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 
 export function CtfResourceState({ loading, error, retry }: { loading: boolean; error: string | null; retry: () => void }) {

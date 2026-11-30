@@ -1,6 +1,6 @@
-import client, { resolveApiAssetUrl } from '@/api/client'
-import { featureError } from '@/api/featureError'
-import type { CtfChallenge, CtfChallengeDetail, CtfInstance, CtfScore, CtfTrack } from './types'
+import client, { resolveApiAssetUrl } from './client'
+import { featureError } from './featureError'
+import type { CtfChallenge, CtfChallengeDetail, CtfInstance, CtfScore, CtfTrack } from './ctfTypes'
 
 export class CtfApiError extends Error {
   status: number

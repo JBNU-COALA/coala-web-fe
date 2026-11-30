@@ -4,7 +4,7 @@ import { featureError } from '@/api/featureError'
 import { useAuth } from '@/auth/AuthContext'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
-import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from './api'
+import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from '@/api/judge'
 
 const base = '/education/algorithms'
 const POLL_MS = 3000

@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 import { ChallengeEnvironment } from './ChallengeEnvironment'
-import { createCtfApi } from './api'
-import type { CtfChallengeDetail, CtfInstance } from './types'
+import { createCtfApi } from '@/api/ctf'
+import type { CtfChallengeDetail, CtfInstance } from '@/api/ctfTypes'
 
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: false, user: null }) }))
 

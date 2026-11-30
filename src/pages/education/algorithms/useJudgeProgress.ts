@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react'
-import { judgeApi, isJudgeActive, type JudgeSubmission } from './api'
+import { judgeApi, isJudgeActive, type JudgeSubmission } from '@/api/judge'
 
 /** SSE is an invalidation signal. Refresh on reconnect and retain a low-frequency recovery poll. */
 export function useJudgeProgress(result: JudgeSubmission | null, setResult: Dispatch<SetStateAction<JudgeSubmission | null>>) {

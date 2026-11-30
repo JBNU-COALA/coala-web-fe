@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ChallengeDetail, ChallengeList } from './ChallengePages'
-import { createCtfApi } from './api'
+import { createCtfApi } from '@/api/ctf'
 import { CtfHint } from './CtfHint'
 
 beforeEach(() => {
