@@ -201,7 +201,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
                 aria-label={passwordVisible ? '비밀번호 숨기기' : '비밀번호 보기'}
                 aria-pressed={passwordVisible} aria-controls="auth-password"
                 onClick={() => setPasswordVisible((visible) => !visible)}>
-                <Icon name={passwordVisible ? 'eye' : 'eye-off'} size={20} />
+                <span key={passwordVisible ? 'shown' : 'hidden'} className="auth-password-icon" aria-hidden="true"><Icon name={passwordVisible ? 'eye' : 'eye-off'} size={20} /></span>
               </button>}
             </div>
           </div>

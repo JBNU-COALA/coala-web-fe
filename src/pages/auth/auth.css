@@ -264,3 +264,11 @@
 .auth-policy-update { padding: 14px; border: 1px solid #d4d4d4; border-radius: 6px; color: #404040; font-size: 13px; line-height: 1.7; }
 .auth-policy-update p { margin: 0 0 8px; }
 .auth-policy-update button { min-height: 40px; padding: 0 12px; border: 1px solid #555; border-radius: 4px; background: #fff; color: #222; font: inherit; cursor: pointer; }
+
+/* 비밀번호 보기 토글: 회색 아이콘, 누르면 눈 모양이 살짝 깜빡이며 바뀐다. */
+.coala-app .coala-content--login .auth-password-field .auth-password-toggle { color: #9aa0a6; transition: color 150ms ease, transform 120ms ease; }
+.coala-app .coala-content--login .auth-password-field .auth-password-toggle:hover { color: #5d636b; }
+.coala-app .coala-content--login .auth-password-field .auth-password-toggle:active { transform: scale(.88); }
+.auth-password-icon { display: grid; place-items: center; animation: auth-eye-blink 260ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auth-eye-blink { 0% { opacity: .2; transform: scaleY(.15); } 60% { opacity: 1; transform: scaleY(1.08); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-password-icon { animation: none; } .coala-app .coala-content--login .auth-password-field .auth-password-toggle { transition: none; } }
