@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { Icon } from '@/components/ui/Icon'
 import { useAuth } from '@/auth/AuthContext'
@@ -15,10 +15,10 @@ import { JudgeCodeEditor } from './JudgeCodeEditor'
 import { judgeFilename, judgeHighlightLanguage } from './judgeLanguage'
 import { JudgeSample } from './JudgeSample'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
-import { ListingControls } from '@/components/ui/ListingControls'
-import { SearchField } from '@/components/ui/SearchField'
 import { SelectControl, type SelectControlOption } from '@/components/ui/SelectControl'
 import { useJudgeProgress } from './useJudgeProgress'
+import { JudgeProblems } from './JudgeCurriculum'
+import { getDifficulty, levelLabel, trackLink } from './curriculumDifficulty'
 import './judge.css'
 
 const base = '/education/algorithms'
@@ -27,37 +27,13 @@ const languageOptions: SelectControlOption<'python' | 'javascript' | 'cpp17'>[] 
   { value: 'python', label: 'Python 3' }, { value: 'javascript', label: 'JavaScript' }, { value: 'cpp17', label: 'C++17' },
 ]
 export function AlgorithmsPage() {
+  const { search } = useLocation()
   const { user } = useAuth()
   return <div className="judge-page">
-    <Routes><Route index element={<Navigate to="problems" replace />} /><Route path="problems" element={<Problems />} /><Route path="problems/:id" element={<Problem />} />
+    <Routes><Route index element={<Navigate to={`problems${search}`} replace />} /><Route path="problems" element={<JudgeProblems key={user?.id ?? 'guest'} />} /><Route path="problems/:id" element={<Problem />} />
       <Route path="submissions" element={<RequireAuth><SubmissionHistory key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="submissions/:submissionId" element={<RequireAuth><SubmissionDetail key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
     <footer className="judge-attribution">채점 엔진 DMOJ · <a href="/api/education/algorithms/source.tar.gz">오픈소스 및 수정 소스 다운로드</a></footer>
   </div>
-}
-
-function Problems() {
-  const [revision, setRevision] = useState(0)
-  const [search, setSearch] = useState('')
-  const resource = useCtfResource(judgeApi.problems, revision)
-  const rows = resource.data?.problems.filter((p) => `${p.id} ${p.title}`.toLowerCase().includes(search.toLowerCase())) ?? []
-  return <>
-    <div className="judge-view-heading"><h2>알고리즘 문제</h2></div>
-    <div className="judge-banner">
-      <picture>
-        <source media="(max-width: 640px)" srcSet="/coala-algorithms.webp" width={1774} height={887} />
-        <img src="/coala-algorithms-wide.webp" alt="Coala Algorithm — 코알라 알고리즘" width={1774} height={507} />
-      </picture>
-    </div>
-    <ListingControls label="알고리즘 문제 검색" search={<SearchField value={search} onChange={setSearch} placeholder="번호 또는 제목 검색" />} />
-    <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
-    {resource.data && <>
-      {!resource.data.available && <p className="education-message">채점 서버를 준비 중입니다. 문제와 입출력 예제를 먼저 살펴보세요.</p>}
-      <div className="judge-table-wrap"><table className="judge-table"><thead><tr><th scope="col">번호</th><th scope="col">문제</th><th scope="col">지원 언어</th></tr></thead>
-        <tbody>{rows.map((p) => <tr key={p.id}><td>{p.id}</td><td><Link to={`${base}/problems/${p.id}`}>{p.title}</Link></td><td>문제별 지원 언어</td></tr>)}</tbody>
-      </table></div>
-      {!rows.length && <p className="education-muted">{search ? '검색 결과가 없습니다.' : '등록된 문제가 없습니다.'}</p>}
-    </>}
-  </>
 }
 
 function Problem() {
@@ -79,6 +55,7 @@ function ProblemSolve({ id }: { id: string }) {
   const [result, setResult] = useState<JudgeSubmission | null>(null)
   useJudgeProgress(result, setResult)
   const grading = result ? isJudgeActive(result.verdict) : false
+  const learning = resource.data?.learning
   const supported = resource.data?.languages.includes(language) ?? false
   const submit = async () => {
     if (busy || grading || !supported || !isLoggedIn || !user?.verified) return
@@ -89,10 +66,15 @@ function ProblemSolve({ id }: { id: string }) {
     finally { setBusy(false) }
   }
   return <>
-    <Link className="judge-back-link" to={`${base}/problems`}><Icon name="chevron-left" size={14} />문제 목록</Link>
+    <Link className="judge-back-link" to={learning ? trackLink(learning.trackId) : `${base}/problems`}><Icon name="chevron-left" size={14} />문제 목록</Link>
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <article className="judge-problem">
       <h2 className="judge-problem-title">{resource.data.id}. {resource.data.title}</h2>
+      {learning && <p className="judge-learning-goal"><span className="judge-level">{levelLabel(getDifficulty(learning))}</span> {learning.goal}</p>}
+      {(['ALGORITHM', 'DATA_STRUCTURE'] as const).map((kind) => {
+        const items = resource.data?.concepts?.filter((c) => c.kind === kind) ?? []
+        return items.length > 0 && <p key={kind} className="judge-learning-goal"><strong>{kind === 'ALGORITHM' ? '알고리즘' : '자료구조'}</strong>{items.map((c) => c.title).join(' · ')}</p>
+      })}
       <table className="judge-info-table">
         <thead><tr><th scope="col">시간 제한</th><th scope="col">메모리 제한</th><th scope="col">지원 언어</th></tr></thead>
         <tbody><tr><td>{resource.data.timeLimitMs / 1000}초</td><td>{resource.data.memoryLimitMb} MB</td><td>{resource.data.languages.map((code) => languageLabel[code] ?? code).join(', ') || '-'}</td></tr></tbody>
@@ -105,6 +87,7 @@ function ProblemSolve({ id }: { id: string }) {
         <JudgeSample title={`예제 입력 ${i + 1}`} value={sample.input} />
         <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
+      {learning?.hint && <details className="judge-learning"><summary>도움말 보기</summary><p>{learning.hint}</p></details>}
       <section className="judge-submit"><h3>코드 제출</h3>
         <JudgeCodeEditor value={sources[language]} language={judgeHighlightLanguage(language)}
           filename={judgeFilename(language)} disabled={busy || grading}
@@ -121,6 +104,9 @@ function ProblemSolve({ id }: { id: string }) {
           {result.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${result.id}`}>컴파일 메시지 보기</Link>}
           <Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
       </section>
+      {learning?.explanation && <details className="judge-learning"><summary>풀이 해설 보기</summary>
+        <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(learning.explanation)} skipHtml /></div>
+      </details>}
     </article>}
   </>
 }

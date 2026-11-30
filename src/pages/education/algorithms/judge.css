@@ -146,3 +146,32 @@
 .coala-app .judge-code-view pre { margin: 0; max-height: 560px; padding: 18px; overflow: auto; border: 0; border-radius: 0; background: #1e1e1e; color: #d4d4d4; font: 14px/1.7 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; tab-size: 4; white-space: pre; }
 .coala-app .judge-code-view code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
 @media (prefers-reduced-motion: reduce) { .judge-terminal, .judge-verdict.is-running, .judge-verdict-spinner, .judge-live > span { animation: none; } }
+
+.judge-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px 20px; margin: 20px 0 14px; }
+.judge-search, .judge-filters label { display: grid; gap: 5px; font-size: 13px; }
+.judge-filters { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 0; min-width: 0; border: 0; }
+.judge-filters legend { margin-bottom: 5px; color: #515c55; font-size: 12px; font-weight: 700; }
+.judge-search input, .judge-filters select { padding: 9px 12px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; font: inherit; }
+.judge-search input { width: min(100%, 290px); }
+.judge-tracks { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.judge-tracks a { padding: 8px 13px; border: 1px solid #ddd; border-radius: 6px; color: #414141; font-size: 13px; text-decoration: none; }
+.judge-tracks a:hover { border-color: #818181; }
+.judge-tracks a[aria-current] { background: #21372d; border-color: #21372d; color: white; }
+.judge-track-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; padding: 18px 20px; border: 1px solid #dce5df; border-radius: 8px; background: #f6f9f7; }
+.judge-track-summary > div:first-child { flex: 1 1 220px; }
+.judge-track-summary h3 { margin: 0; font-size: 17px; }
+.judge-track-summary p { margin: 6px 0 0; font-size: 13px; color: #4a5a50; }
+.judge-progress { display: grid; gap: 6px; font-size: 13px; }
+.judge-progress progress { width: 108px; accent-color: #277343; }
+.judge-problem-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid #e5e5e5; }
+.judge-problem-link { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 10px; border-bottom: 1px solid #e5e5e5; color: #222; text-decoration: none; font-size: 13px; }
+.judge-problem-link:hover { background: #f6f9f7; }
+.judge-problem-link:hover strong { text-decoration: underline; }
+.judge-level { width: max-content; border-radius: 5px; padding: 4px 7px; background: #edf2ef; color: #2c513d; font-weight: 600; white-space: nowrap; }
+.judge-problem-label { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.judge-problem-label small, .judge-unsolved { color: #606660; font-size: 12px; }
+.judge-problem-link > .judge-ac { font-size: 12px; }
+.judge-learning-goal { font-size: 14px; }
+.judge-learning-goal strong { margin-right: 7px; }
+.judge-learning { border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin: 12px 0; font-size: 14px; }
+.judge-learning summary { cursor: pointer; font-weight: 600; }

@@ -24,6 +24,81 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 describe('algorithm practice', () => {
+  it('paginates the full catalog and restarts the page on search', async () => {
+    vi.mocked(judgeApi.problems).mockResolvedValue({
+      available: true,
+      problems: Array.from({ length: 1020 }, (_, index) => ({
+        id: `exercise-${index + 1}`,
+        title: `연습 문제 ${index + 1}`,
+      })),
+    })
+    open('/education/algorithms?track=all')
+    await screen.findByText('문제 1,020개')
+    expect(screen.getByRole('link', { name: '연습 문제 20' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '연습 문제 21' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+    expect(screen.getByRole('link', { name: '연습 문제 21' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '연습 문제 20' })).toBeNull()
+    fireEvent.change(screen.getByRole('searchbox', { name: '문제 검색' }), { target: { value: 'exercise-1' } })
+    expect(screen.getByRole('link', { name: '연습 문제 1' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '1페이지' }).getAttribute('aria-current')).toBe('page')
+  })
+  it('combines tier, stage, algorithm and data-structure filters independently', async () => {
+    vi.mocked(judgeApi.problems).mockResolvedValue({
+      available: true,
+      tracks: [{ id: 'graph', title: '그래프 탐색', description: '인접 정점을 봅니다.' }],
+      concepts: [
+        { id: 'bfs', title: '너비 우선 탐색', kind: 'ALGORITHM' },
+        { id: 'queue', title: '큐', kind: 'DATA_STRUCTURE' },
+        { id: 'deque', title: '덱', kind: 'DATA_STRUCTURE' },
+      ],
+      problems: [
+        { id: 'together', title: '교집합 문제', trackId: 'graph', difficulty: { tier: 'ADVANCED', stage: 3 }, conceptIds: ['bfs', 'queue'] },
+        { id: 'other-ds', title: '다른 구조 문제', trackId: 'graph', difficulty: { tier: 'ADVANCED', stage: 3 }, conceptIds: ['bfs', 'deque'] },
+        { id: 'other-stage', title: '다른 단계 문제', trackId: 'graph', difficulty: { tier: 'ADVANCED', stage: 2 }, conceptIds: ['bfs', 'queue'] },
+        { id: 'other-tier', title: '다른 등급 문제', trackId: 'graph', difficulty: { tier: 'BASIC', stage: 3 }, conceptIds: ['bfs', 'queue'] },
+        { id: 'only-ds', title: '구조만 있는 문제', trackId: 'graph', difficulty: { tier: 'ADVANCED', stage: 3 }, conceptIds: ['queue'] },
+      ],
+    })
+    open('/education/algorithms?track=graph&tier=ADVANCED&stage=3')
+    await screen.findByRole('link', { name: '교집합 문제' })
+    expect(screen.queryByRole('link', { name: '다른 단계 문제' })).toBeNull()
+    expect(screen.queryByRole('link', { name: '다른 등급 문제' })).toBeNull()
+    fireEvent.change(screen.getByRole('combobox', { name: '알고리즘' }), { target: { value: 'bfs' } })
+    expect(screen.queryByRole('link', { name: '구조만 있는 문제' })).toBeNull()
+    expect(screen.getByRole('link', { name: '다른 구조 문제' })).toBeTruthy()
+    fireEvent.change(screen.getByRole('combobox', { name: '자료구조' }), { target: { value: 'queue' } })
+    expect(screen.queryByRole('link', { name: '다른 구조 문제' })).toBeNull()
+    expect(screen.getByRole('link', { name: '교집합 문제' })).toBeTruthy()
+  })
+  it('shows five levels per tier and resumes the selected topic at the first unsolved problem', async () => {
+    vi.mocked(judgeApi.problems).mockResolvedValue({
+      available: true,
+      tracks: [
+        { id: 'arrays', title: '배열', description: '구간을 다룹니다.' },
+        { id: 'graphs', title: '그래프', description: '정점을 탐색합니다.' },
+      ],
+      problems: [
+        { ...problem, trackId: 'arrays', level: 5, solved: true },
+        { id: 'next', title: '다음 문제', trackId: 'arrays', level: 10, goal: '누적합' },
+        { id: 'last', title: '마지막 문제', trackId: 'arrays', level: 15 },
+        { id: 'walk', title: '정점 걷기', trackId: 'graphs', level: 1 },
+      ],
+    })
+    open('/education/algorithms?track=arrays')
+    await screen.findByRole('progressbar', { name: '3문제 중 1문제 해결' })
+    expect(screen.getByText('Basic 5')).toBeTruthy()
+    expect(screen.getByText('Intermediate 5')).toBeTruthy()
+    expect(screen.getByText('Advanced 5')).toBeTruthy()
+    expect(screen.getByRole('link', { name: '이어서 풀기' }).getAttribute('href')).toBe('/education/algorithms/problems/next')
+    fireEvent.change(screen.getByRole('searchbox', { name: '문제 검색' }), { target: { value: '누적합' } })
+    expect(screen.getByRole('link', { name: '다음 문제' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '마지막 문제' })).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: '그래프' }))
+    expect(await screen.findByRole('link', { name: '정점 걷기' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '다음 문제' })).toBeNull()
+  })
+
   it('loads database problems and submits source with the selected language', async () => {
     open('/education/algorithms')
     fireEvent.click(await screen.findByRole('link', { name: '두 수의 합' }))
