@@ -97,7 +97,7 @@ function FeedbackList() {
                     </li>
                   ))}
               {!loading && !(error && !items.length) && visible.length === 0 && <li className="community-board-empty">
-                {items.length ? '조건에 맞는 접수가 없어요.' : '아직 접수한 내용이 없어요. 오른쪽 위 작성하기로 알려 주세요.'}
+                {items.length ? '조건에 맞는 접수가 없어요.' : '아직 접수한 내용이 없어요.'}
               </li>}
             </ul>
             {hasNext && <button type="button" className="feedback-more" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? '불러오는 중…' : '더 보기'}</button>}
