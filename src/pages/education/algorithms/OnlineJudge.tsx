@@ -9,13 +9,14 @@ import { CourseList } from '../CoursePages'
 import { PracticeAccessLink } from '../PracticeAccessLink'
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
-import { judgeApi, type JudgeSubmission } from './api'
+import { judgeApi, isJudgeActive, type JudgeSubmission } from './api'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
 import { JudgeSample } from './JudgeSample'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 import { ListingControls } from '../../../shared/ui/ListingControls'
 import { SearchField } from '../../../shared/ui/SearchField'
 import { SelectControl, type SelectControlOption } from '../../../shared/ui/SelectControl'
+import { useJudgeProgress } from './useJudgeProgress'
 import './judge.css'
 
 const base = '/education/algorithms'
@@ -74,9 +75,11 @@ function ProblemSolve({ id }: { id: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<JudgeSubmission | null>(null)
+  useJudgeProgress(result, setResult)
+  const grading = result ? isJudgeActive(result.verdict) : false
   const supported = resource.data?.languages.includes(language) ?? false
   const submit = async () => {
-    if (busy || !supported || !isLoggedIn || !user?.verified) return
+    if (busy || grading || !supported || !isLoggedIn || !user?.verified) return
     if (new TextEncoder().encode(sources[language]).length > 65536) { setError('소스 코드는 64KB 이하로 제출해 주세요.'); return }
     setBusy(true); setError(null); setResult(null)
     try { setResult(await judgeApi.submit(id, language, sources[language])) }
@@ -102,17 +105,17 @@ function ProblemSolve({ id }: { id: string }) {
       </div>)}
       <section className="judge-submit"><h3>코드 제출</h3>
         <JudgeCodeEditor value={sources[language]} language={language === 'cpp17' ? 'cpp' : language}
-          filename={language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'main.cpp'} disabled={busy}
+          filename={language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'main.cpp'} disabled={busy || grading}
           onChange={(source) => setSources((value) => ({ ...value, [language]: source }))}
-          toolbarEnd={<SelectControl<keyof typeof starters> label="제출 언어" className="judge-language-select" value={language} disabled={busy}
+          toolbarEnd={<SelectControl<keyof typeof starters> label="제출 언어" className="judge-language-select" value={language} disabled={busy || grading}
             options={languageOptions} onChange={setLanguage} />} />
         {!supported && <p className="education-muted">이 문제의 채점 서버는 선택한 언어를 아직 지원하지 않습니다. 코드 작성은 가능하며, 제출하려면 지원하는 언어를 선택해 주세요.</p>}
         <div className="judge-submit-row">{isLoggedIn && user?.verified
-          ? <button className="judge-submit-button" disabled={busy || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '채점 중…' : '제출'}</button>
+          ? <button className="judge-submit-button" disabled={busy || grading || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '제출 중…' : grading ? '채점 중…' : '제출'}</button>
           : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}</div>
         {error && <p role="alert" className="education-message">{error}</p>}
         {busy && <div role="status" className="judge-result"><JudgeVerdict verdict="RUNNING" /><span className="education-muted">코드를 컴파일하고 테스트 케이스로 채점하고 있어요.</span></div>}
-        {result && <div role="status" className="judge-result"><JudgeVerdict verdict={result.verdict} />
+        {result && <div role="status" className="judge-result"><JudgeVerdict verdict={result.verdict} submission={result} />
           {result.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${result.id}`}>컴파일 메시지 보기</Link>}
           <Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
       </section>

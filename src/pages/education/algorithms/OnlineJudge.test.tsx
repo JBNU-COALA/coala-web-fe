@@ -6,7 +6,7 @@ import type { UserData } from '../../../shared/api/auth'
 import { AlgorithmsPage } from './OnlineJudge'
 import { judgeApi } from './api'
 
-vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submissions: vi.fn() } }))
+vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
 vi.mock('../../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: '1001', title: '두 수의 합', statement: '두 정수를 더하세요.', samples: [{ input: '2 3', output: '5' }], timeLimitMs: 2000, memoryLimitMb: 128, languages: ['python', 'cpp17'] }
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn() })
@@ -32,6 +32,24 @@ describe('algorithm practice', () => {
     fireEvent.click(screen.getByRole('button', { name: '제출' }))
     await screen.findByText('맞았습니다')
     expect(judgeApi.submit).toHaveBeenCalledWith('1001', 'python', 'print(sum(map(int,input().split())))')
+  })
+  it('updates real progress from the shared SSE signal and preserves an early failure percentage', async () => {
+    const queued = { id: 'progress', problemId: '1001', title: problem.title, language: 'python', verdict: 'QUEUED', stage: 'QUEUED',
+      completedCases: 0, totalCases: 2, progress: 0, version: 0, diagnostic: '', createdAt: '2026-11-29T00:00:00', finishedAt: null }
+    vi.mocked(judgeApi.submit).mockResolvedValue(queued)
+    vi.mocked(judgeApi.submission).mockResolvedValue({ ...queued, verdict: 'RUNNING', stage: 'TESTING', completedCases: 1, progress: 50, version: 2 })
+    open('/education/algorithms/problems/1001')
+    fireEvent.change(await screen.findByLabelText('소스 코드'), { target: { value: 'print(5)' } })
+    fireEvent.click(screen.getByRole('button', { name: '제출' }))
+    const progress = await screen.findByRole('progressbar', { name: '채점 진행률' })
+    expect(progress.getAttribute('value')).toBe('1')
+    expect(progress.getAttribute('max')).toBe('2')
+    expect((screen.getByRole('button', { name: '채점 중…' }) as HTMLButtonElement).disabled).toBe(true)
+    vi.mocked(judgeApi.submission).mockResolvedValue({ ...queued, verdict: 'WRONG_ANSWER', stage: 'FINISHED', completedCases: 1, progress: 50, version: 3 })
+    fireEvent(window, new Event('coala:judge-progress'))
+    await screen.findByText('틀렸습니다')
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect((screen.getByRole('button', { name: '제출' }) as HTMLButtonElement).disabled).toBe(false)
   })
   it('highlights JavaScript and preserves each language draft when switching', async () => {
     vi.mocked(judgeApi.problem).mockResolvedValue({ ...problem, languages: ['python', 'cpp17', 'javascript'] })

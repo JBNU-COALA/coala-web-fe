@@ -4,7 +4,7 @@ import { featureError } from '../../../shared/api/featureError'
 import { useAuth } from '../../../shared/auth/AuthContext'
 import { LoadErrorState } from '../../../shared/ui/LoadErrorState'
 import { LoadingSkeleton } from '../../../shared/ui/LoadingSkeleton'
-import { judgeApi, verdictText, type JudgeSubmission } from './api'
+import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from './api'
 
 const base = '/education/algorithms'
 const POLL_MS = 3000
@@ -18,16 +18,18 @@ const verdictTone: Record<string, string> = {
   MEMORY_LIMIT_EXCEEDED: 'is-limit',
   OUTPUT_LIMIT_EXCEEDED: 'is-limit',
   COMPILE_ERROR: 'is-compile',
-  RUNNING: 'is-running',
+  QUEUED: 'is-running', RUNNING: 'is-running',
   SYSTEM_ERROR: 'is-system',
 }
 
-export function JudgeVerdict({ verdict }: { verdict: string }) {
+export function JudgeVerdict({ verdict, submission }: { verdict: string; submission?: JudgeSubmission }) {
   const label = verdict === 'SYSTEM_ERROR' ? '채점 서버 오류' : verdictText[verdict] ?? verdict
   return (
     <span className={`judge-verdict ${verdictTone[verdict] ?? 'is-system'}`}>
-      {verdict === 'RUNNING' && <span className="judge-verdict-spinner" aria-hidden="true" />}
-      <span>{label}</span>
+      {isJudgeActive(verdict) && <span className="judge-verdict-spinner" aria-hidden="true" />}
+      <span>{verdict === 'RUNNING' && submission?.stage === 'COMPILING' ? '컴파일 중' : label}</span>
+      {submission?.stage === 'TESTING' && verdict === 'RUNNING' && <span> · {submission.progress ?? 0}% ({submission.completedCases ?? 0}/{submission.totalCases ?? 0})</span>}
+      {submission?.stage === 'TESTING' && verdict === 'RUNNING' && <progress aria-label="채점 진행률" value={submission.completedCases ?? 0} max={submission.totalCases || 1} />}
     </span>
   )
 }
@@ -64,7 +66,13 @@ function useSubmissionHistory() {
     return () => controller.current?.abort()
   }, [load, revision])
 
-  const running = state.rows?.some((row) => row.verdict === 'RUNNING') ?? false
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const changed = () => { clearTimeout(timer); timer = setTimeout(() => { void load() }, 100) }
+    window.addEventListener('coala:judge-progress', changed)
+    return () => { clearTimeout(timer); window.removeEventListener('coala:judge-progress', changed) }
+  }, [load])
+  const running = state.rows?.some((row) => isJudgeActive(row.verdict)) ?? false
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => void load(), POLL_MS)
@@ -96,7 +104,7 @@ export function SubmissionHistory() {
               <td className="judge-history-id">{row.id}</td>
               <td><Link to={`${base}/problems/${row.problemId}`}>{row.problemId}. {row.title}</Link></td>
               <td className="judge-history-verdict">
-                <JudgeVerdict verdict={row.verdict} />
+                <JudgeVerdict verdict={row.verdict} submission={row} />
                 {row.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${row.id}`}>컴파일 메시지</Link>}
               </td>
               <td>{languageLabel(row.language)}</td>
@@ -126,14 +134,14 @@ export function SubmissionDetail() {
         <thead><tr><th scope="col">문제</th><th scope="col">결과</th><th scope="col">언어</th><th scope="col">제출 시각</th></tr></thead>
         <tbody><tr>
           <td><Link to={`${base}/problems/${row.problemId}`}>{row.problemId}. {row.title}</Link></td>
-          <td><JudgeVerdict verdict={row.verdict} /></td>
+          <td><JudgeVerdict verdict={row.verdict} submission={row} /></td>
           <td>{languageLabel(row.language)}</td>
           <td>{submittedAt(row.createdAt)}</td>
         </tr></tbody>
       </table>
       {row.diagnostic
         ? <section><h3 className="judge-section-title">컴파일 메시지</h3><pre className="judge-diagnostic">{row.diagnostic}</pre></section>
-        : <p className="education-muted">{row.verdict === 'RUNNING' ? '채점이 끝나면 결과가 표시됩니다.' : '표시할 컴파일 메시지가 없습니다.'}</p>}
+        : <p className="education-muted">{isJudgeActive(row.verdict) ? '채점이 끝나면 결과가 표시됩니다.' : '표시할 컴파일 메시지가 없습니다.'}</p>}
     </article>
   </>
 }

@@ -52,8 +52,9 @@ export function subscribeNotifications(onChanged: () => void) {
       const parse = sseParser(event => {
         if (!current()) return
         resetWatchdog()
-        if (event === 'ready') { failures = 0; onChanged() }
+        if (event === 'ready') { failures = 0; onChanged(); window.dispatchEvent(new Event('coala:judge-progress')) }
         else if (event === 'changed') onChanged()
+        else if (event === 'judge-progress') window.dispatchEvent(new Event('coala:judge-progress'))
       })
       try {
         while (current()) {

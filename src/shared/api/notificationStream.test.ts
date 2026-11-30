@@ -10,6 +10,18 @@ describe('notification SSE', () => {
     parse('event: rea'); parse('dy\r\ndata: {}\r'); parse('\n\r\nevent: changed\ndata: {}\n\n: ping\n\n')
     expect(changed.mock.calls).toEqual([['ready'], ['changed']])
   })
+  it('routes judge progress on the same connection without refreshing notification lists', async () => {
+    let stream!: ReadableStreamDefaultController<Uint8Array>
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new ReadableStream({ start(c) { stream = c } }), { headers: { 'Content-Type': 'text/event-stream' } })))
+    const update = vi.fn(); const notifications = vi.fn()
+    window.addEventListener('coala:judge-progress', update)
+    const stop = subscribeNotifications(notifications)
+    try {
+      stream.enqueue(new TextEncoder().encode('event: judge-progress\ndata: {}\n\n'))
+      await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+      expect(notifications).not.toHaveBeenCalled()
+    } finally { stop(); window.removeEventListener('coala:judge-progress', update); stream.close() }
+  })
   it('authenticates using a header and aborts on cleanup', async () => {
     let signal: AbortSignal | undefined
     const fetcher = vi.fn((_url, init: RequestInit) => {
