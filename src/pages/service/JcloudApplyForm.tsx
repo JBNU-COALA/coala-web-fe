@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
 import { Icon } from '../../shared/ui/Icon'
 import { durationOptions, instanceTypes, type InstanceType } from './serviceData'
-import { servicesApi } from '../../shared/api/services'
-import { useAuth } from '../../shared/auth/AuthContext'
-import posthog, { isPostHogConfigured } from '../../posthog'
+import { servicesApi } from '@/api/services'
+import { useAuth } from '@/auth/AuthContext'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 type JcloudApplyFormProps = {
   onSubmit: () => void

@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
+import client from '@/api/client'
 import { useProfileOverview } from './useProfileOverview'
 
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }))
 const get = vi.mocked(client.get)
 afterEach(cleanup)
 beforeEach(() => get.mockReset())

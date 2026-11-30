@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { getAccessToken } from '../../shared/auth/tokenStorage'
+import { useAuth } from '@/auth/AuthContext'
+import { getAccessToken } from '@/auth/tokenStorage'
 import { ChatStore } from './ChatStore'
 
 const ChatContext = createContext<ChatStore | null>(null)

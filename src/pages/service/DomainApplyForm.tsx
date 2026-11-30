@@ -1,9 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
 import { Icon } from '../../shared/ui/Icon'
-import { servicesApi } from '../../shared/api/services'
-import { useAuth } from '../../shared/auth/AuthContext'
-import posthog, { isPostHogConfigured } from '../../posthog'
+import { servicesApi } from '@/api/services'
+import { useAuth } from '@/auth/AuthContext'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 import './domainAddressHelp.css'
 
 type DomainApplyFormProps = {

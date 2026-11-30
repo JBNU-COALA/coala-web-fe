@@ -1,28 +1,28 @@
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { Icon } from '../../shared/ui/Icon'
 import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
-import { usePageTransition } from '../../shared/ui/usePageTransition'
+import { usePageTransition } from '@/hooks/usePageTransition'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { RecruitRoleFields } from './RecruitRoleFields'
 import { buildRecruitPayload, type RecruitDraft } from './recruitDraft'
-import { mutationError } from '../../shared/api/mutationError'
+import { mutationError } from '@/api/mutationError'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { SearchField } from '../../shared/ui/SearchField'
 import { ListingControls } from '../../shared/ui/ListingControls'
 import { SelectControl } from '../../shared/ui/SelectControl'
-import { routes } from '../../shared/routes'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { isSameUserId } from '../../shared/auth/userIdentity'
-import { isAdminUser } from '../../shared/auth/adminAccess'
+import { routes } from '@/routes/paths'
+import { useAuth } from '@/auth/AuthContext'
+import { isSameUserId } from '@/auth/userIdentity'
+import { isAdminUser } from '@/auth/adminAccess'
 import {
   recruitsApi,
   type RecruitCategory,
   type RecruitFilterId,
   type RecruitItem,
   type RecruitApplication,
-} from '../../shared/api/recruits'
+} from '@/api/recruits'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
 import { useRecruitApplications } from './useRecruitApplications'
 import './recruit-workspace.css'
@@ -30,7 +30,7 @@ import { TechStackPicker } from '../../shared/ui/TechStackPicker'
 import { RecruitTagField } from './RecruitTagField'
 import { RecruitCard, type RecruitCardVariant } from './RecruitCard'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
-import posthog, { isPostHogConfigured } from '../../posthog'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 type RecruitPageProps = {
   onSelectRecruit: (id: string) => void

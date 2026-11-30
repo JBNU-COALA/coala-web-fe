@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import client from '../../../shared/api/client'
+import client from '@/api/client'
 import { createCtfApi, ctfFileUrl, ctfInstanceHref } from './api'
 import type { CtfInstance } from './types'
-vi.mock('../../../shared/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
 beforeEach(() => { vi.mocked(client.get).mockResolvedValue({ data: {} }); vi.mocked(client.post).mockResolvedValue({ data: {} }) })
 describe('Coala education API contracts', () => {
   it('uses the shared authenticated client and canonical backend path', async () => {

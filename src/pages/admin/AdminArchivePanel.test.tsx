@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { archiveApi, type ArchiveItem } from '../../shared/api/archive'
+import { archiveApi, type ArchiveItem } from '@/api/archive'
 import { AdminArchivePanel } from './AdminArchivePanel'
-vi.mock('../../shared/api/archive', () => ({ archiveApi: { getItems: vi.fn(), createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn() } }))
+vi.mock('@/api/archive', () => ({ archiveApi: { getItems: vi.fn(), createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn() } }))
 beforeEach(() => { vi.mocked(archiveApi.getItems).mockResolvedValue([]); vi.mocked(archiveApi.createItem).mockReset() })
 afterEach(cleanup)
 it('creates archive records from the admin workspace', async () => {

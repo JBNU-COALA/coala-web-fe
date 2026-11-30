@@ -1,1 +1,1 @@
-export { useApiResource as useCtfResource } from '../../../shared/hooks/useApiResource'
+export { useApiResource as useCtfResource } from '@/hooks/useApiResource'

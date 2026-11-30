@@ -1,10 +1,10 @@
 import './auth.css'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { authApi } from '../../shared/api/auth'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { authDestination } from '../../shared/auth/returnTo'
-import { getStoredUser } from '../../shared/auth/tokenStorage'
+import { authApi } from '@/api/auth'
+import { useAuth } from '@/auth/AuthContext'
+import { authDestination } from '@/auth/returnTo'
+import { getStoredUser } from '@/auth/tokenStorage'
 
 type VerificationLocationState = {
   email?: string

@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Icon } from '../ui/Icon'
-import { authApi } from '../api/auth'
-import { POLICY_VERSION } from '../legal/policies'
-import { SignupAgreements, type SignupConsent } from '../../pages/auth/SignupAgreements'
-import '../../pages/auth/auth.css'
+import { Icon } from '@/shared/ui/Icon'
+import { authApi } from '@/api/auth'
+import { POLICY_VERSION } from '@/components/legal/policies'
+import { SignupAgreements, type SignupConsent } from '@/pages/auth/SignupAgreements'
+import '@/pages/auth/auth.css'
 import './reconsent.css'
 
 function OptionalConsentHelp() {

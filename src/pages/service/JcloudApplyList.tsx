@@ -8,9 +8,9 @@ import {
   type ApplyStatus,
   type JcloudApplication,
 } from './serviceData'
-import { servicesApi } from '../../shared/api/services'
+import { servicesApi } from '@/api/services'
 import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
-import { useAuth } from '../../shared/auth/AuthContext'
+import { useAuth } from '@/auth/AuthContext'
 
 const statusFilters: { id: 'all' | ApplyStatus; label: string }[] = [
   { id: 'all', label: '전체' },

@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { siteApi, type SiteBanner } from '../../shared/api/site'
+import { siteApi, type SiteBanner } from '@/api/site'
 import { HomeCarousel } from './HomeCarousel'
 
-vi.mock('../../shared/api/site', () => ({ siteApi: { getBanners: vi.fn() } }))
+vi.mock('@/api/site', () => ({ siteApi: { getBanners: vi.fn() } }))
 const makeBanner = (id: number, values: Partial<SiteBanner> = {}): SiteBanner => ({
   id, title: `배너 ${id}`, description: '테스트 설명', eyebrow: 'COALA', imageUrl: '',
   targetPath: '/about', actionLabel: '자세히 보기', tone: 'green', sortOrder: id, enabled: true, ...values,

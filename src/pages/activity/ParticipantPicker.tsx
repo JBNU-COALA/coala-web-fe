@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
-import type { ActivityMemberOption, StudyMember } from '../../shared/activity'
-import { searchActivityMembers } from '../../shared/activityRepository'
+import type { ActivityMemberOption, StudyMember } from '@/utils/activity'
+import { searchActivityMembers } from '@/api/activityRepository'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { Icon } from '../../shared/ui/Icon'
 

@@ -1,8 +1,8 @@
 import { isAxiosError } from 'axios'
 import { useCallback, useState, type FormEvent } from 'react'
-import client from '../../shared/api/client'
-import { featureError } from '../../shared/api/featureError'
-import { useApiResource } from '../../shared/hooks/useApiResource'
+import client from '@/api/client'
+import { featureError } from '@/api/featureError'
+import { useApiResource } from '@/hooks/useApiResource'
 
 const base = '/api/education/jupyter/gpu'
 type GpuStatus = { available: boolean; tiers: { id: string; name: string }[] }

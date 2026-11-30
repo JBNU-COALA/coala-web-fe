@@ -23,14 +23,14 @@ import {
   type AdminReportStatus,
   type AdminUserRole,
   type AdminUserSanctionType,
-} from '../../shared/api/admin'
-import type { UserData } from '../../shared/api/auth'
-import type { BoardData } from '../../shared/api/boards'
-import type { InfoArticle, InfoArticlePayload, InfoFilterId } from '../../shared/api/info'
-import type { RecruitCategory, RecruitItem, RecruitPostPayload, RecruitStatus } from '../../shared/api/recruits'
-import type { ApplyStatus, InstanceApplication, MemberService } from '../../shared/api/services'
-import { isAdminUser } from '../../shared/auth/adminAccess'
-import { useAuth } from '../../shared/auth/AuthContext'
+} from '@/api/admin'
+import type { UserData } from '@/api/auth'
+import type { BoardData } from '@/api/boards'
+import type { InfoArticle, InfoArticlePayload, InfoFilterId } from '@/api/info'
+import type { RecruitCategory, RecruitItem, RecruitPostPayload, RecruitStatus } from '@/api/recruits'
+import type { ApplyStatus, InstanceApplication, MemberService } from '@/api/services'
+import { isAdminUser } from '@/auth/adminAccess'
+import { useAuth } from '@/auth/AuthContext'
 import { AdminEducationPanel } from './AdminEducationPanel'
 import { AdminEmploymentPanel } from './AdminEmploymentPanel'
 import { AdminArchivePanel } from './AdminArchivePanel'

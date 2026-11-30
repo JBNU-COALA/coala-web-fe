@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { notebookHref, useNotebookSession } from '../api/notebook'
-import { routes } from '../routes'
+import { notebookHref, useNotebookSession } from '@/api/notebook'
+import { routes } from '@/routes/paths'
 import { Icon } from './Icon'
 import { NotebookStopControl } from './NotebookStopControl'
 

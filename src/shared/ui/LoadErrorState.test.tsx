@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '@/auth/AuthContext'
 import { LoadErrorState } from './LoadErrorState'
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 afterEach(cleanup)
 
 it.each([false, true])('handles a resource failure with logged-in state %s', async (isLoggedIn) => {

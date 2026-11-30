@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { AxiosHeaders } from 'axios'
-import client from '../../shared/api/client'
-import { adminApi } from '../../shared/api/admin'
-import { siteApi, type SiteBannerPayload } from '../../shared/api/site'
-import { boardsApi } from '../../shared/api/boards'
-import { infoApi } from '../../shared/api/info'
-import { recruitsApi } from '../../shared/api/recruits'
-import { servicesApi } from '../../shared/api/services'
+import client from '@/api/client'
+import { adminApi } from '@/api/admin'
+import { siteApi, type SiteBannerPayload } from '@/api/site'
+import { boardsApi } from '@/api/boards'
+import { infoApi } from '@/api/info'
+import { recruitsApi } from '@/api/recruits'
+import { servicesApi } from '@/api/services'
 
 const response = <T,>(data: T) => ({ data, status: 200, statusText: 'OK', headers: {}, config: { headers: new AxiosHeaders() } })
 afterEach(() => vi.restoreAllMocks())

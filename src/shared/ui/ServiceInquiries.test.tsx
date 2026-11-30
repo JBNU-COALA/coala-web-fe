@@ -1,14 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { servicesApi, type ServiceInquiry } from '../api/services'
-import { useAuth } from '../auth/AuthContext'
+import { servicesApi, type ServiceInquiry } from '@/api/services'
+import { useAuth } from '@/auth/AuthContext'
 import { ServiceInquiries } from './ServiceInquiries'
 import { ServicePage } from '../../pages/service/ServicePage'
 import { DomainServicePanel } from '../../pages/service/DomainServicePanel'
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: vi.fn() }))
-vi.mock('../api/services', () => ({ servicesApi: {
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/api/services', () => ({ servicesApi: {
   getInquiries: vi.fn(), getDomainInquiries: vi.fn(), createInquiry: vi.fn(), createDomainInquiry: vi.fn(),
 } }))
 vi.mock('../../pages/service/JcloudApplyForm', () => ({ JcloudApplyForm: () => null }))

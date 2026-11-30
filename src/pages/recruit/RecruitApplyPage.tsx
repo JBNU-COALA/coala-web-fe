@@ -6,20 +6,20 @@ import MDEditor, { commands, type ICommand } from '@uiw/react-md-editor/nohighli
 import '@uiw/react-md-editor/markdown-editor.css'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { Icon } from '../../shared/ui/Icon'
-import { recruitsApi, type RecruitItem } from '../../shared/api/recruits'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { mutationError } from '../../shared/api/mutationError'
+import { recruitsApi, type RecruitItem } from '@/api/recruits'
+import { useAuth } from '@/auth/AuthContext'
+import { mutationError } from '@/api/mutationError'
 import { applicationStatusLabel, useRecruitApplications } from './useRecruitApplications'
 import './recruit-workspace.css'
-import { copyMarkdown, downloadMarkdown, toMarkdownFilename, type MarkdownCopyState } from '../../shared/markdown'
+import { copyMarkdown, downloadMarkdown, toMarkdownFilename, type MarkdownCopyState } from '@/utils/markdown'
 import {
   createMarkdownImageCommand,
   insertMarkdownBlockAtRange,
   readMarkdownImagesFromClipboard,
   readMarkdownImagesFromDrop,
-} from '../../shared/markdownImages'
-import { routes } from '../../shared/routes'
-import posthog, { isPostHogConfigured } from '../../posthog'
+} from '@/utils/markdownImages'
+import { routes } from '@/routes/paths'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 type RecruitApplicationDraft = {
   role: string

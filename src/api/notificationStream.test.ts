@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sseParser, subscribeNotifications } from './notificationStream'
-import { getAccessToken, getAuthSessionVersion } from '../auth/tokenStorage'
+import { getAccessToken, getAuthSessionVersion } from '@/auth/tokenStorage'
 vi.mock('./client', () => ({ apiBaseUrl: '', refreshAuthToken: vi.fn() }))
-vi.mock('../auth/tokenStorage', () => ({ getAccessToken: vi.fn(() => 'secret'), getRefreshToken: vi.fn(() => null), getAuthSessionVersion: vi.fn(() => 1) }))
+vi.mock('@/auth/tokenStorage', () => ({ getAccessToken: vi.fn(() => 'secret'), getRefreshToken: vi.fn(() => null), getAuthSessionVersion: vi.fn(() => 1) }))
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); vi.mocked(getAuthSessionVersion).mockReturnValue(1) })
 describe('notification SSE', () => {
   it('parses split LF/CRLF frames and ignores comments', () => {

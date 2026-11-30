@@ -1,22 +1,22 @@
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { LoadErrorState } from '../../shared/ui/LoadErrorState'
 import { buildRecruitPayload, itemToDraft, type RecruitDraft } from './recruitDraft'
-import { mutationError } from '../../shared/api/mutationError'
+import { mutationError } from '@/api/mutationError'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   recruitsApi,
   type RecruitComment,
   type RecruitItem,
-} from '../../shared/api/recruits'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { isSameUserId } from '../../shared/auth/userIdentity'
-import { isAdminUser } from '../../shared/auth/adminAccess'
+} from '@/api/recruits'
+import { useAuth } from '@/auth/AuthContext'
+import { isSameUserId } from '@/auth/userIdentity'
+import { isAdminUser } from '@/auth/adminAccess'
 import { Icon } from '../../shared/ui/Icon'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { StudyConnections } from '../../shared/ui/StudyConnections'
 import { RecruitParticipants } from './RecruitParticipants'
-import { routes } from '../../shared/routes'
+import { routes } from '@/routes/paths'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
 import './recruit-workspace.css'
 import { RecruitEditForm } from './RecruitEditForm'

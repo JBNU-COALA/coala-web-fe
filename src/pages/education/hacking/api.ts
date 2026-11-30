@@ -1,5 +1,5 @@
-import client, { resolveApiAssetUrl } from '../../../shared/api/client'
-import { featureError } from '../../../shared/api/featureError'
+import client, { resolveApiAssetUrl } from '@/api/client'
+import { featureError } from '@/api/featureError'
 import type { CtfChallenge, CtfChallengeDetail, CtfInstance, CtfScore, CtfTrack } from './types'
 
 export class CtfApiError extends Error {

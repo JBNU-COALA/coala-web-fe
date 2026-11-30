@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App'
 
 const auth = vi.hoisted(() => ({ isLoggedIn: false, user: null as null | { id: number; verified: boolean }, logout: vi.fn() }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => auth }))
 vi.mock('../auth/AuthPage', () => ({ AuthPage: () => { const location = useLocation(); return <div>Login destination: {location.state?.from?.pathname}</div> } }))
 vi.mock('../home/HomePage', () => ({ HomePage: () => <div>Member portal content</div> }))
-vi.mock('../../shared/api/notifications', () => ({ notificationsApi: { getUnreadCount: vi.fn().mockResolvedValue({ count: 0 }) } }))
+vi.mock('@/api/notifications', () => ({ notificationsApi: { getUnreadCount: vi.fn().mockResolvedValue({ count: 0 }) } }))
 afterEach(() => { cleanup(); auth.isLoggedIn = false; auth.user = null })
 
 describe('public landing and member portal', () => {

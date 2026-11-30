@@ -5,12 +5,12 @@ import App from '../App'
 
 // Contract fixtures are test-only and are never imported by the application.
 const mock = vi.hoisted(() => ({ get: vi.fn(), updateUser: vi.fn(), logout: vi.fn(), loggedIn: true }))
-vi.mock('../shared/auth/AuthContext', () => ({ useAuth: () => ({
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({
   isLoggedIn: mock.loggedIn, user: mock.loggedIn ? { id: 7, name: '레이아웃 테스트', email: 'layout@example.invalid', role: 'SUPER_ADMIN', verified: true, grade: 3, academicStatus: 'ENROLLED', department: '컴퓨터인공지능학부' } : null,
   updateUser: mock.updateUser, logout: mock.logout,
 }) }))
-vi.mock('../shared/api/client', async (original) => ({
-  ...await original<typeof import('../shared/api/client')>(),
+vi.mock('@/api/client', async (original) => ({
+  ...await original<typeof import('@/api/client')>(),
   default: { get: mock.get, post: vi.fn().mockRejectedValue(new Error('Writes disabled in layout tests')), patch: vi.fn().mockRejectedValue(new Error('Writes disabled in layout tests')), delete: vi.fn().mockRejectedValue(new Error('Writes disabled in layout tests')) },
 }))
 

@@ -1,6 +1,6 @@
 import { AdminDetail } from './AdminDetail'
 import { useState, type FormEvent } from 'react'
-import { adminApi, type AdminInquiryStatus, type AdminServiceInquiry } from '../../shared/api/admin'
+import { adminApi, type AdminInquiryStatus, type AdminServiceInquiry } from '@/api/admin'
 import { AdminField as Field, AdminLoadState } from './AdminFields'
 import { useAdminResource } from './useAdminResource'
 

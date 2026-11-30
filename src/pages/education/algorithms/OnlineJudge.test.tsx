@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuth } from '../../../shared/auth/AuthContext'
-import type { UserData } from '../../../shared/api/auth'
+import { useAuth } from '@/auth/AuthContext'
+import type { UserData } from '@/api/auth'
 import { AlgorithmsPage } from './OnlineJudge'
 import { judgeApi } from './api'
 
 vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
-vi.mock('../../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: '1001', title: '두 수의 합', statement: '두 정수를 더하세요.', samples: [{ input: '2 3', output: '5' }], timeLimitMs: 2000, memoryLimitMb: 128, languages: ['python', 'cpp17'] }
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn() })
 function chooseLanguage(label: string) {

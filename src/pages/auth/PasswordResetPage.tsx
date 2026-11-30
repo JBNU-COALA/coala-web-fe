@@ -2,7 +2,7 @@ import './auth.css'
 import { AuthForm } from './AuthForm'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { authApi } from '../../shared/api/auth'
+import { authApi } from '@/api/auth'
 import safetyLock from '../../assets/safety_lock.mp4'
 
 type PasswordResetLocationState = {

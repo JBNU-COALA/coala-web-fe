@@ -1,7 +1,7 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import client from '../../shared/api/client'
-import { featureError } from '../../shared/api/featureError'
-import { useApiResource } from '../../shared/hooks/useApiResource'
+import client from '@/api/client'
+import { featureError } from '@/api/featureError'
+import { useApiResource } from '@/hooks/useApiResource'
 import { AdminField, AdminLoadState } from './AdminFields'
 
 type Sanction = { id: number; type: string; reason: string; startAt: string; endAt: string | null; active: boolean; canRevoke: boolean }

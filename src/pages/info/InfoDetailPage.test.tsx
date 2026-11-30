@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfoDetailPage } from './InfoDetailPage'
-import { infoApi, type InfoArticle } from '../../shared/api/info'
+import { infoApi, type InfoArticle } from '@/api/info'
 
-vi.mock('../../shared/api/info', () => ({ infoApi: { getArticle: vi.fn(), likeArticle: vi.fn(), bookmarkArticle: vi.fn(), deleteArticle: vi.fn() } }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true, user: { id: 1, role: 'USER' } }) }))
+vi.mock('@/api/info', () => ({ infoApi: { getArticle: vi.fn(), likeArticle: vi.fn(), bookmarkArticle: vi.fn(), deleteArticle: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true, user: { id: 1, role: 'USER' } }) }))
 vi.mock('@uiw/react-md-editor/nohighlight', () => ({ default: { Markdown: ({ source }: { source: string }) => <div>{source}</div> } }))
 
 const article = (id = 1): InfoArticle => ({ id, title: `Article ${id}`, filter: 'news', tag: 'test', meta: '', source: 'Author', sourceName: 'Author', sourceDate: '2026-09-26', authorId: 1, content: `Content ${id}`, imageUrl: '', viewCount: 1, bookmarkCount: 0, likeCount: 3, likedByMe: true })

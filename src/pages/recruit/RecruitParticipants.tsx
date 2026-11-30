@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { recruitsApi, type RecruitApplication } from '../../shared/api/recruits'
+import { recruitsApi, type RecruitApplication } from '@/api/recruits'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 

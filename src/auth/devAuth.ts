@@ -1,4 +1,4 @@
-import type { UserData } from '../api/auth'
+import type { UserData } from '@/api/auth'
 
 const sessionKey = 'coala.local-preview-session'
 

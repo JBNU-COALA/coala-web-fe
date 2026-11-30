@@ -1,6 +1,6 @@
 ﻿// Compatibility entry point. Only shared/analytics/analytics.ts initializes PostHog.
-import { analyticsConfigured, track } from './shared/analytics/analytics'
-import { analyticsRoute } from './shared/analytics/policy'
+import { analyticsConfigured, track } from './analytics/analytics'
+import { analyticsRoute } from './analytics/policy'
 export const isPostHogConfigured = analyticsConfigured
 const capturedByApi = new Set(['post_published', 'recruitment_published', 'recruitment_application_submitted', 'archive_item_created', 'domain_application_submitted', 'jcloud_application_submitted'])
 export default {

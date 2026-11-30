@@ -2,11 +2,11 @@
 import { StrictMode } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { moderationApi } from '../../shared/api/moderation'
-import { postsApi, type PostDetail } from '../../shared/api/posts'
-import { boardsApi, type BoardData } from '../../shared/api/boards'
-import { infoApi, type InfoArticle } from '../../shared/api/info'
-import { attachmentsApi } from '../../shared/api/attachments'
+import { moderationApi } from '@/api/moderation'
+import { postsApi, type PostDetail } from '@/api/posts'
+import { boardsApi, type BoardData } from '@/api/boards'
+import { infoApi, type InfoArticle } from '@/api/info'
+import { attachmentsApi } from '@/api/attachments'
 import { PostDetailPage } from './PostDetailPage'
 import { PostWriterPage } from './PostWriterPage'
 
@@ -14,18 +14,18 @@ const auth = vi.hoisted(() => ({
   isLoggedIn: true,
   user: { id: 1, name: 'Author', nickname: 'Writer', role: 'USER' },
 }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('../../shared/api/posts', () => ({ postsApi: {
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => auth }))
+vi.mock('@/api/posts', () => ({ postsApi: {
   getPostDetail: vi.fn(), getComments: vi.fn(), createPost: vi.fn(), updatePost: vi.fn(),
   deletePost: vi.fn(), createComment: vi.fn(), createReply: vi.fn(),
   updateComment: vi.fn(), deleteComment: vi.fn(), likePost: vi.fn(),
 } }))
-vi.mock('../../shared/api/moderation', () => ({ moderationApi: { report: vi.fn() } }))
-vi.mock('../../shared/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
-vi.mock('../../shared/api/info', () => ({ infoApi: {
+vi.mock('@/api/moderation', () => ({ moderationApi: { report: vi.fn() } }))
+vi.mock('@/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
+vi.mock('@/api/info', () => ({ infoApi: {
   getArticle: vi.fn(), createArticle: vi.fn(), updateArticle: vi.fn(),
 } }))
-vi.mock('../../shared/api/attachments', () => ({ attachmentsApi: { uploadImage: vi.fn() } }))
+vi.mock('@/api/attachments', () => ({ attachmentsApi: { uploadImage: vi.fn() } }))
 
 function deferred<T>() {
   let resolve!: (value: T) => void

@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuth } from '../auth/AuthContext'
-import type { UserData } from '../api/auth'
+import { useAuth } from '@/auth/AuthContext'
+import type { UserData } from '@/api/auth'
 import { ServiceWorkspace } from './ServiceWorkspace'
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('./ServiceInquiries', () => ({ ServiceInquiries: ({ kind }: { kind: string }) => <p>문의 {kind}</p> }))
 
 function Harness({ kind = 'instances' }: { kind?: 'instances' | 'domains' }) {

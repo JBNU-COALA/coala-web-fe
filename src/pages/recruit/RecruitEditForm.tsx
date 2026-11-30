@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import type { RecruitCategory, RecruitStatus } from '../../shared/api/recruits'
+import type { RecruitCategory, RecruitStatus } from '@/api/recruits'
 import { Icon } from '../../shared/ui/Icon'
 import { SelectControl, type SelectControlOption } from '../../shared/ui/SelectControl'
 import { RecruitTagField } from './RecruitTagField'

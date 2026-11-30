@@ -2,10 +2,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { QnaBoardPage } from './QnaBoardPage'
-import { boardsApi } from '../../shared/api/boards'
+import { boardsApi } from '@/api/boards'
 
-vi.mock('../../shared/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true }) }))
+vi.mock('@/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true }) }))
 afterEach(cleanup)
 
 it('distinguishes failed loading from an unconfigured board and retries', async () => {

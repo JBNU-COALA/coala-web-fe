@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import client from '../../shared/api/client'
-import { recruitsApi, type RecruitItem } from '../../shared/api/recruits'
-import { useAuth } from '../../shared/auth/AuthContext'
+import client from '@/api/client'
+import { recruitsApi, type RecruitItem } from '@/api/recruits'
+import { useAuth } from '@/auth/AuthContext'
 
 export function useRecruitBookmarks() {
   const { user, isLoggedIn } = useAuth()

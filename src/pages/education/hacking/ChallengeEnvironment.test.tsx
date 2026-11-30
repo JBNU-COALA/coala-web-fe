@@ -5,7 +5,7 @@ import { ChallengeEnvironment } from './ChallengeEnvironment'
 import { createCtfApi } from './api'
 import type { CtfChallengeDetail, CtfInstance } from './types'
 
-vi.mock('../../../shared/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: false, user: null }) }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: false, user: null }) }))
 
 const challenge: CtfChallengeDetail = { id: 'web-one', title: '웹 문제', category: 'web', difficulty: 'easy', points: 30, type: 'dynamic', solved: false, description: '설명', author: 'COALA', hints: [], solve_count: 0, files: [], instance: { required: true, kind: 'http', port: 8080, ttl_minutes: 30 } }
 const instance: CtfInstance = { id: 'one', challenge_id: 'web-one', kind: 'http', host: '', port: 8080, url: null, connection_url: `/ctf/container/ctf-${'a'.repeat(32)}.${'b'.repeat(64)}/`, expires_at: new Date(Date.now() + 1800000).toISOString(), dry_run: false }

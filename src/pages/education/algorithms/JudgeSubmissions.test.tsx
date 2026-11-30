@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuth } from '../../../shared/auth/AuthContext'
-import type { UserData } from '../../../shared/api/auth'
+import { useAuth } from '@/auth/AuthContext'
+import type { UserData } from '@/api/auth'
 import { judgeApi, type JudgeSubmission } from './api'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 
-vi.mock('../../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('./api', async (original) => ({ ...await original<typeof import('./api')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submissions: vi.fn() } }))
 
 const row = (id: string, verdict: string, values: Partial<JudgeSubmission> = {}): JudgeSubmission => ({

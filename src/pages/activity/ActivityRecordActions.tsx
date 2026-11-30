@@ -1,9 +1,9 @@
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { StudyRecord } from '../../shared/activity'
-import { deleteActivityRecord } from '../../shared/activityRepository'
-import { routes } from '../../shared/routes'
+import type { StudyRecord } from '@/utils/activity'
+import { deleteActivityRecord } from '@/api/activityRepository'
+import { routes } from '@/routes/paths'
 
 export function ActivityRecordActions({ record, search, back }: {
   record: StudyRecord

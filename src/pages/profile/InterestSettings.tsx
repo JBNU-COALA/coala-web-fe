@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import client from '../../shared/api/client'
-import { featureError } from '../../shared/api/featureError'
+import client from '@/api/client'
+import { featureError } from '@/api/featureError'
 import './interest-settings.css'
 
 type Settings = { enabled: boolean; keywords: string[]; categories: string[]; includeLab: boolean }

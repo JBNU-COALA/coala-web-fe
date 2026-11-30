@@ -1,8 +1,8 @@
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
-import client from '../../shared/api/client'
-import type { ActivityPhoto } from '../../shared/activity'
-import { prepareMarkdownImageFile } from '../../shared/markdownImages'
+import client from '@/api/client'
+import type { ActivityPhoto } from '@/utils/activity'
+import { prepareMarkdownImageFile } from '@/utils/markdownImages'
 import { Icon } from '../../shared/ui/Icon'
 
 export function ActivityPhotoPreview({ photo, link = false }: { photo: ActivityPhoto; link?: boolean }) {

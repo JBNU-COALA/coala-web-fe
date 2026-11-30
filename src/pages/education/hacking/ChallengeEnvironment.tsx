@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PracticeAccessLink } from '../PracticeAccessLink'
-import { routes } from '../../../shared/routes'
+import { routes } from '@/routes/paths'
 import { Icon } from '../../../shared/ui/Icon'
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 import type { CtfWorkspace } from './HackingPage'

@@ -1,12 +1,12 @@
 import { AdminSearch } from './AdminSearch'
 import { AdminDetail } from './AdminDetail'
 import { useState, type FormEvent } from 'react'
-import { adminApi, type AdminServicePayload } from '../../shared/api/admin'
-import type { MemberService } from '../../shared/api/services'
+import { adminApi, type AdminServicePayload } from '@/api/admin'
+import type { MemberService } from '@/api/services'
 import { Icon } from '../../shared/ui/Icon'
 import { AdminField as Field } from './AdminFields'
 import { isHttpUrl, isImageUrl } from './adminValidation'
-import { attachmentsApi } from '../../shared/api/attachments'
+import { attachmentsApi } from '@/api/attachments'
 
 function serviceDraft(service?: MemberService): AdminServicePayload {
   return {

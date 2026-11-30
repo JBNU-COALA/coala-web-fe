@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { routes } from '../../shared/routes'
+import { routes } from '@/routes/paths'
 import { Icon } from '../../shared/ui/Icon'
 import type { ProfileOverview } from './profileOverview'
 

@@ -1,4 +1,4 @@
-import { ConfirmDialog } from '../ui/ConfirmDialog'
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { policies, POLICY_NOTICE, type PolicyId } from './policies'
 import './policies.css'
 

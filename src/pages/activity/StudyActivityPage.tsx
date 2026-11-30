@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import '@uiw/react-markdown-preview/markdown.css'
 import { Icon } from '../../shared/ui/Icon'
-import { routes } from '../../shared/routes'
+import { routes } from '@/routes/paths'
 import {
   activityToday,
   mondayOf,
@@ -15,24 +15,24 @@ import {
   parseDate,
   type ActivityData,
   type StudyRecord
-} from '../../shared/activity'
+} from '@/utils/activity'
 import {
   loadActivityData,
   loadActivityEditorData,
   saveActivityRecord
-} from '../../shared/activityRepository'
-import { RequireAuth } from '../../shared/auth/RequireAuth'
+} from '@/api/activityRepository'
+import { RequireAuth } from '@/auth/RequireAuth'
 import { AttendanceList } from './AttendanceList'
 import { ActivityCalendar } from './ActivityCalendar'
 import { RecordEditor } from './RecordEditor'
-import { prepareMarkdownForDisplay, rewriteMarkdownImageUrls } from '../../shared/markdown'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import { prepareMarkdownForDisplay, rewriteMarkdownImageUrls } from '@/utils/markdown'
+import { resolveApiAssetUrl } from '@/api/client'
 import './activity.css'
 import { PageFrame } from '../../shared/ui/PageFrame'
 import { ActivityControls } from './ActivityControls'
 import { AttendanceCard } from './AttendanceCard'
 import { ActivityRecordActions } from './ActivityRecordActions'
-import { useAuth } from '../../shared/auth/AuthContext'
+import { useAuth } from '@/auth/AuthContext'
 
 const root = routes.community.activity
 const formattedDate = (value: string) =>

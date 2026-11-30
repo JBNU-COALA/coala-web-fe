@@ -1,4 +1,4 @@
-import type { AdminActionLog } from '../../shared/api/admin'
+import type { AdminActionLog } from '@/api/admin'
 
 
 export type { AdminDestination } from './adminSections'

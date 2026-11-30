@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ServiceGallery } from './ServiceGallery'
 
-vi.mock('../../shared/api/client', () => ({ resolveApiAssetUrl: (url: string) => url }))
+vi.mock('@/api/client', () => ({ resolveApiAssetUrl: (url: string) => url }))
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 it('cycles through images in both directions and synchronizes thumbnails', () => {

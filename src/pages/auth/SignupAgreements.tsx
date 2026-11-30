@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
-import { PolicyDialog } from '../../shared/legal/PolicyDialog'
-import type { PolicyId } from '../../shared/legal/policies'
+import { PolicyDialog } from '@/components/legal/PolicyDialog'
+import type { PolicyId } from '@/components/legal/policies'
 
 export type SignupConsent = { terms: boolean; required: boolean; optional: boolean }
 export function SignupAgreements({ value, onChange, disabled = false, optionalHelp }: { value: SignupConsent; onChange: (value: SignupConsent) => void; disabled?: boolean; optionalHelp?: ReactNode }) {

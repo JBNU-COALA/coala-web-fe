@@ -1,4 +1,4 @@
-import { routes } from '../../shared/routes'
+import { routes } from '@/routes/paths'
 import type { IconName } from '../../shared/ui/Icon'
 
 // Only navigation belongs here; labels, counts and content come from the catalog API.

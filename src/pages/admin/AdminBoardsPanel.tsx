@@ -1,8 +1,8 @@
 import { AdminSearch } from './AdminSearch'
 import { AdminDetail } from './AdminDetail'
 import { useState, type FormEvent } from 'react'
-import { adminApi } from '../../shared/api/admin'
-import type { BoardCategoryKey, BoardData, BoardType } from '../../shared/api/boards'
+import { adminApi } from '@/api/admin'
+import type { BoardCategoryKey, BoardData, BoardType } from '@/api/boards'
 import { Icon } from '../../shared/ui/Icon'
 import { AdminField as Field } from './AdminFields'
 

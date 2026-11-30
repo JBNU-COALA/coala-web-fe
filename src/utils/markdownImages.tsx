@@ -1,6 +1,6 @@
 import type { ClipboardEvent, DragEvent } from 'react'
 import type { ICommand } from '@uiw/react-md-editor/nohighlight'
-import { Icon } from './ui/Icon'
+import { Icon } from '@/shared/ui/Icon'
 
 const MARKDOWN_IMAGE_MAX_SOURCE_SIZE = 10 * 1024 * 1024
 const MARKDOWN_IMAGE_UPLOAD_TARGET_SIZE = 900 * 1024

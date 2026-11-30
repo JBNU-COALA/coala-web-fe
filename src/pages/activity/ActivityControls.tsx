@@ -1,7 +1,7 @@
 import { ListingControls } from '../../shared/ui/ListingControls'
 import { Icon } from '../../shared/ui/Icon'
 import { SelectControl } from '../../shared/ui/SelectControl'
-import { parseDate, shiftDate, type StudyGroup } from '../../shared/activity'
+import { parseDate, shiftDate, type StudyGroup } from '@/utils/activity'
 
 type ActivityControlsProps = {
   groups: StudyGroup[]

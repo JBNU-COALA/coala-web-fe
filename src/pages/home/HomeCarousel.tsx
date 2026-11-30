@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { siteApi, type SiteBanner } from '../../shared/api/site'
-import { routes } from '../../shared/routes'
+import { siteApi, type SiteBanner } from '@/api/site'
+import { routes } from '@/routes/paths'
 import { Icon } from '../../shared/ui/Icon'
 import { SafeImage } from '../../shared/ui/SafeImage'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import { resolveApiAssetUrl } from '@/api/client'
 import './HomeCarousel.css'
 
 export function HomeCarousel() {

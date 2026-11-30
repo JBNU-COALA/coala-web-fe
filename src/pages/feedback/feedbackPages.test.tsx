@@ -1,17 +1,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { feedbackApi, type FeedbackDetail, type FeedbackSummary } from '../../shared/api/feedback'
+import { feedbackApi, type FeedbackDetail, type FeedbackSummary } from '@/api/feedback'
 import { FeedbackListPage } from './FeedbackListPage'
 import { FeedbackDetailPage } from './FeedbackDetailPage'
 import { replaceDraftImages } from './feedbackDraft'
 
 const auth = vi.hoisted(() => ({ verified: true }))
-vi.mock('../../shared/auth/AuthContext', () => ({
+vi.mock('@/auth/AuthContext', () => ({
   useAuth: () => ({ isLoggedIn: true, user: { id: 7, name: '최홍석', email: 'me@example.invalid', verified: auth.verified } }),
 }))
-vi.mock('../../shared/api/feedback', async (original) => ({
-  ...await original<typeof import('../../shared/api/feedback')>(),
+vi.mock('@/api/feedback', async (original) => ({
+  ...await original<typeof import('@/api/feedback')>(),
   feedbackApi: { list: vi.fn(), get: vi.fn(), create: vi.fn(), upload: vi.fn() },
 }))
 vi.mock('./FeedbackAttachment', () => ({ FeedbackAttachment: ({ file }: { file: { originalName: string } }) => <span data-testid="private-file">{file.originalName}</span> }))

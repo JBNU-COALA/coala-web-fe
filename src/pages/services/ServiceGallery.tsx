@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SafeImage } from '../../shared/ui/SafeImage'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import { resolveApiAssetUrl } from '@/api/client'
 import { Icon } from '../../shared/ui/Icon'
 
 export function ServiceGallery({ title, images }: { title: string; images: string[] }) {

@@ -1,7 +1,7 @@
-import { resolveApiAssetUrl } from '../../shared/api/client'
-import type { InfoArticle } from '../../shared/api/info'
-import type { PostListItem } from '../../shared/api/posts'
-import { extractFirstContentImage, toPlainContentPreview } from '../../shared/contentPreview'
+import { resolveApiAssetUrl } from '@/api/client'
+import type { InfoArticle } from '@/api/info'
+import type { PostListItem } from '@/api/posts'
+import { extractFirstContentImage, toPlainContentPreview } from '@/utils/contentPreview'
 
 export const infoCategoryLabel: Record<InfoArticle['filter'], string> = {
   news: '소식',

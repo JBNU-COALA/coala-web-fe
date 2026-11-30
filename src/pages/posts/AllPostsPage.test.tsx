@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AllPostsPage } from './AllPostsPage'
-import { boardsApi } from '../../shared/api/boards'
-import { postsApi, type PostListItem } from '../../shared/api/posts'
+import { boardsApi } from '@/api/boards'
+import { postsApi, type PostListItem } from '@/api/posts'
 
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true, user: { id: 1, role: 'USER' } }) }))
-vi.mock('../../shared/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
-vi.mock('../../shared/api/posts', () => ({ postsApi: { getPosts: vi.fn(), likePost: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ isLoggedIn: true, user: { id: 1, role: 'USER' } }) }))
+vi.mock('@/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
+vi.mock('@/api/posts', () => ({ postsApi: { getPosts: vi.fn(), likePost: vi.fn() } }))
 const post = (id: number, boardId: number, title: string): PostListItem => ({
   postId: id, boardId, title, content: '함께 나누는 개발 이야기', userId: 2, authorName: '코알라',
   viewCount: 5, commentCount: 2, likeCount: id, createdAt: `2026-11-${id + 10}`, updatedAt: '',

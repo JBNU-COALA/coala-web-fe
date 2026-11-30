@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { siteApi, type SiteAboutContent } from '../../shared/api/site'
-import { isAdminUser } from '../../shared/auth/adminAccess'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { routes } from '../../shared/routes'
+import { siteApi, type SiteAboutContent } from '@/api/site'
+import { isAdminUser } from '@/auth/adminAccess'
+import { useAuth } from '@/auth/AuthContext'
+import { routes } from '@/routes/paths'
 import { Icon, type IconName } from '../../shared/ui/Icon'
 import './about.css'
 

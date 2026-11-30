@@ -1,4 +1,4 @@
-import type { RecruitItem } from '../../shared/api/recruits'
+import type { RecruitItem } from '@/api/recruits'
 import { TechLogo } from '../../shared/ui/TechLogo'
 
 const EMPTY_VALUES = new Set(['', '없음', '-', '미정'])

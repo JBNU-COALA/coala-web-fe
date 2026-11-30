@@ -5,8 +5,8 @@ import { AuthPage } from './AuthPage'
 import { EmailVerificationPage } from './EmailVerificationPage'
 
 const { login, confirm } = vi.hoisted(() => ({ login: vi.fn(), confirm: vi.fn() }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ login, isLoggedIn: false, user: null }) }))
-vi.mock('../../shared/api/auth', () => ({ authApi: { confirmEmailVerification: confirm } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ login, isLoggedIn: false, user: null }) }))
+vi.mock('@/api/auth', () => ({ authApi: { confirmEmailVerification: confirm } }))
 
 function Destination() {
   const { pathname, search, hash } = useLocation()

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
+import client from '@/api/client'
 import { AdminSanctionsPanel } from './AdminSanctionsPanel'
 beforeEach(() => { vi.spyOn(client, 'get').mockResolvedValue({ data: [{ id: 4, type: 'POST_RESTRICTED', reason: '기존 제재 사유', startAt: '2026-11-27T10:00:00', endAt: null, active: true, canRevoke: true }] }); vi.spyOn(client, 'post').mockResolvedValue({}) })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })

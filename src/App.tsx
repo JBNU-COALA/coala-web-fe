@@ -1,4 +1,4 @@
-import { subscribeNotifications } from './shared/api/notificationStream'
+import { subscribeNotifications } from './api/notificationStream'
 import { lazy, Suspense, type FocusEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -10,20 +10,20 @@ import {
   type AppRoute,
 } from './navigation/navigationData'
 import { Icon } from './shared/ui/Icon'
-import { usePageTransition } from './shared/ui/usePageTransition'
+import { usePageTransition } from './hooks/usePageTransition'
 import { CharacterAvatar } from './shared/ui/CharacterAvatar'
-import { useAuth } from './shared/auth/AuthContext'
-import { RequireAuth } from './shared/auth/RequireAuth'
-import { authDestination, authReturnTo } from './shared/auth/returnTo'
-import { isAdminUser } from './shared/auth/adminAccess'
-import { notificationsApi, type NotificationItem } from './shared/api/notifications'
-import { routes } from './shared/routes'
-import { useRequestScope } from './useRequestScope'
+import { useAuth } from './auth/AuthContext'
+import { RequireAuth } from './auth/RequireAuth'
+import { authDestination, authReturnTo } from './auth/returnTo'
+import { isAdminUser } from './auth/adminAccess'
+import { notificationsApi, type NotificationItem } from './api/notifications'
+import { routes } from './routes/paths'
+import { useRequestScope } from './hooks/useRequestScope'
 import {
   makePostRouteKey,
   parsePostRouteKey,
   parseRouteId,
-} from './shared/communityBoards'
+} from './utils/communityBoards'
 import './pages/home/home.css'
 import './styles/coala-system.css'
 import './styles/page-frame.css'

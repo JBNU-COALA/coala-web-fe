@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import client from '../../shared/api/client'
+import client from '@/api/client'
 import type { ProfileOverview } from './profileOverview'
 
 export function useProfileOverview(userId: string, viewerId?: number | string) {

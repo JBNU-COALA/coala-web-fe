@@ -1,7 +1,7 @@
 import axios from 'axios'
-import { chatApi, mergeMessages, type ChatMessage, type ChatPresence, type ChatRoom } from '../../shared/api/chat'
-import { apiBaseUrl, refreshAuthToken } from '../../shared/api/client'
-import { AUTH_SESSION_EVENT, getAccessToken, getRefreshToken } from '../../shared/auth/tokenStorage'
+import { chatApi, mergeMessages, type ChatMessage, type ChatPresence, type ChatRoom } from '@/api/chat'
+import { apiBaseUrl, refreshAuthToken } from '@/api/client'
+import { AUTH_SESSION_EVENT, getAccessToken, getRefreshToken } from '@/auth/tokenStorage'
 
 export type ChatConnectionState = 'connecting' | 'live' | 'unstable' | 'error'
 export type ChatState = { typing: Record<string, number[]>; rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; connectionState: ChatConnectionState; error: string; loading: boolean }

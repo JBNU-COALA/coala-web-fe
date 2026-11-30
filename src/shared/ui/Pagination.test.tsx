@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Pagination } from './Pagination'
-import { usePagination } from './usePagination'
+import { usePagination } from '@/hooks/usePagination'
 import { SafeImage } from './SafeImage'
 
 describe('listing pagination', () => {

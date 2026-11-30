@@ -6,7 +6,7 @@ import { infoApi } from './info'
 import type { PostListItem } from './posts'
 import { recruitsApi } from './recruits'
 import type { SiteBanner, SiteBannerPayload } from './site'
-import type { StudyGroup, StudyRecord } from '../activity'
+import type { StudyGroup, StudyRecord } from '@/utils/activity'
 import {
   servicesApi,
   type MemberService,

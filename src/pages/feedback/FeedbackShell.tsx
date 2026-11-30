@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useAuth } from '../../shared/auth/AuthContext'
+import { useAuth } from '@/auth/AuthContext'
 import { CommunityBanner } from '../community/CommunityBanner'
 import { PracticeAccessLink } from '../education/PracticeAccessLink'
 import { FEEDBACK_BANNER } from './feedbackModel'

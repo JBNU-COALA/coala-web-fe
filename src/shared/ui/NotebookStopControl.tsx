@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import client from '../api/client'
-import { featureError } from '../api/featureError'
-import { notifyNotebookChanged, type NotebookSession } from '../api/notebook'
+import client from '@/api/client'
+import { featureError } from '@/api/featureError'
+import { notifyNotebookChanged, type NotebookSession } from '@/api/notebook'
 import { ConfirmDialog } from './ConfirmDialog'
 
 export function NotebookStopControl({ state, className, onStop }: {

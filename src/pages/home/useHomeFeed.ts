@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { boardsApi } from '../../shared/api/boards'
-import { infoApi, type InfoArticle } from '../../shared/api/info'
-import { postsApi, type PostListItem } from '../../shared/api/posts'
-import { recruitsApi, type RecruitItem } from '../../shared/api/recruits'
-import { servicesApi, type MemberService } from '../../shared/api/services'
-import { isCommunityBoard } from '../../shared/communityBoards'
+import { boardsApi } from '@/api/boards'
+import { infoApi, type InfoArticle } from '@/api/info'
+import { postsApi, type PostListItem } from '@/api/posts'
+import { recruitsApi, type RecruitItem } from '@/api/recruits'
+import { servicesApi, type MemberService } from '@/api/services'
+import { isCommunityBoard } from '@/utils/communityBoards'
 
 export type HomeFeed = {
   articles: InfoArticle[]

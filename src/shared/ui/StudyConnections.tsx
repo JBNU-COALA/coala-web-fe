@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom'
 import {
   loadActivityGroups,
   createActivityGroup
-} from '../activityRepository'
-import { useAuth } from '../auth/AuthContext'
-import type { StudyGroup } from '../activity'
-import { routes } from '../routes'
+} from '@/api/activityRepository'
+import { useAuth } from '@/auth/AuthContext'
+import type { StudyGroup } from '@/utils/activity'
+import { routes } from '@/routes/paths'
 import { Icon } from './Icon'
 import './studyConnections.css'
 import { LoadingSkeleton } from './LoadingSkeleton'

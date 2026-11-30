@@ -1,5 +1,5 @@
 import './LoadErrorState.css'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '@/auth/AuthContext'
 import { LoginRequiredState } from './LoginRequiredState'
 
 type LoadErrorStateProps = {

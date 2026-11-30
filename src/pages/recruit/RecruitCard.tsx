@@ -1,5 +1,5 @@
-import type { RecruitApplication, RecruitItem } from '../../shared/api/recruits'
-import { extractFirstContentImage, toPlainContentPreview } from '../../shared/contentPreview'
+import type { RecruitApplication, RecruitItem } from '@/api/recruits'
+import { extractFirstContentImage, toPlainContentPreview } from '@/utils/contentPreview'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { Icon } from '../../shared/ui/Icon'
 import { RecruitCapacityGauge } from './RecruitCapacityGauge'

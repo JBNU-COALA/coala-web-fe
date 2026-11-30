@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { authReturnTo } from '../../shared/auth/returnTo'
-import type { UserData } from '../../shared/api/auth'
+import client from '@/api/client'
+import { useAuth } from '@/auth/AuthContext'
+import { authReturnTo } from '@/auth/returnTo'
+import type { UserData } from '@/api/auth'
 import { EducationPage } from './EducationPage'
 import { headerSubNavItems } from '../../navigation/navigationData'
 
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: 'web-cors', title: 'CORS Misconfig', category: 'web', difficulty: 'easy', points: 100, type: 'dynamic', solved: false }
 const lesson = { id: 'w01', title: '리눅스 시작', goals: ['터미널 이해'], tools: ['Linux'], challenges: ['web-cors'], done: [], homework: '기록' }
 const course = { id: 'hacking-first-year', subjectId: 'hacking', slug: 'first-year', title: '1학년', description: '첫 과정', content: '# 교육 문서', level: 'beginner', kind: 'TRACK', weeks: [lesson], completedLessons: [], published: true, version: 0 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import client from '../../shared/api/client'
-import type { RecruitApplication } from '../../shared/api/recruits'
-import { useAuth } from '../../shared/auth/AuthContext'
+import client from '@/api/client'
+import type { RecruitApplication } from '@/api/recruits'
+import { useAuth } from '@/auth/AuthContext'
 
 export const applicationStatusLabel = (status: string) => ({
   submitted: '검토 중', accepted: '승인', rejected: '미선정',

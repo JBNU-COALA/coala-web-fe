@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { adminApi } from '../../shared/api/admin'
-import type { SiteBanner, SiteBannerPayload } from '../../shared/api/site'
+import { adminApi } from '@/api/admin'
+import type { SiteBanner, SiteBannerPayload } from '@/api/site'
 import { Icon } from '../../shared/ui/Icon'
 import { AdminField as Field, AdminLoadState } from './AdminFields'
 import { isImageUrl, isInternalPath } from './adminValidation'
 import { useAdminResource } from './useAdminResource'
-import { attachmentsApi } from '../../shared/api/attachments'
+import { attachmentsApi } from '@/api/attachments'
 import { useAdminEditorFocus } from './useAdminEditorFocus'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import { resolveApiAssetUrl } from '@/api/client'
 
 const emptyBanner: SiteBannerPayload = { title: '', eyebrow: '', description: '', imageUrl: '', targetPath: '/', actionLabel: '자세히 보기', tone: 'green', sortOrder: 0, enabled: false }
 const tones = { green: '초록', blue: '파랑', coral: '코랄' } as const

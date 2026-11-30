@@ -1,5 +1,5 @@
 import type { IconName } from '../shared/ui/Icon'
-import { routes } from '../shared/routes'
+import { routes } from '@/routes/paths'
 
 export type AppRoute =
   | 'home'

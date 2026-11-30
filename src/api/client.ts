@@ -1,5 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
-import { trackSuccessfulRequest } from '../analytics/analytics'
+import { trackSuccessfulRequest } from '@/lib/analytics/analytics'
 import {
   clearAuthSession,
   getAccessToken,
@@ -8,7 +8,7 @@ import {
   getStoredUser,
   replaceRefreshedSession,
   requireConsent,
-} from '../auth/tokenStorage'
+} from '@/auth/tokenStorage'
 import type { AuthResponse } from './auth'
 
 // vite.config.ts exposes only this public URL through an explicit define.

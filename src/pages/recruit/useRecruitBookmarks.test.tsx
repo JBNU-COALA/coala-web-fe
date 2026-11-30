@@ -1,13 +1,13 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
-import { recruitsApi, type RecruitItem } from '../../shared/api/recruits'
-import { useAuth } from '../../shared/auth/AuthContext'
+import client from '@/api/client'
+import { recruitsApi, type RecruitItem } from '@/api/recruits'
+import { useAuth } from '@/auth/AuthContext'
 import { useRecruitBookmarks } from './useRecruitBookmarks'
 
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn(), delete: vi.fn() } }))
-vi.mock('../../shared/api/recruits', () => ({ recruitsApi: { bookmark: vi.fn() } }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/api/recruits', () => ({ recruitsApi: { bookmark: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const recruit = { id: 'study-1', title: 'Study', bookmarks: 1 } as RecruitItem
 const auth = vi.mocked(useAuth)
 afterEach(cleanup)

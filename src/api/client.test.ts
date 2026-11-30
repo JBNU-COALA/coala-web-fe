@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxios
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import client, { refreshAuthToken } from './client'
 import type { AuthResponse } from './auth'
-import { clearAuthSession, confirmConsent, getAccessToken, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession } from '../auth/tokenStorage'
+import { clearAuthSession, confirmConsent, getAccessToken, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession } from '@/auth/tokenStorage'
 
 const originalAdapter = client.defaults.adapter
 

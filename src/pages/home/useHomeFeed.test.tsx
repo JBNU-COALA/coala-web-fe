@@ -1,17 +1,17 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { boardsApi } from '../../shared/api/boards'
-import { infoApi } from '../../shared/api/info'
-import { servicesApi, type MemberService } from '../../shared/api/services'
-import { recruitsApi } from '../../shared/api/recruits'
-import { postsApi } from '../../shared/api/posts'
+import { boardsApi } from '@/api/boards'
+import { infoApi } from '@/api/info'
+import { servicesApi, type MemberService } from '@/api/services'
+import { recruitsApi } from '@/api/recruits'
+import { postsApi } from '@/api/posts'
 import { useHomeFeed } from './useHomeFeed'
 
-vi.mock('../../shared/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
-vi.mock('../../shared/api/info', () => ({ infoApi: { getArticles: vi.fn() } }))
-vi.mock('../../shared/api/services', () => ({ servicesApi: { getMemberServices: vi.fn() } }))
-vi.mock('../../shared/api/recruits', () => ({ recruitsApi: { getRecruits: vi.fn() } }))
-vi.mock('../../shared/api/posts', () => ({ postsApi: { getPosts: vi.fn() } }))
+vi.mock('@/api/boards', () => ({ boardsApi: { getBoards: vi.fn() } }))
+vi.mock('@/api/info', () => ({ infoApi: { getArticles: vi.fn() } }))
+vi.mock('@/api/services', () => ({ servicesApi: { getMemberServices: vi.fn() } }))
+vi.mock('@/api/recruits', () => ({ recruitsApi: { getRecruits: vi.fn() } }))
+vi.mock('@/api/posts', () => ({ postsApi: { getPosts: vi.fn() } }))
 beforeEach(() => {
   vi.mocked(boardsApi.getBoards).mockResolvedValue([])
   vi.mocked(infoApi.getArticles).mockResolvedValue([])

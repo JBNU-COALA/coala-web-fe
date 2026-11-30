@@ -5,8 +5,8 @@ import {
   type StudyRecord,
   type ActivityMemberOption,
   type StudyGroup
-} from './activity'
-import client from './api/client'
+} from '@/utils/activity'
+import client from './client'
 
 export async function searchActivityMembers(query: string, signal?: AbortSignal): Promise<ActivityMemberOption[]> {
   return (await client.get<ActivityMemberOption[]>('/api/study/members', { params: { query }, signal })).data

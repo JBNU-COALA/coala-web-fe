@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { adminApi } from '../../shared/api/admin'
-import { siteApi, type SiteBanner } from '../../shared/api/site'
-import type { MemberService } from '../../shared/api/services'
+import { adminApi } from '@/api/admin'
+import { siteApi, type SiteBanner } from '@/api/site'
+import type { MemberService } from '@/api/services'
 import { AdminAboutPanel } from './AdminAboutPanel'
 import { AdminActivityPanel } from './AdminActivityPanel'
 import { AdminBannersPanel } from './AdminBannersPanel'
@@ -12,8 +12,8 @@ import { AdminBoardsPanel } from './AdminBoardsPanel'
 import { AdminDomainsPanel } from './AdminDomainsPanel'
 import { AdminServicesPanel } from './AdminServicesPanel'
 import { AdminInquiriesPanel } from './AdminInquiriesPanel'
-import { attachmentsApi } from '../../shared/api/attachments'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import { attachmentsApi } from '@/api/attachments'
+import { resolveApiAssetUrl } from '@/api/client'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 

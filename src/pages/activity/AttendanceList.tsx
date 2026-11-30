@@ -5,10 +5,10 @@ import {
   attendanceCounts,
   type AttendanceEntry,
   type AttendanceStatus
-} from '../../shared/activity'
+} from '@/utils/activity'
 import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
 import { Link } from 'react-router-dom'
-import { routes } from '../../shared/routes'
+import { routes } from '@/routes/paths'
 
 export function AttendanceSummary({ entries }: { entries: AttendanceEntry[] }) {
   const counts = attendanceCounts(entries)

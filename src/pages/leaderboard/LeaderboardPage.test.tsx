@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { usersApi, type ActivityMember } from '../../shared/api/users'
-import { loadRecentAttendanceRecords } from '../../shared/activityRepository'
-import type { StudyRecord } from '../../shared/activity'
+import { usersApi, type ActivityMember } from '@/api/users'
+import { loadRecentAttendanceRecords } from '@/api/activityRepository'
+import type { StudyRecord } from '@/utils/activity'
 import { LeaderboardPage } from './LeaderboardPage'
 
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: null }) }))
-vi.mock('../../shared/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
-vi.mock('../../shared/activityRepository', () => ({ loadRecentAttendanceRecords: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('@/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
+vi.mock('@/api/activityRepository', () => ({ loadRecentAttendanceRecords: vi.fn() }))
 const member = (id: string, name: string) => ({ id, name, githubHandle: name, role: '일반', grade: '3학년', lab: '', focus: '', sharedRepos: [], awards: [] } as unknown as ActivityMember)
 const record = (id: string, attendance: StudyRecord['attendance']) => ({ id, attendance } as StudyRecord)
 const mount = () => render(<MemoryRouter><LeaderboardPage /></MemoryRouter>)

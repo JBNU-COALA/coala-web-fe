@@ -1,8 +1,8 @@
-import { LandingPage } from '../../pages/landing/LandingPage'
+import { LandingPage } from '@/pages/landing/LandingPage'
 import { ReconsentGate } from './ReconsentGate'
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { authApi, type UserData, type SignupRequest, type EmailVerificationResponse } from '../api/auth'
+import { authApi, type UserData, type SignupRequest, type EmailVerificationResponse } from '@/api/auth'
 import { AUTH_SESSION_EVENT, clearAuthSession, confirmConsent, getAuthSessionVersion, getRefreshToken, getStoredUser, handleAuthStorageEvent, setAuthSession, setStoredUser } from './tokenStorage'
 import { clearDevUser, getDevUser, loginDevUser } from './devAuth'
 

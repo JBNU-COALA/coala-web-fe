@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chatApi, mergeMessages, type ChatMessage, type ChatRoom } from '../../shared/api/chat'
+import { chatApi, mergeMessages, type ChatMessage, type ChatRoom } from '@/api/chat'
 import { ChatStore } from './ChatStore'
-vi.mock('../../shared/api/chat', async importOriginal => ({ ...await importOriginal<typeof import('../../shared/api/chat')>(), chatApi: { rooms: vi.fn(), room: vi.fn(), history: vi.fn(), presence: vi.fn(), read: vi.fn() } }))
+vi.mock('@/api/chat', async importOriginal => ({ ...await importOriginal<typeof import('@/api/chat')>(), chatApi: { rooms: vi.fn(), room: vi.fn(), history: vi.fn(), presence: vi.fn(), read: vi.fn() } }))
 const message = (sequence: number): ChatMessage => ({ id: sequence, sequence, roomId: 'room', senderId: 2, clientMessageId: `uuid-${sequence}`, content: 'hello', sentAt: '2026-11-29T01:00:00Z' })
 const room: ChatRoom = { id: 'room', kind: 'DIRECT', name: null, ownerId: null, members: [], lastSequence: 2, lastReadSequence: 0, unreadCount: 2, lastMessage: message(2) }
 beforeEach(() => {

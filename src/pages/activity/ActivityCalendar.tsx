@@ -6,7 +6,7 @@ import {
   shiftDate,
   type StudyGroup,
   type StudyRecord
-} from '../../shared/activity'
+} from '@/utils/activity'
 import { Icon } from '../../shared/ui/Icon'
 
 export function ActivityCalendar({

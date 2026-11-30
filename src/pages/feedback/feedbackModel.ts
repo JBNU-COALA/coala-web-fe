@@ -1,4 +1,4 @@
-import type { FeedbackCategory, FeedbackStatus } from '../../shared/api/feedback'
+import type { FeedbackCategory, FeedbackStatus } from '@/api/feedback'
 
 export const categoryOptions: { value: FeedbackCategory; label: string; emoji: string; hint: string }[] = [
   { value: 'BUG', label: '오류 신고', emoji: '🐞', hint: '오류가 나거나 동작하지 않아요' },

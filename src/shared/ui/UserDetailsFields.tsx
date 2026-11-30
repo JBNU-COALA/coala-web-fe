@@ -1,4 +1,4 @@
-import type { UserDetailsDraft } from '../api/userDetails'
+import type { UserDetailsDraft } from '@/api/userDetails'
 import './user-details-fields.css'
 import { Icon } from './Icon'
 

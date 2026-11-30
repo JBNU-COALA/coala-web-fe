@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
+import client from '@/api/client'
 import { InterestSettings } from './InterestSettings'
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn(), put: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), put: vi.fn() } }))
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 it('loads account settings and saves only selected interests', async () => {
   vi.mocked(client.get).mockResolvedValue({ data: { enabled: false, keywords: [], categories: [], includeLab: false } })

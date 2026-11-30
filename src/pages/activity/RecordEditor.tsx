@@ -10,9 +10,9 @@ import {
   type ActivityData,
   type StudyRecord,
   type AttendanceEntry
-} from '../../shared/activity'
+} from '@/utils/activity'
 import { AttendanceList } from './AttendanceList'
-import posthog, { isPostHogConfigured } from '../../posthog'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 export function RecordEditor({
   data,

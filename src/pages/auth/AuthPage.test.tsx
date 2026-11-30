@@ -1,11 +1,11 @@
-import { POLICY_VERSION } from '../../shared/legal/policies'
+import { POLICY_VERSION } from '@/components/legal/policies'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthPage } from './AuthPage'
 
 const { login, signup } = vi.hoisted(() => ({ login: vi.fn(), signup: vi.fn() }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ login, signup }) }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ login, signup }) }))
 
 function LocationState() {
   const location = useLocation()

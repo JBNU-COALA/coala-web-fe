@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ReconsentGate } from './ReconsentGate'
-import { POLICY_VERSION } from '../legal/policies'
+import { POLICY_VERSION } from '@/components/legal/policies'
 const { status, reconfirm } = vi.hoisted(() => ({ status: vi.fn(), reconfirm: vi.fn() }))
-vi.mock('../api/auth', () => ({ authApi: { consentStatus: status, reconfirmConsent: reconfirm } }))
+vi.mock('@/api/auth', () => ({ authApi: { consentStatus: status, reconfirmConsent: reconfirm } }))
 afterEach(cleanup)
 beforeEach(() => {
   vi.clearAllMocks()

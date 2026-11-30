@@ -3,12 +3,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { StudyActivityPage } from './StudyActivityPage'
-import { loadActivityData, loadActivityEditorData } from '../../shared/activityRepository'
-import type { ActivityData } from '../../shared/activity'
+import { loadActivityData, loadActivityEditorData } from '@/api/activityRepository'
+import type { ActivityData } from '@/utils/activity'
 
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 7 }, isLoggedIn: true }) }))
-vi.mock('../../shared/auth/RequireAuth', () => ({ RequireAuth: ({ children }: { children: ReactNode }) => children }))
-vi.mock('../../shared/activityRepository', () => ({ loadActivityData: vi.fn(), loadActivityEditorData: vi.fn(), saveActivityRecord: vi.fn() }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 7 }, isLoggedIn: true }) }))
+vi.mock('@/auth/RequireAuth', () => ({ RequireAuth: ({ children }: { children: ReactNode }) => children }))
+vi.mock('@/api/activityRepository', () => ({ loadActivityData: vi.fn(), loadActivityEditorData: vi.fn(), saveActivityRecord: vi.fn() }))
 vi.mock('./ParticipantPicker', () => ({ ParticipantPicker: () => null }))
 vi.mock('./ActivityPhotos', () => ({ ActivityPhotos: () => null, ActivityPhotoPreview: () => null }))
 vi.mock('./ActivityCalendar', () => ({ ActivityCalendar: ({ onSelect }: { onSelect: (date: string) => void }) =>

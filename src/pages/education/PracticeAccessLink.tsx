@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { useAuth } from '../../shared/auth/AuthContext'
-import { routes } from '../../shared/routes'
+import { useAuth } from '@/auth/AuthContext'
+import { routes } from '@/routes/paths'
 
 export function PracticeAccessLink({ action, className }: { action: string; className: string }) {
   const from = useLocation()

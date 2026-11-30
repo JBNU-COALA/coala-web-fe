@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { adminEducationApi } from '../../shared/api/adminEducation'
-import { featureError } from '../../shared/api/featureError'
-import { useApiResource } from '../../shared/hooks/useApiResource'
+import { adminEducationApi } from '@/api/adminEducation'
+import { featureError } from '@/api/featureError'
+import { useApiResource } from '@/hooks/useApiResource'
 import { Icon } from '../../shared/ui/Icon'
 
 export function AdminSeedPanel({ onInstalled }: { onInstalled?: () => void }) {

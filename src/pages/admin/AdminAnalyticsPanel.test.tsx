@@ -2,7 +2,7 @@ import { cleanup, render, screen, act } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { AdminAnalyticsPanel } from './AdminAnalyticsPanel'
 
-vi.mock('../../shared/analytics/analytics', () => ({ analyticsConfigured: true }))
+vi.mock('@/lib/analytics/analytics', () => ({ analyticsConfigured: true }))
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.useRealTimers() })
 
 it('confirms only messages from the embedded dashboard and marks a network disconnect', () => {

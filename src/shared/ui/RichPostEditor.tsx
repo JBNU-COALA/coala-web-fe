@@ -13,7 +13,7 @@ import { common, createLowlight } from 'lowlight'
 import './richPostEditor.css'
 import { Icon } from './Icon'
 import { ConfirmDialog } from './ConfirmDialog'
-import { resolveApiAssetUrl } from '../api/client'
+import { resolveApiAssetUrl } from '@/api/client'
 
 const lowlight = createLowlight(common)
 const DividerBackspace = Extension.create({

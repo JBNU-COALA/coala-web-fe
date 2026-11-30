@@ -1,4 +1,4 @@
-import type { RecruitCategory, RecruitItem, RecruitPostPayload, RecruitStatus } from '../../shared/api/recruits'
+import type { RecruitCategory, RecruitItem, RecruitPostPayload, RecruitStatus } from '@/api/recruits'
 
 export type RecruitRoleDraft = { key: string; label: string; max: number | '' }
 

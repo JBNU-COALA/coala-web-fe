@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PasswordResetPage } from './PasswordResetPage'
 
 const api = vi.hoisted(() => ({ requestPasswordReset: vi.fn(), confirmPasswordReset: vi.fn() }))
-vi.mock('../../shared/api/auth', () => ({ authApi: api }))
+vi.mock('@/api/auth', () => ({ authApi: api }))
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
 it('requests a code before accepting matching new passwords', async () => {

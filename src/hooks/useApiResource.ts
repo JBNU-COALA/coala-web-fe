@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { featureError } from '../api/featureError'
+import { featureError } from '@/api/featureError'
 
 export function useApiResource<T>(load: (signal: AbortSignal) => Promise<T>, revision = 0, pollMs = 0) {
   const [state, setState] = useState<{ data: T | null; loading: boolean; error: string | null }>({ data: null, loading: true, error: null })

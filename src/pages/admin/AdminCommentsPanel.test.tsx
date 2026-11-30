@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { adminCommentsApi } from '../../shared/api/adminComments'
+import { adminCommentsApi } from '@/api/adminComments'
 import { AdminCommentsPanel } from './AdminCommentsPanel'
-vi.mock('../../shared/api/adminComments', () => ({ adminCommentsApi: { list: vi.fn(), act: vi.fn() } }))
+vi.mock('@/api/adminComments', () => ({ adminCommentsApi: { list: vi.fn(), act: vi.fn() } }))
 beforeEach(() => { vi.mocked(adminCommentsApi.list).mockResolvedValue({ comments: [{ id: 3, postId: 1, boardId: 2, content: '관리 대상 댓글', postTitle: '원문 글', status: 'ACTIVE', createdAt: '', reply: false }], totalElements: 1, totalPages: 1 }); vi.mocked(adminCommentsApi.act).mockReset().mockResolvedValue(undefined) })
 afterEach(cleanup)
 it('opens a reported comment directly by its server-side ID search', async () => {

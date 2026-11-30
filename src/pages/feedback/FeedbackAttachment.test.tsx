@@ -1,10 +1,10 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import client from '../../shared/api/client'
-import type { AttachmentUploadResponse } from '../../shared/api/attachments'
+import client from '@/api/client'
+import type { AttachmentUploadResponse } from '@/api/attachments'
 import { FeedbackAttachment } from './FeedbackAttachment'
 
-vi.mock('../../shared/api/client', () => ({ default: { get: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }))
 const image: AttachmentUploadResponse = { attachmentId: 123, originalName: 'shot.png', contentType: 'image/png', fileSize: 10, url: '/media/attachments/123/download', status: 'ACTIVE' }
 
 beforeEach(() => {

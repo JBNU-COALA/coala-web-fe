@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AuthProvider, useAuth } from './AuthContext'
-import { authApi, type AuthResponse } from '../api/auth'
+import { authApi, type AuthResponse } from '@/api/auth'
 import { clearAuthSession, getStoredUser, setAuthSession } from './tokenStorage'
-import { POLICY_VERSION } from '../legal/policies'
-vi.mock('../../pages/landing/LandingPage', () => ({ LandingPage: () => <div>COALA 홈페이지</div> }))
-vi.mock('../api/auth', () => ({ authApi: { login: vi.fn(), refresh: vi.fn(), consentStatus: vi.fn(), reconfirmConsent: vi.fn(), logout: vi.fn() } }))
+import { POLICY_VERSION } from '@/components/legal/policies'
+vi.mock('@/pages/landing/LandingPage', () => ({ LandingPage: () => <div>COALA 홈페이지</div> }))
+vi.mock('@/api/auth', () => ({ authApi: { login: vi.fn(), refresh: vi.fn(), consentStatus: vi.fn(), reconfirmConsent: vi.fn(), logout: vi.fn() } }))
 const session: AuthResponse = {
   accessToken: 'restricted', refreshToken: 'refresh', tokenType: 'Bearer', consentRequired: true,
   user: { id: 1, name: '회원', email: 'user@example.test', nickname: null, birthDate: null, gender: null, department: '', lab: null, studentId: '', grade: null, githubId: null, linkedinUrl: null, academicStatus: 'GENERAL', verified: true, createdAt: '', updatedAt: '' },

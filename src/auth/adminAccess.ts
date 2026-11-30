@@ -1,4 +1,4 @@
-import type { UserData } from '../api/auth'
+import type { UserData } from '@/api/auth'
 
 export function isAdminUser(user: UserData | null) {
   if (!user) return false

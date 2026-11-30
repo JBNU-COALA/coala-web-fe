@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EmploymentPage } from './EmploymentPage'
-import { employmentApi, type EmploymentReview } from '../../shared/api/employment'
-import { useAuth } from '../../shared/auth/AuthContext'
-import type { UserData } from '../../shared/api/auth'
+import { employmentApi, type EmploymentReview } from '@/api/employment'
+import { useAuth } from '@/auth/AuthContext'
+import type { UserData } from '@/api/auth'
 
-vi.mock('../../shared/api/employment', () => ({ employmentApi: { options: vi.fn(), list: vi.fn(), detail: vi.fn(), save: vi.fn(), delete: vi.fn() } }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('@/api/employment', () => ({ employmentApi: { options: vi.fn(), list: vi.fn(), detail: vi.fn(), save: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const review: EmploymentReview = { id: 1, company: 'Example Corp', industryId: 'it', industry: 'IT', roleId: 'backend', role: '백엔드', outcome: 'ACCEPTED', stage: 'FINAL', recruitmentYear: 2026, title: '면접 후기', content: '# 후기 본문', author: '회원', createdAt: '2026-11-26', updatedAt: '2026-11-26', canManage: false, version: 0 }
 function renderAt(path = '/community/employment') { return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/community/employment/*" element={<EmploymentPage />} /><Route path="/login" element={<p>로그인 화면</p>} /></Routes></MemoryRouter>) }
 beforeEach(() => {

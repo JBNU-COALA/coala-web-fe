@@ -1,6 +1,6 @@
-import type { ArchiveCategory, ArchiveItem, ArchiveItemPayload } from '../../shared/api/archive'
-import type { AttachmentUploadResponse } from '../../shared/api/attachments'
-import { resolveApiAssetUrl } from '../../shared/api/client'
+import type { ArchiveCategory, ArchiveItem, ArchiveItemPayload } from '@/api/archive'
+import type { AttachmentUploadResponse } from '@/api/attachments'
+import { resolveApiAssetUrl } from '@/api/client'
 
 export type ArchiveDraft = {
   category: ArchiveCategory

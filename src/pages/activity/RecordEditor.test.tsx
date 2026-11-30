@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RecordEditor } from './RecordEditor'
-import { activityToday, shiftDate, type StudyGroup, type StudyRecord } from '../../shared/activity'
+import { activityToday, shiftDate, type StudyGroup, type StudyRecord } from '@/utils/activity'
 
 vi.mock('./ParticipantPicker', () => ({ ParticipantPicker: () => null }))
 vi.mock('./ActivityPhotos', () => ({ ActivityPhotos: () => null }))

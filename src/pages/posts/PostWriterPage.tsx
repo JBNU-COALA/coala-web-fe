@@ -7,32 +7,32 @@ import type {
 } from 'react'
 import { isAxiosError } from 'axios'
 import '@uiw/react-markdown-preview/markdown.css'
-import { boardsApi, type BoardData } from '../../shared/api/boards'
-import { attachmentsApi } from '../../shared/api/attachments'
-import { resolveApiAssetUrl } from '../../shared/api/client'
-import { postsApi } from '../../shared/api/posts'
-import { useAuth } from '../../shared/auth/AuthContext'
+import { boardsApi, type BoardData } from '@/api/boards'
+import { attachmentsApi } from '@/api/attachments'
+import { resolveApiAssetUrl } from '@/api/client'
+import { postsApi } from '@/api/posts'
+import { useAuth } from '@/auth/AuthContext'
 import { Icon } from '../../shared/ui/Icon'
 import { SafeImage } from '../../shared/ui/SafeImage'
 import { WriterCategoryPicker } from './WriterCategoryPicker'
 import './postWriter.css'
 import { CommunityBanner } from '../community/CommunityBanner'
-import { extractFirstMarkdownImageUrl, prepareMarkdownForDisplay } from '../../shared/markdown'
+import { extractFirstMarkdownImageUrl, prepareMarkdownForDisplay } from '@/utils/markdown'
 import {
   getMarkdownLengthWithoutInlineImageData,
   prepareMarkdownImageFile,
-} from '../../shared/markdownImages'
+} from '@/utils/markdownImages'
 import {
   isAnonymousBoard,
   isCommunityBoard,
   parsePostRouteKey,
   parseRouteId,
   resolveCommunityBoardFilter,
-} from '../../shared/communityBoards'
-import { infoApi, type InfoFilterId } from '../../shared/api/info'
-import { useRequestScope } from '../../useRequestScope'
+} from '@/utils/communityBoards'
+import { infoApi, type InfoFilterId } from '@/api/info'
+import { useRequestScope } from '@/hooks/useRequestScope'
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
-import posthog, { isPostHogConfigured } from '../../posthog'
+import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 const TITLE_MAX = 100
 const CONTENT_MAX = 5000

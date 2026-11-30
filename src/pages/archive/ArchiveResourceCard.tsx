@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { routes } from '../../shared/routes'
-import type { ArchiveItem } from '../../shared/api/archive'
+import { routes } from '@/routes/paths'
+import type { ArchiveItem } from '@/api/archive'
 import { Icon } from '../../shared/ui/Icon'
 import { ArchiveSourceLink } from './ArchiveSourceLink'
 

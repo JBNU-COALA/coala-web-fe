@@ -1,5 +1,5 @@
-import { analyticsConfigured } from '../../shared/analytics/analytics'
-import { dashboardEmbedUrl } from '../../shared/analytics/policy'
+import { analyticsConfigured } from '@/lib/analytics/analytics'
+import { dashboardEmbedUrl } from '@/lib/analytics/policy'
 import { useEffect, useRef, useState } from 'react'
 
 export function AdminAnalyticsPanel() {

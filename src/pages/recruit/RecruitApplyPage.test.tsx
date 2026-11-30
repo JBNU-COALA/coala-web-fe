@@ -2,13 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RecruitApplyPage } from './RecruitApplyPage'
-import { recruitsApi, type RecruitApplication, type RecruitItem } from '../../shared/api/recruits'
+import { recruitsApi, type RecruitApplication, type RecruitItem } from '@/api/recruits'
 import { useRecruitApplications } from './useRecruitApplications'
 
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 7 }, isLoggedIn: true }) }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 7 }, isLoggedIn: true }) }))
 vi.mock('./useRecruitApplications', () => ({ useRecruitApplications: vi.fn(), applicationStatusLabel: (status: string) => status }))
-vi.mock('../../shared/api/recruits', () => ({ recruitsApi: { getRecruit: vi.fn(), apply: vi.fn() } }))
-vi.mock('../../shared/markdownImages', () => ({
+vi.mock('@/api/recruits', () => ({ recruitsApi: { getRecruit: vi.fn(), apply: vi.fn() } }))
+vi.mock('@/utils/markdownImages', () => ({
   createMarkdownImageCommand: () => ({}), insertMarkdownBlockAtRange: vi.fn(),
   readMarkdownImagesFromClipboard: vi.fn(), readMarkdownImagesFromDrop: vi.fn(),
 }))

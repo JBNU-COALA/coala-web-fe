@@ -1,12 +1,12 @@
 import { AdminSearch } from './AdminSearch'
 import { useCallback, useState } from 'react'
-import client from '../../shared/api/client'
-import { useApiResource } from '../../shared/hooks/useApiResource'
+import client from '@/api/client'
+import { useApiResource } from '@/hooks/useApiResource'
 import { AdminLoadState } from './AdminFields'
 import { AdminSeedPanel } from './AdminSeedPanel'
 import { adminDestinations, type AdminDestination } from './adminSections'
 import { Icon } from '../../shared/ui/Icon'
-import { adminEducationApi } from '../../shared/api/adminEducation'
+import { adminEducationApi } from '@/api/adminEducation'
 
 export function AdminOperationsPanel({ onNavigate }: { onNavigate: (destination: AdminDestination) => void }) {
   const [revision, setRevision] = useState(0)
@@ -22,7 +22,7 @@ export function AdminOperationsPanel({ onNavigate }: { onNavigate: (destination:
 export function AdminAuditPanel() {
   const [revision, setRevision] = useState(0)
   const [query, setQuery] = useState('')
-  const load = useCallback(async (signal: AbortSignal) => (await client.get<import('../../shared/api/admin').AdminActionLog[]>('/api/admin/audit-logs', { signal })).data, [])
+  const load = useCallback(async (signal: AbortSignal) => (await client.get<import('@/api/admin').AdminActionLog[]>('/api/admin/audit-logs', { signal })).data, [])
   const resource = useApiResource(load, revision, 10000)
   const rows = resource.data?.filter((row) => `${row.adminName} ${row.action} ${row.targetType} ${row.reason ?? ''}`.toLowerCase().includes(query.toLowerCase())) ?? []
   return <section><div className="admin-toolbar"><AdminSearch><label className="admin-member-search"><Icon name="search" size={16} /><input aria-label="작업 기록 검색" placeholder="작업 기록 검색" value={query} onChange={(event) => setQuery(event.target.value)} /></label></AdminSearch></div><AdminLoadState loading={resource.loading} error={resource.error ?? ''} onRetry={() => setRevision((value) => value + 1)} />

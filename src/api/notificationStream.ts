@@ -1,5 +1,5 @@
 import { apiBaseUrl, refreshAuthToken } from './client'
-import { getAccessToken, getRefreshToken, getAuthSessionVersion } from '../auth/tokenStorage'
+import { getAccessToken, getRefreshToken, getAuthSessionVersion } from '@/auth/tokenStorage'
 
 // Handles frames split across network chunks, including CRLF boundaries.
 export function sseParser(onEvent: (event: string) => void) {

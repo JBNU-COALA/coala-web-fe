@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { PolicyDialog } from '../../shared/legal/PolicyDialog'
-import type { PolicyId } from '../../shared/legal/policies'
+import { PolicyDialog } from '@/components/legal/PolicyDialog'
+import type { PolicyId } from '@/components/legal/policies'
 import { Link } from 'react-router-dom'
 import './public-footer.css'
 

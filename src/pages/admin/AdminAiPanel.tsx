@@ -1,6 +1,6 @@
 import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import client from '../../shared/api/client'
+import client from '@/api/client'
 import './admin-ai.css'
 
 type Edit = { before: string; after: string; reason: string }

@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { adminEducationApi } from '../../shared/api/adminEducation'
-import type { EducationSubject, EducationCourse } from '../../shared/api/education'
+import { adminEducationApi } from '@/api/adminEducation'
+import type { EducationSubject, EducationCourse } from '@/api/education'
 import { AdminEducationPanel } from './AdminEducationPanel'
 import { AdminEducationEditor } from './AdminEducationEditor'
 import { AdminSeedPanel } from './AdminSeedPanel'
 
-vi.mock('../../shared/api/adminEducation', () => ({ adminEducationApi: { subjects: vi.fn(), courses: vi.fn(), challenges: vi.fn(), course: vi.fn(), challenge: vi.fn(), seed: vi.fn(), install: vi.fn(), save: vi.fn(), upload: vi.fn() } }))
+vi.mock('@/api/adminEducation', () => ({ adminEducationApi: { subjects: vi.fn(), courses: vi.fn(), challenges: vi.fn(), course: vi.fn(), challenge: vi.fn(), seed: vi.fn(), install: vi.fn(), save: vi.fn(), upload: vi.fn() } }))
 const subjects: EducationSubject[] = [{ id: 'hacking', name: '해킹', topics: '보안', courseCount: 10, published: true, sortOrder: 0, version: 0 }, { id: 'algorithms', name: '알고리즘', topics: '문제 해결', courseCount: 0, published: true, sortOrder: 1, version: 0 }]
 beforeEach(() => {
   vi.mocked(adminEducationApi.subjects).mockResolvedValue(subjects)

@@ -1,13 +1,13 @@
 import { cleanup, within, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ChatPage } from './ChatPage'
-import { usersApi } from '../../shared/api/users'
-import { chatApi, type ChatRoom } from '../../shared/api/chat'
+import { usersApi } from '@/api/users'
+import { chatApi, type ChatRoom } from '@/api/chat'
 const mocks = vi.hoisted(() => ({ chat: {} as Record<string, unknown> }))
-vi.mock('../../shared/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
+vi.mock('@/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
 vi.mock('./ChatContext', () => ({ useChat: () => mocks.chat }))
-vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
-vi.mock('../../shared/api/chat', async original => ({ ...await original<typeof import('../../shared/api/chat')>(), chatApi: { send: vi.fn() } }))
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
+vi.mock('@/api/chat', async original => ({ ...await original<typeof import('@/api/chat')>(), chatApi: { send: vi.fn() } }))
 const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
