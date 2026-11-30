@@ -1,129 +1,45 @@
-/* 유저 > 불편·개선 접수 */
-/* 전역 .coala-content(홈 2칸 그리드)를 다른 내부 페이지처럼 일반 블록으로 되돌린다. */
+/* 유저 > 불편·개선 접수 — 목록·작성·상세는 게시판 화면(all-posts.css, postWriter.css, 게시글 상세)을 그대로 쓰고,
+   여기에는 접수 전용 요소(처리 상태, 운영진 답변, 비공개 첨부)만 둔다. */
+
+/* 인증 안내 화면은 일반 블록으로 (전역 .coala-content는 홈용 2칸 그리드) */
 .coala-content.feedback-page { display: block; width: 100%; max-width: none; grid-template-columns: none; grid-template-areas: none; }
-/* 모집·게시판처럼 오른쪽 여백 칸까지 넓게 쓴다. */
-@media (min-width: 901px) {
-  .coala-section-layout .coala-section-main:has(.feedback-page) { grid-column: 2 / -1; }
-  .coala-section-layout .coala-section-main:has(.feedback-page) .community-banner { width: calc(100% + var(--section-sidebar-width) + var(--section-column-gap)); }
-}
-.feedback-page .feedback-body { padding-block: 32px 72px; }
-.feedback-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); align-items: start; gap: 20px; }
-.feedback-card { min-width: 0; padding: 24px; border: 1px solid #eceef0; border-radius: 16px; background: #fff; animation: feedback-in 260ms ease-out both; }
-.feedback-card--history { position: sticky; top: calc(var(--coala-header-height, 72px) + 16px); animation-delay: 60ms; }
-.feedback-card h2 { margin: 0 0 18px; color: #17191c; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+.feedback-gate { display: grid; justify-items: center; gap: 12px; padding: 56px 16px; text-align: center; }
+.feedback-gate p { margin: 0; color: #6b7178; font-size: 14px; }
+.coala-app .feedback-submit { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px; border: 1px solid #171717; border-radius: 10px; background: #171717; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
 
-/* 종류 선택 카드 */
-.feedback-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; border: 0; }
-.feedback-categories legend { margin-bottom: 8px; padding: 0; color: #6b7178; font-size: 12px; font-weight: 600; }
-.feedback-category { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #e3e6e9; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color 150ms, background 150ms, transform 120ms, box-shadow 150ms; }
-.feedback-category:hover { border-color: #c4c9cf; }
-.feedback-category:active { transform: scale(.98); }
-.feedback-category.is-active { border-color: #171717; background: #fafafa; box-shadow: 0 0 0 1px #171717 inset; }
-.feedback-category input { position: absolute; opacity: 0; pointer-events: none; }
-.feedback-category:has(input:focus-visible) { outline: 2px solid #737373; outline-offset: 2px; }
-.feedback-category-emoji { display: grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f3f4f6; font-size: 18px; transition: transform 200ms cubic-bezier(.34,1.56,.64,1); }
-.feedback-category.is-active .feedback-category-emoji { transform: scale(1.1) rotate(-6deg); background: #fff3ea; }
-.feedback-category-copy { display: grid; gap: 2px; min-width: 0; }
-.feedback-category-copy strong { color: #1f2328; font-size: 13px; white-space: nowrap; }
-.feedback-category-copy small { overflow: hidden; color: #8a9098; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-
-/* 입력칸 */
-.feedback-field { display: grid; gap: 6px; margin-bottom: 14px; }
-.feedback-label { display: flex; justify-content: space-between; color: #3f454c; font-size: 12px; font-weight: 600; }
-.feedback-label em { color: #a0a5ac; font-size: 11px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
-.coala-app .feedback-form :is(input:not([type=file]):not([type=radio]), textarea) { box-sizing: border-box; width: 100%; padding: 10px 12px !important; border: 1px solid #dcdfe3; border-radius: 10px; background: #fff; color: #1f2328; font: inherit; font-size: 13px !important; line-height: 1.6; transition: border-color 150ms, box-shadow 150ms; }
-.coala-app .feedback-form textarea { min-height: 160px; resize: vertical; }
-.coala-app .feedback-form :is(input, textarea):focus { border-color: #171717; outline: none; box-shadow: 0 0 0 3px #1717170f; }
-
-/* 첨부 */
-.feedback-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.feedback-file { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 6px 4px 4px; border: 1px solid #e3e6e9; border-radius: 10px; background: #fafbfb; font-size: 11px; color: #4b5157; animation: feedback-in 200ms ease-out both; }
-.feedback-file img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; }
-.feedback-file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.coala-app .feedback-file button { width: 20px; height: 20px; min-height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8a9098; cursor: pointer; }
-.coala-app .feedback-file button:hover { background: #eceef0; color: #1f2328; }
-.feedback-attach { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px dashed #c4c9cf; border-radius: 10px; color: #6b7178; font-size: 12px; cursor: pointer; transition: border-color 150ms, color 150ms; }
-.feedback-attach:hover { border-color: #171717; color: #1f2328; }
-.feedback-attach.is-busy { opacity: .6; cursor: wait; }
-.feedback-attach input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.feedback-attach:has(input:focus-visible) { outline: 2px solid #737373; outline-offset: 2px; }
-
-.feedback-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff4ef; color: #ab5b3b; font-size: 12px; line-height: 1.6; }
-.feedback-done { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #eefaf3; color: #26734d; font-size: 12px; animation: feedback-in 220ms ease-out both; }
-.feedback-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #f0f1f3; }
-.feedback-actions > span { color: #9aa0a6; font-size: 11px; }
-.coala-app .feedback-submit { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px; border: 1px solid #171717; border-radius: 10px; background: #171717; color: #fff; font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 150ms, transform 120ms; }
-.coala-app .feedback-submit:hover:not(:disabled) { background: #333; }
-.coala-app .feedback-submit:active:not(:disabled) { transform: scale(.97); }
-.coala-app .feedback-submit:disabled { opacity: .35; cursor: not-allowed; }
-
-/* 내 접수 내역 */
-.feedback-empty { margin: 0; padding: 36px 0; color: #9aa0a6; font-size: 13px; text-align: center; }
-.feedback-history { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.feedback-history > li { border-bottom: 1px solid #f0f1f3; animation: feedback-in 220ms ease-out both; }
-.feedback-history > li:last-child { border-bottom: 0; }
-.coala-app .feedback-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 16px; align-items: center; gap: 10px; width: 100%; min-height: 0; padding: 12px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.feedback-row svg { color: #b4b9bf; transition: transform 200ms ease; }
-.feedback-history > li.is-open .feedback-row svg { transform: rotate(180deg); }
-.feedback-row-title { display: flex; align-items: baseline; gap: 6px; overflow: hidden; color: #1f2328; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.feedback-row-title small { flex-shrink: 0; color: #9aa0a6; font-size: 11px; font-weight: 500; }
-.feedback-row time { color: #a0a5ac; font-size: 11px; white-space: nowrap; }
-.feedback-status { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #f0f1f3; color: #5d636b; font-size: 11px; font-weight: 600; white-space: nowrap; }
+/* 처리 상태 배지 */
+.feedback-status { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #f0f1f3; color: #5d636b; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .feedback-status--received { background: #eef3fc; color: #315aaf; }
 .feedback-status--reviewing { background: #fff6e0; color: #9a6a0b; }
 .feedback-status--in-progress { background: #fdeccf; color: #9a5b0b; }
 .feedback-status--completed { background: #e6f6ee; color: #26734d; }
 .feedback-status--on-hold { background: #f0f1f3; color: #6b7178; }
-.feedback-detail { padding: 2px 2px 16px; animation: feedback-open 220ms ease-out both; }
-.feedback-detail-body { margin: 0 0 12px; color: #3f454c; font-size: 13px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
-.feedback-detail-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.feedback-detail-files a { display: inline-flex; align-items: center; gap: 5px; color: #4b5157; font-size: 11px; text-decoration: none; }
-.feedback-detail-files img { width: 72px; height: 72px; border: 1px solid #eceef0; border-radius: 10px; object-fit: cover; }
-.feedback-reply { padding: 12px 14px; border-radius: 12px; background: #f7f8f9; }
-.feedback-reply strong { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #1f2328; font-size: 12px; }
-.feedback-reply strong time { margin-left: auto; color: #a0a5ac; font-weight: 400; }
-.feedback-reply p { margin: 0; color: #3f454c; font-size: 13px; line-height: 1.7; white-space: pre-line; }
-.feedback-muted { margin: 0; color: #9aa0a6; font-size: 12px; }
-.coala-app .feedback-more { width: 100%; height: 36px; margin-top: 10px; border: 1px solid #e3e6e9; border-radius: 10px; background: #fff; color: #4b5157; font: inherit; font-size: 12px; cursor: pointer; }
+.feedback-page .post-category-meta-row { display: flex; align-items: center; gap: 8px; }
+
+/* 목록 더 보기 */
+.coala-app .feedback-more { display: block; width: 100%; height: 38px; margin-top: 14px; border: 1px solid #e3e6e9; border-radius: 10px; background: #fff; color: #4b5157; font: inherit; font-size: 12px; cursor: pointer; }
 .coala-app .feedback-more:hover:not(:disabled) { border-color: #9aa0a6; }
 
-.feedback-gate { display: grid; justify-items: center; gap: 12px; padding: 56px 16px; text-align: center; }
-.feedback-gate p { margin: 0; color: #6b7178; font-size: 14px; }
+/* 작성 안내 */
+.feedback-writer-hint { margin: 10px 2px 0; color: #9aa0a6; font-size: 12px; line-height: 1.6; }
 
-@keyframes feedback-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes feedback-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-
-@media (max-width: 1200px) {
-  .feedback-layout { grid-template-columns: minmax(0, 1fr); }
-  .feedback-card--history { position: static; }
-}
-@media (max-width: 640px) {
-  .feedback-page .feedback-body { padding-block: 20px 48px; }
-  .feedback-card { padding: 18px 16px; border-radius: 14px; }
-  /* 모바일: 종류는 이모지+이름만 담은 3칸 칩으로 압축 */
-  .feedback-categories { gap: 6px; }
-  .feedback-category { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 4px; text-align: center; }
-  .feedback-category-emoji { width: 30px; height: 30px; font-size: 16px; }
-  .feedback-category-copy strong { font-size: 12px; }
-  .feedback-category-copy small { display: none; }
-  /* iOS 확대 방지: 모바일 입력은 16px */
-  .coala-app .feedback-form :is(input:not([type=file]):not([type=radio]), textarea) { font-size: 16px !important; }
-  .coala-app .feedback-row { grid-template-columns: auto minmax(0, 1fr) 16px; }
-  .feedback-row time { display: none; }
-  .feedback-actions { flex-direction: column; align-items: stretch; }
-  .coala-app .feedback-submit { height: 44px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .feedback-card, .feedback-file, .feedback-done, .feedback-history > li, .feedback-detail { animation: none; }
-  .feedback-category, .feedback-category-emoji, .feedback-row svg { transition: none; }
-}
+/* 상세: 첨부·답변 */
+.feedback-blocked-image { display: inline-block; padding: 2px 8px; border: 1px dashed #d5d9de; border-radius: 6px; color: #9aa0a6; font-size: 12px; }
+.feedback-page .post-content .feedback-attachment img { max-width: 100%; border-radius: 10px; }
+.feedback-detail-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.feedback-detail-files img { width: 96px; height: 96px; border: 1px solid #eceef0; border-radius: 10px; object-fit: cover; }
+.feedback-reply { margin-top: 28px; padding: 16px 18px; border: 1px solid #e6ebf2; border-radius: 14px; background: #f7f9fc; animation: feedback-in 240ms ease-out both; }
+.feedback-reply strong { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; color: #1f2328; font-size: 13px; }
+.feedback-reply strong time { margin-left: auto; color: #a0a5ac; font-size: 12px; font-weight: 400; }
+.feedback-reply p { margin: 0; color: #3f454c; font-size: 14px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.feedback-waiting { margin: 28px 0 0; padding: 14px 16px; border-radius: 12px; background: #fafafa; color: #9aa0a6; font-size: 13px; }
 
 /* 비공개 첨부(인증 blob) 미리보기 */
-.feedback-attachment.is-loading { display: inline-block; width: 72px; height: 72px; border-radius: 10px; background: #eef0f2; animation: feedback-pulse 1.4s ease-in-out infinite; }
-.feedback-attachment.is-loading.is-compact { width: 32px; height: 32px; border-radius: 7px; }
+.feedback-attachment.is-loading { display: inline-block; width: 96px; height: 96px; border-radius: 10px; background: #eef0f2; animation: feedback-pulse 1.4s ease-in-out infinite; }
 .feedback-attachment.is-error, .feedback-attachment.is-file { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 1px solid #e3e6e9; border-radius: 8px; background: #fff; color: #6b7178; font-size: 11px; text-decoration: none; }
 .feedback-attachment.is-error { border-style: dashed; color: #9aa0a6; }
 .feedback-attachment.is-file:hover { border-color: #9aa0a6; color: #1f2328; }
-.feedback-attachment.is-compact.is-error { height: 32px; padding: 0 6px; font-size: 10px; }
+
+@keyframes feedback-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes feedback-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { .feedback-attachment.is-loading { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .feedback-reply, .feedback-attachment.is-loading { animation: none; } }

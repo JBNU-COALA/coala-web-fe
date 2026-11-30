@@ -61,7 +61,9 @@ const StudyActivityPage = lazy(() => import('./pages/activity/StudyActivityPage'
 const RecruitDetailPage = lazy(() => import('./pages/recruit/RecruitDetailPage').then((m) => ({ default: m.RecruitDetailPage })))
 const RecruitApplyPage = lazy(() => import('./pages/recruit/RecruitApplyPage').then((m) => ({ default: m.RecruitApplyPage })))
 const LeaderboardPage = lazy(() => import('./pages/leaderboard/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })))
-const FeedbackPage = lazy(() => import('./pages/feedback/FeedbackPage').then((m) => ({ default: m.FeedbackPage })))
+const FeedbackListPage = lazy(() => import('./pages/feedback/FeedbackListPage').then((m) => ({ default: m.FeedbackListPage })))
+const FeedbackWritePage = lazy(() => import('./pages/feedback/FeedbackWritePage').then((m) => ({ default: m.FeedbackWritePage })))
+const FeedbackDetailPage = lazy(() => import('./pages/feedback/FeedbackDetailPage').then((m) => ({ default: m.FeedbackDetailPage })))
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const ServicesPage = lazy(() => import('./pages/services/ServicesPage').then((m) => ({ default: m.ServicesPage })))
 const ArchiveEditorPage = lazy(() => import('./pages/archive/ArchiveEditorPage').then((m) => ({ default: m.ArchiveEditorPage })))
@@ -505,6 +507,8 @@ function AppSession() {
     // 문제 상세(/problems/:id)에서도 '문제' 메뉴를 활성으로 둔다.
     if (targetPath === routes.education.algorithms.problems) return location.pathname.startsWith(targetPath)
 
+    if (targetPath === routes.users.feedback) return location.pathname.startsWith(targetPath)
+
     if (targetPath.startsWith('/archive')) {
       if (targetPath === routes.archive.labs) return location.pathname === routes.archive.root || location.pathname.startsWith(routes.archive.labs)
       if (targetPath === routes.archive.agents) return location.pathname.startsWith(routes.archive.agents) || location.pathname.startsWith('/archive/skills')
@@ -802,10 +806,9 @@ function AppSession() {
           path="/users"
           element={<RequireAuth><LeaderboardPage /></RequireAuth>}
         />
-        <Route
-          path={routes.users.feedback}
-          element={<RequireAuth><FeedbackPage /></RequireAuth>}
-        />
+        <Route path={routes.users.feedback} element={<RequireAuth><FeedbackListPage /></RequireAuth>} />
+        <Route path={routes.users.feedbackNew} element={<RequireAuth><FeedbackWritePage /></RequireAuth>} />
+        <Route path="/users/feedback/:feedbackId" element={<RequireAuth><FeedbackDetailPage /></RequireAuth>} />
         <Route
           path="/users/:userId"
           element={

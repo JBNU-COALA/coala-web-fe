@@ -77,6 +77,8 @@ export const routes = {
   users: {
     root: '/users',
     feedback: '/users/feedback',
+    feedbackNew: '/users/feedback/new',
+    feedbackDetail: (id: string | number) => `/users/feedback/${id}`,
     detail: (userId: string | number) => `/users/${userId}`,
   },
   admin: '/admin',
