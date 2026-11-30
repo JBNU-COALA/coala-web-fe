@@ -1,5 +1,5 @@
 /* 코알라톡 첫 방문 안내 */
-.chat-onboard { --onboard-ink: #1f2328; --onboard-muted: #6b7178; --onboard-accent: #ee783d; box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: #fff; color: var(--onboard-ink); box-shadow: 0 30px 90px #0f172a40; }
+.chat-onboard { --onboard-ink: #1f2328; --onboard-muted: #6b7178; --onboard-accent: #171717; box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: #fff; color: var(--onboard-ink); box-shadow: 0 30px 90px #0f172a40; }
 .chat-onboard[open] { display: flex; flex-direction: column; animation: onboard-in 280ms cubic-bezier(.2,.8,.2,1); }
 .chat-onboard::backdrop { background: #0f172a66; backdrop-filter: blur(2px); animation: onboard-fade 220ms ease-out; }
 
@@ -10,9 +10,9 @@
 .chat-onboard-stage.is-next { animation: onboard-slide-next 320ms cubic-bezier(.2,.8,.2,1); }
 .chat-onboard-stage.is-prev { animation: onboard-slide-prev 320ms cubic-bezier(.2,.8,.2,1); }
 
-.chat-onboard-scene { position: relative; display: grid; flex-shrink: 0; place-items: center; height: 236px; padding: 22px; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #ffe7d6 0%, transparent 55%), radial-gradient(110% 90% at 0% 100%, #d9f3e7 0%, transparent 60%), #f6f7f9; box-sizing: border-box; }
+.chat-onboard-scene { position: relative; display: grid; flex-shrink: 0; place-items: center; height: 236px; padding: 22px; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #eceef1 0%, transparent 55%), radial-gradient(110% 90% at 0% 100%, #d9f3e7 0%, transparent 60%), #f6f7f9; box-sizing: border-box; }
 .chat-onboard-scene--welcome { gap: 6px; align-content: center; }
-.chat-onboard-mascot { width: 132px; height: 132px; object-fit: contain; animation: onboard-bob 3s ease-in-out infinite; filter: drop-shadow(0 12px 18px #ee783d33); }
+.chat-onboard-mascot { width: 132px; height: 132px; object-fit: contain; animation: onboard-bob 3s ease-in-out infinite; filter: drop-shadow(0 12px 18px #1717171f); }
 .chat-onboard-wordmark { width: 140px; height: auto; }
 
 .chat-onboard-copy { padding: 22px 26px 8px; }
@@ -50,19 +50,19 @@
 .mock-member, .mock-room { display: flex; align-items: center; gap: 7px; }
 .mock-member small { margin-left: auto; color: #a0a5ac; font-size: 8px; }
 .mock-avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 22px; height: 22px; border-radius: 8px; background: #eef0f2; }
-.mock-avatar--mint { background: #d8f1e5; } .mock-avatar--peach { background: #fde4d3; } .mock-avatar--group { background: #f4efe6; }
+.mock-avatar--mint { background: #d8f1e5; } .mock-avatar--peach { background: #eef0f2; } .mock-avatar--group { background: #f4efe6; }
 .mock-primary { justify-self: end; padding: 4px 10px; border-radius: 7px; background: #171717; color: #fff; font-weight: 600; }
 .mock-room { padding: 6px 2px; }
 .mock-room > span:nth-child(2) { display: grid; flex: 1; gap: 1px; }
 .mock-room strong { color: #292c30; font-size: 11px; } .mock-room strong i { color: #9aa0a6; font-style: normal; font-weight: 500; }
 .mock-room small { color: #8a9098; }
-.mock-unread { min-width: 14px; padding: 1px 4px; border-radius: 8px; background: #ee783d; color: #fff; text-align: center; font-size: 8px; }
+.mock-unread { min-width: 14px; padding: 1px 4px; border-radius: 8px; background: #6b7178; color: #fff; text-align: center; font-size: 8px; }
 .mock-window--chat { gap: 9px; }
 .mock-bubble-row { display: flex; align-items: flex-end; gap: 6px; }
 .mock-bubble-row.is-mine { justify-content: flex-end; }
 .mock-bubble { padding: 6px 9px; border: 1px solid #eceef1; border-radius: 3px 11px 11px 11px; background: #fff; }
 .mock-bubble--mine { border-color: #171717; border-radius: 11px 3px 11px 11px; background: #171717; color: #fff; }
-.mock-meta { display: grid; justify-items: end; gap: 1px; color: #a0a5ac; font-size: 8px; } .mock-meta b { color: #ee783d; font-size: 9px; }
+.mock-meta { display: grid; justify-items: end; gap: 1px; color: #a0a5ac; font-size: 8px; } .mock-meta b { color: #6b7178; font-size: 9px; }
 .mock-typing { display: inline-flex; align-items: center; gap: 3px; color: #8a9098; font-size: 9px; }
 .mock-typing span { width: 4px; height: 4px; border-radius: 50%; background: #b9bec5; animation: onboard-typing 1.2s infinite ease-in-out; }
 .mock-typing span:nth-child(2) { animation-delay: .15s; } .mock-typing span:nth-child(3) { margin-right: 4px; animation-delay: .3s; }
@@ -89,7 +89,7 @@
 @keyframes onboard-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes onboard-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes onboard-typing { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
-@keyframes onboard-target { 0%, 100% { box-shadow: 0 0 0 0 #ee783d55; } 50% { box-shadow: 0 0 0 6px #ee783d00; } }
+@keyframes onboard-target { 0%, 100% { box-shadow: 0 0 0 0 #17171740; } 50% { box-shadow: 0 0 0 6px #17171700; } }
 
 /* 모바일: 전체 화면으로 열고, 미니 화면을 크게, 버튼은 아래 홈바 위에 고정 */
 @media (max-width: 640px) {
@@ -113,7 +113,10 @@
 }
 /* 미니 화면 프로필은 실제 코알라 아바타를 쓴다. */
 .mock-avatar--mint { background: #eef0f2 url('/koala-avatar-plush-male.png') center / 120% no-repeat; }
-.mock-avatar--peach { background: #fdf1e8 url('/koala-avatar-plush-female.png') center / 120% no-repeat; }
+.mock-avatar--peach { background: #eef0f2 url('/koala-avatar-plush-female.png') center / 120% no-repeat; }
 .chat-onboard .mock-meta b.is-target { padding: 0 4px; border-radius: 6px; outline-offset: 1px; }
 .chat-onboard .mock-icon-button.is-target, .chat-onboard .mock-search.is-target { outline-offset: 2px; }
 .chat-onboard .mock-convo-head small.is-target { outline-offset: 1px; }
+/* 진행 숫자(1 / 5)는 화면에서 숨기고 스크린 리더에만 읽힌다. 점 표시로 충분하다. */
+.chat-onboard-count { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.chat-onboard-progress { gap: 0; }
