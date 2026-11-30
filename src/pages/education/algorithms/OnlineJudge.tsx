@@ -9,9 +9,10 @@ import { CourseList } from '../CoursePages'
 import { PracticeAccessLink } from '../PracticeAccessLink'
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
-import { judgeApi, verdictText, type JudgeSubmission } from './api'
+import { judgeApi, type JudgeSubmission } from './api'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
 import { JudgeSample } from './JudgeSample'
+import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 import { ListingControls } from '../../../shared/ui/ListingControls'
 import { SearchField } from '../../../shared/ui/SearchField'
 import { SelectControl, type SelectControlOption } from '../../../shared/ui/SelectControl'
@@ -26,7 +27,7 @@ export function AlgorithmsPage() {
   const { user } = useAuth()
   return <div className="judge-page">
     <Routes><Route index element={<Navigate to="problems" replace />} /><Route path="problems" element={<Problems />} /><Route path="problems/:id" element={<Problem />} />
-      <Route path="submissions" element={<RequireAuth><History key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
+      <Route path="submissions" element={<RequireAuth><SubmissionHistory key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="submissions/:submissionId" element={<RequireAuth><SubmissionDetail key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
     <footer className="judge-attribution">채점 엔진 DMOJ · <a href="/api/education/algorithms/source.tar.gz">오픈소스 및 수정 소스 다운로드</a></footer>
   </div>
 }
@@ -110,26 +111,12 @@ function ProblemSolve({ id }: { id: string }) {
           ? <button className="judge-submit-button" disabled={busy || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '채점 중…' : '제출'}</button>
           : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}</div>
         {error && <p role="alert" className="education-message">{error}</p>}
-        {busy && <p role="status">코드를 컴파일하고 테스트하고 있습니다. 잠시 기다려 주세요.</p>}
-        {result && <div role="status" className={`judge-result ${result.verdict === 'ACCEPTED' ? 'accepted' : ''}`}><strong>{verdictText[result.verdict] ?? result.verdict}</strong>
-          {result.diagnostic && <pre>{result.diagnostic}</pre>}<Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
+        {busy && <div role="status" className="judge-result"><JudgeVerdict verdict="RUNNING" /><span className="education-muted">코드를 컴파일하고 테스트 케이스로 채점하고 있어요.</span></div>}
+        {result && <div role="status" className="judge-result"><JudgeVerdict verdict={result.verdict} />
+          {result.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${result.id}`}>컴파일 메시지 보기</Link>}
+          <Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
       </section>
     </article>}
   </>
 }
 
-function History() {
-  const { isLoggedIn, user } = useAuth()
-  const [revision, setRevision] = useState(0)
-  const load = useCallback((signal: AbortSignal) => isLoggedIn ? judgeApi.submissions(signal) : Promise.resolve([]), [isLoggedIn, user?.id])
-  const resource = useCtfResource(load, revision)
-  if (!isLoggedIn) return <p className="education-muted">COALA 로그인 후 내 제출 기록을 확인할 수 있습니다.</p>
-  return <><div className="education-list-heading"><h2>내 제출</h2><button className="judge-refresh" onClick={() => setRevision((n) => n + 1)}>새로고침</button></div>
-    <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
-    {resource.data && <div className="judge-table-wrap"><table className="judge-table"><thead><tr><th>문제</th><th>결과</th><th>언어</th><th>제출 시각</th></tr></thead><tbody>
-      {resource.data.map((row) => <tr key={row.id}><td><Link to={`${base}/problems/${row.problemId}`}>{row.problemId}. {row.title}</Link></td>
-        <td className={row.verdict === 'ACCEPTED' ? 'judge-ac' : ''}>{verdictText[row.verdict] ?? row.verdict}{row.diagnostic && <details><summary>컴파일 메시지</summary><pre>{row.diagnostic}</pre></details>}</td>
-        <td>{row.language === 'python' ? 'Python 3' : row.language === 'javascript' ? 'JavaScript' : row.language === 'cpp17' ? 'C++17' : row.language}</td><td>{new Date(`${row.createdAt}Z`).toLocaleString('ko-KR')}</td></tr>)}
-    </tbody></table>{!resource.data.length && <p className="education-muted">아직 제출한 코드가 없습니다.</p>}</div>}
-  </>
-}

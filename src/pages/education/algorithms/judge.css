@@ -95,3 +95,32 @@
 .judge-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1672 / 941; max-height: 320px; object-fit: cover; object-position: center 22%; }
 @keyframes judge-banner-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .judge-banner { animation: none; } }
+
+/* 채점 결과 색 (백준과 같은 구분) */
+.judge-verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+.judge-verdict.is-accepted { color: #009874; }
+.judge-verdict.is-wrong { color: #dd4124; }
+.judge-verdict.is-runtime { color: #5f4b8b; }
+.judge-verdict.is-limit { color: #fa7268; }
+.judge-verdict.is-compile { color: #0f4c81; }
+.judge-verdict.is-running { color: #e67e22; animation: judge-running 1.4s ease-in-out infinite; }
+.judge-verdict.is-system { color: #8a8f96; }
+.judge-verdict-spinner { width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: judge-spin 700ms linear infinite; }
+@keyframes judge-running { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes judge-spin { to { transform: rotate(360deg); } }
+
+/* 내 제출 목록 */
+.judge-history-actions { display: inline-flex; align-items: center; gap: 12px; }
+.judge-live { display: inline-flex; align-items: center; gap: 6px; color: #e67e22; font-size: 12px; }
+.judge-live > span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: judge-running 1.2s ease-in-out infinite; }
+.judge-history .judge-history-id { color: #8a8f96; font-variant-numeric: tabular-nums; }
+.judge-history-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.judge-diagnostic-link { color: #0f4c81; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.judge-diagnostic-link:hover { color: #0a3459; }
+.judge-result { grid-auto-flow: row; }
+.judge-result .judge-verdict { font-size: 16px; }
+
+/* 제출 상세(컴파일 메시지) */
+.judge-submission { display: grid; gap: 4px; }
+.judge-diagnostic { margin: 0; padding: 16px; overflow-x: auto; border: 1px solid #e3e5e8; border-radius: 6px; background: #f7f8f9; color: #33383d; font: 13px/1.6 'SFMono-Regular', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .judge-verdict.is-running, .judge-verdict-spinner, .judge-live > span { animation: none; } }
