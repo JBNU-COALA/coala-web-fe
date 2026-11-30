@@ -39,7 +39,10 @@ function Problems() {
   return <>
     <div className="judge-view-heading"><h2>알고리즘 문제</h2></div>
     <div className="judge-banner">
-      <img src="/coala-algorithms.webp" alt="Coala Algorithm — 코알라 알고리즘" width={1774} height={887} />
+      <picture>
+        <source media="(max-width: 640px)" srcSet="/coala-algorithms.webp" width={1774} height={887} />
+        <img src="/coala-algorithms-wide.webp" alt="Coala Algorithm — 코알라 알고리즘" width={1774} height={507} />
+      </picture>
     </div>
     <ListingControls label="알고리즘 문제 검색" search={<SearchField value={search} onChange={setSearch} placeholder="번호 또는 제목 검색" />} />
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
