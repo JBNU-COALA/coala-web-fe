@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNavPathActive } from './navigationData'
+import { isNavPathActive } from './navigation'
 
 describe('isNavPathActive', () => {
   it.each([

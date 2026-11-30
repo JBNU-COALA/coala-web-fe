@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import App from '../App'
+import App from '@/app/App'
 
 // Contract fixtures are test-only and are never imported by the application.
 const mock = vi.hoisted(() => ({ get: vi.fn(), updateUser: vi.fn(), logout: vi.fn(), loggedIn: true }))

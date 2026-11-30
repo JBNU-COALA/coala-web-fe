@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { authReturnTo } from '@/auth/returnTo'
 import type { UserData } from '@/api/auth'
 import { EducationPage } from './EducationPage'
-import { headerSubNavItems } from '../../navigation/navigationData'
+import { headerSubNavItems } from '@/routes/navigation'
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, resolveApiAssetUrl: (path: string) => path }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))

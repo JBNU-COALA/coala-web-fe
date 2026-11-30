@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from '../../App'
+import App from '@/app/App'
 
 const auth = vi.hoisted(() => ({ isLoggedIn: false, user: null as null | { id: number; verified: boolean }, logout: vi.fn() }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => auth }))

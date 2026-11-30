@@ -4,7 +4,7 @@ import { FilterTabs } from '@/components/ui/FilterTabs'
 import { ListingControls } from './ListingControls'
 import { SearchField } from '@/components/ui/SearchField'
 import { SectionNav } from '@/components/layout/SectionNav'
-import { buildContextPanel, headerSubNavItems } from '@/navigation/navigationData'
+import { buildContextPanel, headerSubNavItems } from '@/routes/navigation'
 
 describe('shared listing navigation', () => {
   it('keeps search and filters collapsed until requested, preserving values on close', () => {

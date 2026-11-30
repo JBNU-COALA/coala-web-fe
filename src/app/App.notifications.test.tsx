@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { notificationsApi, type NotificationItem } from './api/notifications'
+import { notificationsApi, type NotificationItem } from '@/api/notifications'
 import App from './App'
 
 const auth = vi.hoisted(() => ({
@@ -11,9 +11,9 @@ const auth = vi.hoisted(() => ({
   user: { id: 1, name: 'First user', email: 'first@example.test', role: 'USER' },
   logout: vi.fn(),
 }))
-vi.mock('./auth/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('./pages/home/HomePage', () => ({ HomePage: () => <div>Member portal</div> }))
-vi.mock('./api/notifications', () => ({ notificationsApi: {
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => auth }))
+vi.mock('@/pages/home/HomePage', () => ({ HomePage: () => <div>Member portal</div> }))
+vi.mock('@/api/notifications', () => ({ notificationsApi: {
   getNotifications: vi.fn(), getUnreadCount: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn(),
 } }))
 

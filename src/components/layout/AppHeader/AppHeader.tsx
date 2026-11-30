@@ -9,7 +9,7 @@ import {
   routePathById,
   type AppRoute,
   sectionIcons,
-} from '@/navigation/navigationData'
+} from '@/routes/navigation'
 import { Icon } from '@/components/ui/Icon'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { useAuth } from '@/auth/AuthContext'

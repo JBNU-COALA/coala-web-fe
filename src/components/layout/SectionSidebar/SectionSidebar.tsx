@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
 import { isAdminUser } from '@/auth/adminAccess'
 import { Icon } from '@/components/ui/Icon'
-import { isNavPathActive, sectionIcons, type HeaderNavItem, type HeaderSubNavItem } from '@/navigation/navigationData'
+import { isNavPathActive, sectionIcons, type HeaderNavItem, type HeaderSubNavItem } from '@/routes/navigation'
 import { routes } from '@/routes/paths'
 
 type SectionSidebarProps = {

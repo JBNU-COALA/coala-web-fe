@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { isSameUserId } from '@/auth/userIdentity'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
-import type { AppRoute } from './navigationData'
+import type { AppRoute } from '@/routes/navigation'
 
 type RailRoute = Extract<AppRoute, 'community' | 'recruit' | 'game' | 'service'>
 

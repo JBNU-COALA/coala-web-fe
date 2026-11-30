@@ -21,7 +21,7 @@ import { CommunityBanner } from '@/components/layout/CommunityBanner'
 import { servicesApi } from '@/api/services'
 import { attachmentsApi } from '@/api/attachments'
 import { resolveApiAssetUrl } from '@/api/client'
-import { resolveServicesTab, type ServicesTab } from '../../navigation/navigationData'
+import { resolveServicesTab, type ServicesTab } from '@/routes/navigation'
 import './services-hub.css'
 import './service-projects.css'
 

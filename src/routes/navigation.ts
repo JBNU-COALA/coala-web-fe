@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/ui/Icon'
-import { routes } from '@/routes/paths'
+import { routes } from './paths'
 
 export type AppRoute =
   | 'home'
