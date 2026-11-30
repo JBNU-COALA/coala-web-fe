@@ -3566,3 +3566,6 @@ textarea {
   .coala-header .main-nav-mega-link { font-size: 12px; font-weight: 400; }
   .main-nav-mega-link:focus-visible { outline: 2px solid #222; outline-offset: -2px; }
 }
+
+.coala-skip-link { position: fixed; top: 8px; left: 12px; z-index: 10000; padding: 12px 18px; border-radius: 8px; background: #fff; color: #163e2f; border: 2px solid #287557; transform: translateY(-160%); }
+.coala-skip-link:focus { transform: translateY(0); }

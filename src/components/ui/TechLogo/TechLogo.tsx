@@ -1,5 +1,3 @@
-export const availableTechNames = ['React', 'Vue.js', 'Next.js', 'TypeScript', 'JavaScript', 'Python', 'Java', 'Spring Boot', 'Node.js', 'Docker', 'Kubernetes', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'MongoDB', 'Elasticsearch', 'Kibana', 'Logstash', 'Prometheus', 'Grafana', 'Flask', 'MariaDB', 'Oracle', 'AWS', 'Nginx', 'Kafka', 'Jenkins', 'SonarQube', 'GitLab', 'Ansible', 'Harbor', 'Azure', 'Terraform', 'NCP', 'Argo CD']
-
 const logos: Record<string, string> = {
   react: 'react', reactjs: 'react', spring: 'spring', springboot: 'spring',
   typescript: 'typescript', javascript: 'javascript', python: 'python', java: 'java',

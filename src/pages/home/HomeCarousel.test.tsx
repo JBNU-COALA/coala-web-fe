@@ -15,6 +15,20 @@ beforeEach(() => { vi.mocked(siteApi.getBanners).mockResolvedValue([makeBanner(1
 afterEach(() => vi.useRealTimers())
 
 describe('home banner carousel', () => {
+  it('provides visible previous, next and persistent playback controls', async () => {
+    vi.useFakeTimers()
+    mount()
+    await act(async () => {})
+    fireEvent.click(screen.getByRole('button', { name: '다음 배너' }))
+    expect(screen.getByRole('heading', { name: '배너 2' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '이전 배너' }))
+    fireEvent.click(screen.getByRole('button', { name: '배너 자동 재생 정지' }))
+    act(() => vi.advanceTimersByTime(13000))
+    expect(screen.getByRole('heading', { name: '배너 1' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '배너 자동 재생 시작' }))
+    act(() => vi.advanceTimersByTime(6500))
+    expect(screen.getByRole('heading', { name: '배너 2' })).toBeTruthy()
+  })
   it('never replaces administrator copy based on a legacy banner title', async () => {
     vi.mocked(siteApi.getBanners).mockResolvedValue([makeBanner(1, { title: 'COALA Developer Club', description: '관리자가 수정한 모집 안내입니다.', eyebrow: '모집 안내' })])
     mount()

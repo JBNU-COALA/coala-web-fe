@@ -119,11 +119,13 @@ export function HomeCarousel() {
         })}
       </div>
       {banners.length > 1 && <div className="home-carousel-controls page-container">
+        <button className="home-carousel-control" type="button" aria-label="이전 배너" onClick={() => move(-1)}><Icon name="chevron-left" size={16} /></button>
         <div className="home-carousel-dots" aria-label="배너 선택">
           {banners.map((banner, i) => <button key={banner.id} type="button" aria-label={`${i + 1}. ${banner.title}`}
             aria-current={i === activeIndex ? 'true' : undefined} onClick={() => setIndex(i)}><span /><small className="home-carousel-tooltip" aria-hidden="true">{banner.title}</small></button>)}
         </div>
-
+        <button className="home-carousel-control" type="button" aria-label="다음 배너" onClick={() => move(1)}><Icon name="chevron-right" size={16} /></button>
+        {!reducedMotion && <button className="home-carousel-control home-carousel-playback" type="button" aria-label={playing ? '배너 자동 재생 정지' : '배너 자동 재생 시작'} onClick={() => setPlaying(current => !current)}>{playing ? '정지' : '재생'}</button>}
       </div>}
     </section>
   )

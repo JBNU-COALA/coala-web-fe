@@ -1,5 +1,6 @@
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import type { ComponentProps } from 'react'
 import type { RecruitStatus } from '@/api/recruits'
 import { routes } from '@/routes/paths'
 import { Icon } from '@/components/ui/Icon'
@@ -12,7 +13,7 @@ import {
   infoCategoryLabel,
   preview,
 } from './homeEditorial'
-import { useHomeFeed } from './useHomeFeed'
+import { useHomeFeed, type FeedSection } from './useHomeFeed'
 import { HomeCarousel } from './HomeCarousel'
 import './home-editorial.css'
 import '@/styles/portal-badge-colors.css'
@@ -31,40 +32,30 @@ const recruitStatusLabel: Record<RecruitStatus, string> = {
 }
 
 export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArticle }: HomePageProps) {
-  const navigate = useNavigate()
-  const { articles, posts, recruits, services, loading, errors } = useHomeFeed()
-
-  const openInfo = () => {
-    if (onOpenInfo) onOpenInfo()
-    else navigate(routes.community.info)
-  }
-  const openArticle = (id: number) => {
-    if (onOpenInfoArticle) onOpenInfoArticle(id)
-    else navigate(routes.community.infoPost(id))
-  }
-  const openPosts = () => {
-    if (onOpenAllPosts) onOpenAllPosts()
-    else navigate(routes.community.board)
-  }
-  const openPost = (boardId: number, postId: number) => {
-    if (onOpenPost) onOpenPost(boardId, postId)
-    else navigate(routes.community.boardPost(boardId, postId))
-  }
+  const { articles, posts, recruits, services, pending, errors, retry } = useHomeFeed()
+  const errorNotice = (section: FeedSection, label: string, hasData: boolean) => errors[section] && (
+    <div className="home-feed-error" role="status">
+      <span>{hasData ? `${label} 일부를 불러오지 못했습니다. 표시된 내용을 확인하거나 다시 시도해주세요.` : `${label} 정보를 불러오지 못했습니다.`}</span>
+      <button type="button" disabled={pending[section]} onClick={() => retry(section)} aria-label={`${label} 다시 시도`}>
+        {pending[section] ? '불러오는 중…' : '다시 시도'}
+      </button>
+    </div>
+  )
 
   return (
     <section className="coala-content coala-content--portal home-editorial">
       <HomeCarousel />
 
-      <div className="home-feed-columns home-editorial-container" aria-busy={loading}>
-        <section className="home-feed-column" aria-labelledby="home-posts-title">
+      <div className="home-feed-columns home-editorial-container">
+        <section className="home-feed-column" aria-labelledby="home-posts-title" aria-busy={pending.posts}>
           <header className="home-editorial-section-head">
-            <h2 id="home-posts-title"><span className="home-section-icon" aria-hidden="true">💬</span>게시판</h2>
-            <button type="button" onClick={openPosts}>더보기 <Icon name="chevron-right" size={18} /></button>
+            <h2 id="home-posts-title"><span className="home-section-icon" aria-hidden="true">💬</span>게시판 <small className="home-sort-label">최신순</small></h2>
+            <HomeLink to={routes.community.board} onNavigate={onOpenAllPosts} aria-label="게시판 더보기">더보기 <Icon name="chevron-right" size={18} /></HomeLink>
           </header>
-          {loading ? <LoadingSkeleton variant="list" count={3} label="게시글 불러오는 중" /> : <ul className="home-feed-list">
+          {pending.posts && posts.length === 0 ? <LoadingSkeleton variant="list" count={3} label="게시글 불러오는 중" /> : <ul className="home-feed-list">
             {posts.slice(0, 4).map((post) => (
               <li key={`${post.boardId}-${post.postId}`}>
-                <button type="button" className="home-feed-row" onClick={() => openPost(post.boardId, post.postId)}>
+                <HomeLink className="home-feed-row" to={routes.community.boardPost(post.boardId, post.postId)} onNavigate={onOpenPost ? () => onOpenPost(post.boardId, post.postId) : undefined}>
                   <span className="home-feed-body">
                     <span className="home-feed-copy"><strong>{post.title}</strong><span>{preview(post.content)}</span></span>
                     {getPostThumbnail(post) !== '/coala-card-placeholder.png' && <SafeImage className="home-feed-thumb" src={getPostThumbnail(post)} alt="" loading="lazy" />}
@@ -75,44 +66,46 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
                     <span aria-label={`댓글 ${post.commentCount ?? 0}`}><Icon name="message" size={16} />{post.commentCount ?? 0}</span>
                     <time dateTime={post.createdAt}>{formatHomeDate(post.createdAt)}</time>
                   </span>
-                </button>
+                </HomeLink>
               </li>
             ))}
-            {posts.length === 0 && <li className="home-editorial-empty">{errors.posts ? '게시글을 불러오지 못했습니다.' : '게시글이 없습니다.'}</li>}
+            {posts.length === 0 && !errors.posts && <li className="home-editorial-empty">게시글이 없습니다.</li>}
           </ul>}
+          {errorNotice('posts', '게시글', posts.length > 0)}
         </section>
 
-        <section className="home-feed-column" aria-labelledby="home-info-title">
+        <section className="home-feed-column" aria-labelledby="home-info-title" aria-busy={pending.articles}>
           <header className="home-editorial-section-head">
-            <h2 id="home-info-title"><span className="home-section-icon" aria-hidden="true">📚</span>정보공유</h2>
-            <button type="button" onClick={openInfo}>더보기 <Icon name="chevron-right" size={18} /></button>
+            <h2 id="home-info-title"><span className="home-section-icon" aria-hidden="true">📚</span>정보공유 <small className="home-sort-label">최신순</small></h2>
+            <HomeLink to={routes.community.info} onNavigate={onOpenInfo} aria-label="정보공유 더보기">더보기 <Icon name="chevron-right" size={18} /></HomeLink>
           </header>
-          {loading ? <LoadingSkeleton variant="list" count={3} label="정보공유 불러오는 중" /> : <ul className="home-feed-list">
+          {pending.articles && articles.length === 0 ? <LoadingSkeleton variant="list" count={3} label="정보공유 불러오는 중" /> : <ul className="home-feed-list">
             {articles.slice(0, 4).map((article) => (
               <li key={article.id}>
-                <button type="button" className="home-feed-row" onClick={() => openArticle(article.id)}>
+                <HomeLink className="home-feed-row" to={routes.community.infoPost(article.id)} onNavigate={onOpenInfoArticle ? () => onOpenInfoArticle(article.id) : undefined}>
                   <span className="home-feed-body"><span className="home-feed-copy"><strong>{article.title}</strong><span>{preview(article.content)}</span></span></span>
                   <span className="home-feed-meta">
                     <span className="home-feed-tag">{infoCategoryLabel[article.filter]}</span>
                     <span aria-label={`조회 ${article.viewCount}`}><Icon name="eye" size={16} />{article.viewCount}</span>
                     <time dateTime={article.createdAt ?? article.sourceDate}>{formatHomeDate(article.createdAt ?? article.sourceDate)}</time>
                   </span>
-                </button>
+                </HomeLink>
               </li>
             ))}
-            {articles.length === 0 && <li className="home-editorial-empty">{errors.articles ? '정보공유를 불러오지 못했습니다.' : '새로운 이야기를 준비하고 있습니다.'}</li>}
+            {articles.length === 0 && !errors.articles && <li className="home-editorial-empty">새로운 이야기를 준비하고 있습니다.</li>}
           </ul>}
+          {errorNotice('articles', '정보공유', articles.length > 0)}
         </section>
 
-        <section className="home-feed-column home-feed-column--recruit" aria-labelledby="home-recruit-title">
+        <section className="home-feed-column home-feed-column--recruit" aria-labelledby="home-recruit-title" aria-busy={pending.recruits}>
           <header className="home-editorial-section-head">
-            <h2 id="home-recruit-title"><span className="home-section-icon" aria-hidden="true">🤝</span>멤버 모집</h2>
-            <button type="button" onClick={() => navigate(routes.community.recruit)}>더보기 <Icon name="chevron-right" size={18} /></button>
+            <h2 id="home-recruit-title"><span className="home-section-icon" aria-hidden="true">🤝</span>멤버 모집 <small className="home-sort-label">최신순</small></h2>
+            <HomeLink to={routes.community.recruit} aria-label="멤버 모집 더보기">더보기 <Icon name="chevron-right" size={18} /></HomeLink>
           </header>
-          {loading ? <LoadingSkeleton variant="list" count={3} label="모집 불러오는 중" /> : <ul className="home-feed-list">
+          {pending.recruits && recruits.length === 0 ? <LoadingSkeleton variant="list" count={3} label="모집 불러오는 중" /> : <ul className="home-feed-list">
             {recruits.slice(0, 4).map((recruit) => (
               <li key={recruit.id}>
-                <button type="button" className="home-feed-row" onClick={() => navigate(routes.community.recruitNotice(recruit.id))}>
+                <HomeLink className="home-feed-row" to={routes.community.recruitNotice(recruit.id)}>
                   <span className="home-feed-body"><span className="home-feed-copy"><strong>{recruit.title}</strong><span>{recruit.shortDesc}</span></span></span>
                   <span className="home-feed-meta">
                     <span className={`home-feed-tag home-recruit-status--${recruit.status}`}>{recruitStatusLabel[recruit.status]}</span>
@@ -120,28 +113,29 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
                     {recruit.meetingType && <span>{recruit.meetingType}</span>}
                     <time dateTime={recruit.createdAt}>{formatHomeDate(recruit.createdAt)}</time>
                   </span>
-                </button>
+                </HomeLink>
               </li>
             ))}
-            {recruits.length === 0 && <li className="home-editorial-empty">{errors.recruits ? '모집을 불러오지 못했습니다.' : '진행 중인 모집이 없습니다.'}</li>}
+            {recruits.length === 0 && !errors.recruits && <li className="home-editorial-empty">등록된 모집 글이 없습니다.</li>}
           </ul>}
+          {errorNotice('recruits', '모집', recruits.length > 0)}
         </section>
       </div>
 
-      <section className="home-services home-editorial-container" aria-labelledby="home-services-title">
+      <section className="home-services home-editorial-container" aria-labelledby="home-services-title" aria-busy={pending.services}>
         <header className="home-editorial-section-head">
           <div>
             <h2 id="home-services-title"><span className="home-section-icon" aria-hidden="true">🐨</span>코알라가 만든 서비스</h2>
           </div>
-          <button type="button" onClick={() => navigate(routes.services.user)}>
+          <HomeLink to={routes.services.user}>
             서비스 전체 보기
             <Icon name="chevron-right" size={16} />
-          </button>
+          </HomeLink>
         </header>
         <div className="home-service-grid">
-          {loading && <LoadingSkeleton variant="cards" count={3} className="skeleton-list-slot" label="서비스를 불러오는 중입니다." />}
+          {pending.services && services.length === 0 && <LoadingSkeleton variant="cards" count={3} className="skeleton-list-slot" label="서비스를 불러오는 중입니다." />}
           {services.map((service) => (
-            <button key={service.id} type="button" className="home-service-item" onClick={() => navigate(routes.services.userDetail(service.id))}>
+            <HomeLink key={service.id} className="home-service-item" to={routes.services.userDetail(service.id)}>
               <span className="home-service-image">
                 <SafeImage
                   src={service.imageUrl ? getServiceThumbnail(service.imageUrl) : '/portal-koala-team.png'}
@@ -156,11 +150,21 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
                 {service.tags.length > 0 && <span className="home-service-tags">{service.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</span>}
                 <span className="home-service-owner"><CharacterAvatar name={service.owner} size="xs" /><span>{service.owner}</span></span>
               </span>
-            </button>
+            </HomeLink>
           ))}
-          {!loading && services.length === 0 && <p className="home-editorial-empty">{errors.services ? '서비스를 불러오지 못했습니다.' : '공개된 유저 서비스가 없습니다.'}</p>}
+          {!pending.services && !errors.services && services.length === 0 && <p className="home-editorial-empty">공개된 유저 서비스가 없습니다.</p>}
         </div>
+        {errorNotice('services', '서비스', services.length > 0)}
       </section>
     </section>
   )
+}
+
+function HomeLink({ onNavigate, ...props }: ComponentProps<typeof Link> & { onNavigate?: () => void }) {
+  return <Link {...props} onClick={event => {
+    if (onNavigate && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault()
+      onNavigate()
+    }
+  }} />
 }

@@ -347,3 +347,5 @@
 /* 배너 응답 전 자리 표시: 기본 문구 없이 높이만 유지한다. */
 .home-carousel--loading { min-height: var(--carousel-height); background: #f2f2f2; }
 .home-carousel--loading::after { content: none; }
+.home-carousel-controls .home-carousel-control { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 4px; border: 1px solid #ddd; border-radius: 8px; color: #333; background: #fffffff2; font-size: 11px; }
+.home-carousel-controls button:focus-visible { outline: 2px solid #287557; outline-offset: 2px; }

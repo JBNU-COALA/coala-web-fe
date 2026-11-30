@@ -1,11 +1,26 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { richPostExtensions } from './RichPostEditor'
+import { richPostExtensions } from './richPostExtensions'
 import { RichPostEditor } from './RichPostEditor'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 
 let editor: Editor | undefined
+it('uses the latest committed upload and error handlers after rerender', async () => {
+  const previousUpload = vi.fn(async () => '')
+  const previousError = vi.fn()
+  const upload = vi.fn(async () => { throw new Error('업로드 실패') })
+  const onError = vi.fn()
+  const props = { value: '', onChange: () => {}, disabled: false }
+  const view = render(<RichPostEditor {...props} uploadImage={previousUpload} onError={previousError} />)
+  view.rerender(<RichPostEditor {...props} uploadImage={upload} onError={onError} />)
+  const file = new File(['image'], 'image.png', { type: 'image/png' })
+  fireEvent.change(view.container.querySelector('input[type=file]')!, { target: { files: [file] } })
+  await waitFor(() => expect(onError).toHaveBeenCalledWith('업로드 실패'))
+  expect(upload).toHaveBeenCalledWith(file)
+  expect(previousUpload).not.toHaveBeenCalled()
+  expect(previousError).not.toHaveBeenCalled()
+})
 it('removes the divider before an ordered-list paragraph without removing numbering', () => {
   editor = new Editor({ extensions: richPostExtensions(), content: { type: 'doc', content: [{ type: 'orderedList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'first' }] }, { type: 'horizontalRule' }, { type: 'paragraph' }] }] }] } })
   let cursor = 0

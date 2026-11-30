@@ -67,9 +67,12 @@ function AppSession() {
 
   return (
     <div className={isAdminRoute ? 'coala-app coala-app--admin' : isChatRoute ? 'coala-app coala-app--chat' : 'coala-app'}>
+      <a className="coala-skip-link" href="#main-content">본문 바로가기</a>
       <AppHeader />
 
       <main
+        id="main-content"
+        tabIndex={-1}
         ref={mainRef}
         className={isAdminRoute ? 'coala-shell coala-shell--admin' : isAuthRoute ? 'coala-shell coala-shell--auth' : isChatRoute ? 'coala-shell coala-shell--chat' : 'coala-shell'}
       >

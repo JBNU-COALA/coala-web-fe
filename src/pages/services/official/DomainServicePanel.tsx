@@ -1,5 +1,5 @@
 import { SelectControl } from '@/components/ui/SelectControl'
-﻿import './application-motion.css'
+import './application-motion.css'
 import { useEffect, useState } from 'react'
 import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
 import { Icon } from '@/components/ui/Icon'

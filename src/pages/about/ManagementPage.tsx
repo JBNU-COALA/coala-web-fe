@@ -16,10 +16,13 @@ export function ManagementPage({ generations = managementGenerations }: { genera
   const [selectedId, setSelectedId] = useState(generations[0]?.id ?? '')
   const [touchedMember, setTouchedMember] = useState<string | null>(null)
   const touchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => {
+  useEffect(() => () => clearTimeout(touchTimer.current), [])
+  function selectGeneration(id: string) {
+    if (id === selectedId) return
+    clearTimeout(touchTimer.current)
     setTouchedMember(null)
-    return () => clearTimeout(touchTimer.current)
-  }, [selectedId])
+    setSelectedId(id)
+  }
   const selected = generations.find((generation) => generation.id === selectedId) ?? generations[0]
   const selectedIndex = selected ? generations.indexOf(selected) : -1
   const generationListRef = useRef<HTMLDivElement>(null)
@@ -35,11 +38,11 @@ export function ManagementPage({ generations = managementGenerations }: { genera
     <CommunityBanner title="임원진" description="함께 배우고 성장하는 코알라를 만들어가는 사람들입니다." tone="about" />
     <div className="management-body">
     {selected && <nav className="management-generations" aria-label="임원진 기수 선택">
-      <button className="management-arrow" type="button" aria-label="더 최근 기수" disabled={selectedIndex <= 0} onClick={() => setSelectedId(generations[selectedIndex - 1].id)}><Icon name="chevron-left" size={16} /></button>
+      <button className="management-arrow" type="button" aria-label="더 최근 기수" disabled={selectedIndex <= 0} onClick={() => selectGeneration(generations[selectedIndex - 1].id)}><Icon name="chevron-left" size={16} /></button>
       <div ref={generationListRef} className="management-generation-list">
-        {generations.map((generation) => <button key={generation.id} type="button" aria-current={generation.id === selected.id ? 'page' : undefined} onClick={() => setSelectedId(generation.id)}>{generation.label}</button>)}
+        {generations.map((generation) => <button key={generation.id} type="button" aria-current={generation.id === selected.id ? 'page' : undefined} onClick={() => selectGeneration(generation.id)}>{generation.label}</button>)}
       </div>
-      <button className="management-arrow" type="button" aria-label="이전 기수" disabled={selectedIndex >= generations.length - 1} onClick={() => setSelectedId(generations[selectedIndex + 1].id)}><Icon name="chevron-right" size={16} /></button>
+      <button className="management-arrow" type="button" aria-label="이전 기수" disabled={selectedIndex >= generations.length - 1} onClick={() => selectGeneration(generations[selectedIndex + 1].id)}><Icon name="chevron-right" size={16} /></button>
     </nav>}
     {selected?.term && <p className="management-term">{selected.term}</p>}
     {selected?.members.length ? <div className="management-grid" key={selected.id}>

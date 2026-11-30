@@ -6,7 +6,7 @@ export function authDestination(state: unknown): Destination | undefined {
   const from = state.from
   if (!from || typeof from !== 'object' || !('pathname' in from) || typeof from.pathname !== 'string') return
   const { pathname } = from
-  if (!pathname.startsWith('/') || pathname.startsWith('//') || /[\\?#\u0000-\u001f\u007f]/.test(pathname)) return
+  if (!pathname.startsWith('/') || pathname.startsWith('//') || /[\\?#]/.test(pathname) || Array.from(pathname).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return
   const search = 'search' in from && typeof from.search === 'string' && from.search.startsWith('?') ? from.search : ''
   const hash = 'hash' in from && typeof from.hash === 'string' && from.hash.startsWith('#') ? from.hash : ''
   const base = 'https://coala.invalid'

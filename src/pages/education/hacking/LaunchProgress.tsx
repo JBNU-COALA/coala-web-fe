@@ -16,26 +16,31 @@ type LaunchProgressProps = {
  * 요청이 끝나면 100%를 잠깐 보여준 뒤 사라져 접속 버튼에 자리를 넘긴다.
  */
 export function LaunchProgress({ active, label }: LaunchProgressProps) {
-  const [percent, setPercent] = useState(0)
-  const [visible, setVisible] = useState(active)
+  const [progress, setProgress] = useState({ active, visible: active, percent: active ? 4 : 0 })
+
+  // Reset a new request before rendering it, without a second effect-driven paint.
+  if (progress.active !== active) {
+    setProgress({ active, visible: active || progress.visible, percent: active ? 4 : 100 })
+  }
 
   useEffect(() => {
     if (!active) return
-    setVisible(true)
-    setPercent(4)
     const timer = window.setInterval(() => {
-      setPercent((value) => Math.min(SOFT_CAP, value + Math.max(0.6, (SOFT_CAP - value) * 0.08)))
+      setProgress(current => ({
+        ...current,
+        percent: Math.min(SOFT_CAP, current.percent + Math.max(0.6, (SOFT_CAP - current.percent) * 0.08)),
+      }))
     }, TICK_MS)
     return () => window.clearInterval(timer)
   }, [active])
 
   useEffect(() => {
-    if (active || !visible) return
-    setPercent(100)
-    const timer = window.setTimeout(() => setVisible(false), DONE_HOLD_MS)
+    if (active || !progress.visible) return
+    const timer = window.setTimeout(() => setProgress(current => ({ ...current, visible: false })), DONE_HOLD_MS)
     return () => window.clearTimeout(timer)
-  }, [active, visible])
+  }, [active, progress.visible])
 
+  const { percent, visible } = progress
   if (!visible) return null
   const rounded = Math.round(percent)
   return (
