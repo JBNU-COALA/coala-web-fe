@@ -8,7 +8,7 @@ import { ProjectShowcase } from './ProjectShowcase'
 import { AlumniShowcase } from './AlumniShowcase'
 import { AchievementTimeline } from './AchievementTimeline'
 import { CultureSection } from './CultureSection'
-import { useScrollReveal } from './useScrollReveal'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { KoalaPaw } from './KoalaIntro'
 
 type VineNode = { x: number; y: number }

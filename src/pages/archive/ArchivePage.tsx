@@ -11,7 +11,7 @@ import { ArchiveFilters } from './ArchiveFilters'
 import { ListingControls } from '@/components/ui/ListingControls'
 import { Pagination } from '@/components/ui/Pagination'
 import { usePagination } from '@/hooks/usePagination'
-import { useScrollReveal } from '../landing/useScrollReveal'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { ArchiveResourceCard } from './ArchiveResourceCard'
 import './archive.css'
 

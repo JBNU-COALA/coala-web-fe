@@ -4,16 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { servicesApi, type ServiceInquiry } from '@/api/services'
 import { useAuth } from '@/auth/AuthContext'
 import { ServiceInquiries } from './ServiceInquiries'
-import { ServicePage } from '@/pages/service/ServicePage'
-import { DomainServicePanel } from '@/pages/service/DomainServicePanel'
+import { ServicePage } from '@/pages/services/official/ServicePage'
+import { DomainServicePanel } from '@/pages/services/official/DomainServicePanel'
 
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('@/api/services', () => ({ servicesApi: {
   getInquiries: vi.fn(), getDomainInquiries: vi.fn(), createInquiry: vi.fn(), createDomainInquiry: vi.fn(),
 } }))
-vi.mock('@/pages/service/JcloudApplyForm', () => ({ JcloudApplyForm: () => null }))
-vi.mock('@/pages/service/JcloudApplyList', () => ({ JcloudApplyList: () => null }))
-vi.mock('@/pages/service/DomainApplyForm', () => ({ DomainApplyForm: () => null }))
+vi.mock('@/pages/services/official/JcloudApplyForm', () => ({ JcloudApplyForm: () => null }))
+vi.mock('@/pages/services/official/JcloudApplyList', () => ({ JcloudApplyList: () => null }))
+vi.mock('@/pages/services/official/DomainApplyForm', () => ({ DomainApplyForm: () => null }))
 
 type Kind = 'instances' | 'domains'
 const inquiry: ServiceInquiry = {

@@ -4,15 +4,15 @@ import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import { PublicFooter } from '@/components/layout/PublicFooter'
 import './recruiting.css'
-import { useScrollReveal } from './useScrollReveal'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { RecruitingPositionIcon } from './RecruitingPositionIcon'
 import { ScrollTopButton } from '@/components/layout/ScrollTopButton'
 
 import { positions } from './recruitingPositions'
-import briefcaseIcon from '../../assets/briefcase.png'
-import targetIcon from '../../assets/target.png'
-import calendarIcon from '../../assets/calendar.png'
-import questionIcon from '../../assets/question.png'
+import briefcaseIcon from '@/assets/briefcase.png'
+import targetIcon from '@/assets/target.png'
+import calendarIcon from '@/assets/calendar.png'
+import questionIcon from '@/assets/question.png'
 
 const values = [
   ['꾸준한', '하루에 조금씩이라도 계속 배우고 기록합니다. 작은 반복이 쌓여 실력이 된다고 믿어요.'],

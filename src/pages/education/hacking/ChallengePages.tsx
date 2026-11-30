@@ -17,7 +17,7 @@ import { useCtfResource } from './useCtfResource'
 import { EducationEmptyState } from '../EducationEmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { CtfHint } from './CtfHint'
-import { useScrollReveal } from '../../landing/useScrollReveal'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 export function ChallengeList({ api, session }: CtfWorkspace) {
   const [params, setParams] = useSearchParams()

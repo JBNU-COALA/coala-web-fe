@@ -1,7 +1,7 @@
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { usePageTransition } from '@/hooks/usePageTransition'
-import { useScrollReveal } from '../landing/useScrollReveal'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'

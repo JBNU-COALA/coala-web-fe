@@ -9,7 +9,7 @@ import {
   parsePostRouteKey,
   parseRouteId,
 } from '@/utils/communityBoards'
-import { ManagementPage } from '@/pages/landing/ManagementPage'
+import { ManagementPage } from '@/pages/about/ManagementPage'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const ChatPage = lazy(() => import('@/pages/chat/ChatPage').then(m => ({ default: m.ChatPage })))
