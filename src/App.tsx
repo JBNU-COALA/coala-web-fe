@@ -1117,14 +1117,14 @@ function AppSession() {
                                     name={
                                       notification.type === 'COMMENT'
                                       || notification.type === 'REPLY'
-                                        ? 'message'
+                                        ? 'message-color'
                                         : notification.type === 'LIKE'
-                                          ? 'heart'
+                                          ? 'heart-color'
                                         : notification.type === 'RECRUIT'
-                                          ? 'users'
-                                          : 'book'
+                                          ? 'users-color'
+                                          : 'file-color'
                                     }
-                                    size={14}
+                                    size={16}
                                   />
                                 </span>
                                 <span className="header-notification-copy">
