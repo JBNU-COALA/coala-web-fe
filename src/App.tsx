@@ -1,3 +1,4 @@
+import { subscribeNotifications } from './shared/api/notificationStream'
 import { lazy, Suspense, type FocusEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -428,19 +429,22 @@ function AppSession() {
   useEffect(() => {
     if (!isLoggedIn) return undefined
     const isCurrent = captureScope()
-    const refreshCount = () => {
-      if (markingRead.current) return
-      const request = ++unreadRequest.current
-      notificationsApi.getUnreadCount()
-        .then((response) => {
-          if (isCurrent() && request === unreadRequest.current) setUnreadNotificationCount(response.count)
-        })
-        .catch(() => {})
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    const refresh = () => {
+      clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(() => {
+        if (!isCurrent()) return
+        if (markingRead.current) { refresh(); return }
+        void loadNotifications()
+      }, 150)
     }
-    refreshCount()
-    const intervalId = window.setInterval(refreshCount, 60000)
-    return () => window.clearInterval(intervalId)
-  }, [captureScope, isLoggedIn])
+    const request = ++unreadRequest.current
+    notificationsApi.getUnreadCount().then(result => {
+      if (isCurrent() && request === unreadRequest.current) setUnreadNotificationCount(result.count)
+    }).catch(() => {})
+    const stop = subscribeNotifications(refresh)
+    return () => { stop(); clearTimeout(refreshTimer) }
+  }, [captureScope, isLoggedIn, loadNotifications])
 
   const handleHeaderSubNavSelect = (path: string, parentId: string) => {
     navigate(path)
