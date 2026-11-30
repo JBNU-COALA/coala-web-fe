@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Icon } from '../../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { HelpTip } from './HelpTip'
-import { LoadingSkeleton } from '../../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { ctfInstanceHref } from './api'
 import type { CtfInstance } from './types'
-import { LoadErrorState } from '../../../shared/ui/LoadErrorState'
+import { LoadErrorState } from '@/components/ui/LoadErrorState'
 
 export function CtfResourceState({ loading, error, retry }: { loading: boolean; error: string | null; retry: () => void }) {
   if (loading) return <LoadingSkeleton variant="cards" label="실습 자료를 불러오는 중..." />

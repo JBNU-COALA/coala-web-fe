@@ -1,7 +1,7 @@
 import './jcloud-provider.css'
 import { JcloudApplyForm } from './JcloudApplyForm'
 import { JcloudApplyList } from './JcloudApplyList'
-import { ServiceWorkspace } from '../../shared/ui/ServiceWorkspace'
+import { ServiceWorkspace } from '@/components/widgets/ServiceWorkspace'
 
 export function ServicePage({ embedded = false }: { embedded?: boolean }) {
   const content = <ServiceWorkspace kind="instances"

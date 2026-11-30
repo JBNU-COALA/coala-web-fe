@@ -5,8 +5,8 @@ import '@uiw/react-markdown-preview/markdown.css'
 import { postsApi, type CommentItem, type PostDetail } from '@/api/posts'
 import { moderationApi } from '@/api/moderation'
 import { postCategoryMeta } from '@/utils/postCategories'
-import { Icon } from '../../shared/ui/Icon'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { useAuth } from '@/auth/AuthContext'
 import type { UserData } from '@/api/auth'
 import { isSameUserId } from '@/auth/userIdentity'
@@ -14,7 +14,7 @@ import { rewriteMarkdownImageUrls, normalizeMarkdownAttachmentUrl, prepareMarkdo
 import { parsePostRouteKey, resolveCommunityBoardFilter } from '@/utils/communityBoards'
 import { resolveApiAssetUrl } from '@/api/client'
 import { useRequestScope } from '@/hooks/useRequestScope'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type PostDetailPageProps = {
   postId: string

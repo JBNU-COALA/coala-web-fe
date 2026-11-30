@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Icon, type IconName } from './Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import './SectionNav.css'
 
 type SectionNavProps<T extends string> = {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../../shared/ui/Icon'
-import { SelectControl } from '../../shared/ui/SelectControl'
+import { Icon } from '@/components/ui/Icon'
+import { SelectControl } from '@/components/ui/SelectControl'
 
 type Props = {
   options: { id: string; label: string }[]

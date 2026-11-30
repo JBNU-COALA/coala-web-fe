@@ -1,12 +1,12 @@
-import { LoadErrorState } from './LoadErrorState'
+import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { LoginRequiredState } from './LoginRequiredState'
+import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
 import { servicesApi, type ServiceInquiry } from '@/api/services'
 import { mutationError } from '@/api/mutationError'
 import { useAuth } from '@/auth/AuthContext'
-import { Icon } from './Icon'
+import { Icon } from '@/components/ui/Icon'
 import './serviceInquiries.css'
-import { LoadingSkeleton } from './LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type InquiryKind = 'instances' | 'domains'
 const serviceNames = { instances: '인스턴스', domains: '도메인' } as const

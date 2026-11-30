@@ -1,4 +1,4 @@
-import type { IconName } from '../shared/ui/Icon'
+import type { IconName } from '@/components/ui/Icon'
 import { routes } from '@/routes/paths'
 
 export type AppRoute =

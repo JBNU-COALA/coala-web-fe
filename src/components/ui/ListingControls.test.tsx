@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { FilterTabs } from './FilterTabs'
 import { ListingControls } from './ListingControls'
 import { SearchField } from './SearchField'
-import { SectionNav } from './SectionNav'
-import { buildContextPanel, headerSubNavItems } from '../../navigation/navigationData'
+import { SectionNav } from '@/components/layout/SectionNav'
+import { buildContextPanel, headerSubNavItems } from '@/navigation/navigationData'
 
 describe('shared listing navigation', () => {
   it('keeps search and filters collapsed until requested, preserving values on close', () => {

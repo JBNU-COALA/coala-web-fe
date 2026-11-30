@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
-import { Icon } from '../../shared/ui/Icon'
+import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
+import { Icon } from '@/components/ui/Icon'
 import { servicesApi } from '@/api/services'
 import { useAuth } from '@/auth/AuthContext'
 import posthog, { isPostHogConfigured } from '@/lib/posthog'

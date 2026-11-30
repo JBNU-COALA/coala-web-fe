@@ -1,9 +1,9 @@
-import { SelectControl } from '../../shared/ui/SelectControl'
+import { SelectControl } from '@/components/ui/SelectControl'
 import { ParticipantPicker } from './ParticipantPicker'
 import { ActivityPhotos } from './ActivityPhotos'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import {
   activityToday,
   parseDate,

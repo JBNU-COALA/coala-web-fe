@@ -9,9 +9,9 @@ import {
   routePathById,
   type AppRoute,
 } from './navigation/navigationData'
-import { Icon } from './shared/ui/Icon'
+import { Icon } from './components/ui/Icon'
 import { usePageTransition } from './hooks/usePageTransition'
-import { CharacterAvatar } from './shared/ui/CharacterAvatar'
+import { CharacterAvatar } from './components/ui/CharacterAvatar'
 import { useAuth } from './auth/AuthContext'
 import { RequireAuth } from './auth/RequireAuth'
 import { authDestination, authReturnTo } from './auth/returnTo'
@@ -37,12 +37,12 @@ import './styles/compact-inputs.css'
 import { LandingPage } from './pages/landing/LandingPage'
 import { ManagementPage } from './pages/landing/ManagementPage'
 import { RecruitingPage } from './pages/landing/RecruitingPage'
-import { PublicFooter } from './pages/landing/PublicFooter'
+import { PublicFooter } from './components/layout/PublicFooter'
 import './pages/landing/forest-theme.css'
-import { LoadingSkeleton } from './shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from './components/ui/LoadingSkeleton'
 import { ChatProvider, useChat } from './pages/chat/ChatContext'
-import { PracticeWidget } from './shared/ui/PracticeWidget'
-import { NotebookPracticeWidget } from './shared/ui/NotebookPracticeWidget'
+import { PracticeWidget } from './components/widgets/PracticeWidget'
+import { NotebookPracticeWidget } from './components/widgets/NotebookPracticeWidget'
 
 const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }
 

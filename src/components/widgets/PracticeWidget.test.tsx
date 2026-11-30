@@ -3,7 +3,7 @@ import { Link, MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { PracticeWidget } from './PracticeWidget'
 const mocks = vi.hoisted(() => ({ instances: vi.fn(), stop: vi.fn() }))
-vi.mock('../../pages/education/hacking/api', async (original) => ({ ...await original<typeof import('../../pages/education/hacking/api')>(), createCtfApi: () => mocks }))
+vi.mock('@/pages/education/hacking/api', async (original) => ({ ...await original<typeof import('@/pages/education/hacking/api')>(), createCtfApi: () => mocks }))
 const instance = { id: 'one', challenge_id: 'web-one', kind: 'http', host: '', port: 8080, url: null, connection_url: `/ctf/container/ctf-${'a'.repeat(32)}.${'b'.repeat(64)}/`, expires_at: new Date(Date.now() + 1800000).toISOString(), dry_run: false }
 beforeEach(() => vi.clearAllMocks())
 

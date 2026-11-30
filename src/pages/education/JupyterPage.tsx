@@ -5,8 +5,8 @@ import { featureError } from '@/api/featureError'
 import { notebookHref, notifyNotebookChanged, useNotebookSession, type NotebookSession } from '@/api/notebook'
 import { useAuth } from '@/auth/AuthContext'
 import { useApiResource } from '@/hooks/useApiResource'
-import { Icon } from '../../shared/ui/Icon'
-import { NotebookStopControl } from '../../shared/ui/NotebookStopControl'
+import { Icon } from '@/components/ui/Icon'
+import { NotebookStopControl } from '@/components/widgets/NotebookStopControl'
 import { NotebookGpuPanel } from './NotebookGpuPanel'
 
 type JupyterStatus = { available: boolean }

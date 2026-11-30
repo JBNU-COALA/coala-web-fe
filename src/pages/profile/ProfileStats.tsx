@@ -1,4 +1,4 @@
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 type ProfileStatsProps = {
   points: number

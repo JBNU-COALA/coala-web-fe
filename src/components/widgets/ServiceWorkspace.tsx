@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
 import { isAdminUser } from '@/auth/adminAccess'
 import { routes } from '@/routes/paths'
-import { Icon, type IconName } from './Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { ServiceInquiries } from './ServiceInquiries'
 import './ServiceWorkspace.css'
 

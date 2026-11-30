@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { notebookHref, useNotebookSession } from '@/api/notebook'
 import { routes } from '@/routes/paths'
-import { Icon } from './Icon'
+import { Icon } from '@/components/ui/Icon'
 import { NotebookStopControl } from './NotebookStopControl'
 
 export function NotebookPracticeWidget({ userId }: { userId: number }) {

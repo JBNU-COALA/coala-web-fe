@@ -1,6 +1,6 @@
 import type { UserDetailsDraft } from '@/api/userDetails'
 import './user-details-fields.css'
-import { Icon } from './Icon'
+import { Icon } from '@/components/ui/Icon'
 
 export function UserDetailsFields({ value, onChange, email, disabled = false }: {
   value: UserDetailsDraft

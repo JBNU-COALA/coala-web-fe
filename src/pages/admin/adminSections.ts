@@ -1,4 +1,4 @@
-import type { IconName } from '../../shared/ui/Icon'
+import type { IconName } from '@/components/ui/Icon'
 
 export const adminDestinations = [
   { id: 'stats', label: '운영 현황', icon: 'award-color', group: '운영' },

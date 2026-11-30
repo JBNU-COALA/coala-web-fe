@@ -1,4 +1,4 @@
-import { LoadErrorState } from './LoadErrorState'
+import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -8,9 +8,9 @@ import {
 import { useAuth } from '@/auth/AuthContext'
 import type { StudyGroup } from '@/utils/activity'
 import { routes } from '@/routes/paths'
-import { Icon } from './Icon'
+import { Icon } from '@/components/ui/Icon'
 import './studyConnections.css'
-import { LoadingSkeleton } from './LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 type StudyConnectionsProps = {
   userId?: string

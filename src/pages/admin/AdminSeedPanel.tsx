@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { adminEducationApi } from '@/api/adminEducation'
 import { featureError } from '@/api/featureError'
 import { useApiResource } from '@/hooks/useApiResource'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 export function AdminSeedPanel({ onInstalled }: { onInstalled?: () => void }) {
   const [revision, setRevision] = useState(0)

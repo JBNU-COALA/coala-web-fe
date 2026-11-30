@@ -1,4 +1,4 @@
-import { TagInput } from '../../shared/ui/TagInput'
+import { TagInput } from '@/components/editor/TagInput'
 
 type RecruitTagFieldProps = {
   value: string

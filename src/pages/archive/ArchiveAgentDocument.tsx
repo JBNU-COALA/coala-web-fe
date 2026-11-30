@@ -3,8 +3,8 @@ import MDEditor from '@uiw/react-md-editor/nohighlight'
 import type { ArchiveItem } from '@/api/archive'
 import { prepareMarkdownForDisplay } from '@/utils/markdown'
 import { routes } from '@/routes/paths'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
 import { getArchiveSourceHref, getMaterialLabel } from './archiveModel'
 
 type ArchiveAgentDocumentProps = {

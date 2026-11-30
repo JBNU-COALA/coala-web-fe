@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react'
 import type { RecruitCategory, RecruitStatus } from '@/api/recruits'
-import { Icon } from '../../shared/ui/Icon'
-import { SelectControl, type SelectControlOption } from '../../shared/ui/SelectControl'
+import { Icon } from '@/components/ui/Icon'
+import { SelectControl, type SelectControlOption } from '@/components/ui/SelectControl'
 import { RecruitTagField } from './RecruitTagField'
-import { TechStackPicker } from '../../shared/ui/TechStackPicker'
+import { TechStackPicker } from '@/components/editor/TechStackPicker'
 import { RecruitRoleFields } from './RecruitRoleFields'
 import type { RecruitDraft } from './recruitDraft'
 

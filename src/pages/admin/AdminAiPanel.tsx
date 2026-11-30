@@ -1,4 +1,4 @@
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import client from '@/api/client'
 import './admin-ai.css'

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { createCtfApi, ctfErrorMessage, ctfInstanceHref } from '../../pages/education/hacking/api'
-import type { CtfInstance } from '../../pages/education/hacking/types'
+import { createCtfApi, ctfErrorMessage, ctfInstanceHref } from '@/pages/education/hacking/api'
+import type { CtfInstance } from '@/pages/education/hacking/types'
 import { routes } from '@/routes/paths'
-import { Icon } from './Icon'
-import { ConfirmDialog } from './ConfirmDialog'
+import { Icon } from '@/components/ui/Icon'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import './practiceWidget.css'
 
 const api = createCtfApi()

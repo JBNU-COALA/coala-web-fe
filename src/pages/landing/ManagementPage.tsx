@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../../shared/ui/Icon'
-import { CommunityBanner } from '../community/CommunityBanner'
+import { Icon } from '@/components/ui/Icon'
+import { CommunityBanner } from '@/components/layout/CommunityBanner'
 import { managementGenerations, type ManagementGeneration } from './managementData'
 import './management.css'
 

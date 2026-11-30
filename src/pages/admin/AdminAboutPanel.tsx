@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { siteApi, type SiteAboutContent } from '@/api/site'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { AdminField as Field, AdminLoadState } from './AdminFields'
 import { useAdminResource } from './useAdminResource'
 

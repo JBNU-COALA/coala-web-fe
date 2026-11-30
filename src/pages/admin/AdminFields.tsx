@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 export function AdminField({ label, children }: { label: string; children: ReactNode }) {
   return <label className="admin-field"><span>{label}</span>{children}</label>

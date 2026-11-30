@@ -1,15 +1,15 @@
-import { LoadErrorState } from '../../shared/ui/LoadErrorState'
+import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { archiveApi, type ArchiveItem } from '@/api/archive'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
-import { SearchField } from '../../shared/ui/SearchField'
-import { PageFrame } from '../../shared/ui/PageFrame'
-import { type FilterTabOption } from '../../shared/ui/FilterTabs'
+import { Icon } from '@/components/ui/Icon'
+import { SearchField } from '@/components/ui/SearchField'
+import { PageFrame } from '@/components/layout/PageFrame'
+import { type FilterTabOption } from '@/components/ui/FilterTabs'
 import { ArchiveFilters } from './ArchiveFilters'
-import { ListingControls } from '../../shared/ui/ListingControls'
-import { Pagination } from '../../shared/ui/Pagination'
+import { ListingControls } from '@/components/ui/ListingControls'
+import { Pagination } from '@/components/ui/Pagination'
 import { usePagination } from '@/hooks/usePagination'
 import { useScrollReveal } from '../landing/useScrollReveal'
 import { ArchiveResourceCard } from './ArchiveResourceCard'
@@ -19,7 +19,7 @@ import {
   weekdayLabels, resolveArchiveCategory, toLocalDateKey, currentMonthKey, getArchiveItemDate,
   formatArchiveDay, formatArchiveMonth, shiftMonth, buildCalendarDays, getMaterialLabel, getArchiveSourceHref,
 } from './archiveModel'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 export function ArchivePage() {
   const location = useLocation()

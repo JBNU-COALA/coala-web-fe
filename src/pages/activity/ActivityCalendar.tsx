@@ -7,7 +7,7 @@ import {
   type StudyGroup,
   type StudyRecord
 } from '@/utils/activity'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 export function ActivityCalendar({
   date,

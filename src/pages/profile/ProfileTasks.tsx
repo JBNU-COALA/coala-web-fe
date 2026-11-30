@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import type { ProfileOverview } from './profileOverview'
 
 const count = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString()

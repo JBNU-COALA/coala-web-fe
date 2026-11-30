@@ -1,6 +1,6 @@
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
-import { TechLogo } from '../../shared/ui/TechLogo'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
+import { TechLogo } from '@/components/ui/TechLogo'
 import { ServiceGallery } from './ServiceGallery'
 import type { MemberService } from './ServicesPage'
 

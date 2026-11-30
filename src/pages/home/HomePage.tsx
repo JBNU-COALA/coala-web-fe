@@ -1,10 +1,10 @@
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { useNavigate } from 'react-router-dom'
 import type { RecruitStatus } from '@/api/recruits'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
-import { SafeImage } from '../../shared/ui/SafeImage'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
+import { SafeImage } from '@/components/ui/SafeImage'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import {
   formatHomeDate,
   getPostThumbnail,

@@ -1,5 +1,5 @@
-import { Icon } from '../../shared/ui/Icon'
-import { CommunityBanner } from './CommunityBanner'
+import { Icon } from '@/components/ui/Icon'
+import { CommunityBanner } from '@/components/layout/CommunityBanner'
 
 type CommunityHubPageProps = {
   onOpenBoard: () => void

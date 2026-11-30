@@ -1,8 +1,8 @@
-import { LoadErrorState } from '../../shared/ui/LoadErrorState'
+import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { Link } from 'react-router-dom'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { profileActivityHref, type ProfileActivityItem } from './profileOverview'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const applicationStatuses: Record<string, string> = {
   submitted: '검토 중', accepted: '승인', rejected: '미선정',

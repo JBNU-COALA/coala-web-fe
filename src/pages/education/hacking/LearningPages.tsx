@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../../shared/ui/Icon'
-import { Pagination } from '../../../shared/ui/Pagination'
-import { FilterTabs } from '../../../shared/ui/FilterTabs'
+import { Icon } from '@/components/ui/Icon'
+import { Pagination } from '@/components/ui/Pagination'
+import { FilterTabs } from '@/components/ui/FilterTabs'
 import { usePagination } from '@/hooks/usePagination'
 import type { CtfWorkspace } from './HackingPage'
 import { ctfErrorMessage } from './api'
@@ -13,8 +13,8 @@ import { EducationEmptyState } from '../EducationEmptyState'
 import { educationApi } from '@/api/education'
 import { CourseLinks } from '../CoursePages'
 import { isSameUserId } from '@/auth/userIdentity'
-import { CharacterAvatar } from '../../../shared/ui/CharacterAvatar'
-import { SearchField } from '../../../shared/ui/SearchField'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { SearchField } from '@/components/ui/SearchField'
 
 export function CurriculumPage({ api, session }: CtfWorkspace) {
   const [revision, setRevision] = useState(0)

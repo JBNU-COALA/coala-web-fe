@@ -1,9 +1,9 @@
-import './public-header.css'
+import { PublicHeader } from '@/components/layout/PublicHeader'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './landing.css'
 import './hero-art-colors.css'
-import { PublicFooter } from './PublicFooter'
+import { PublicFooter } from '@/components/layout/PublicFooter'
 import { ProjectShowcase } from './ProjectShowcase'
 import { AlumniShowcase } from './AlumniShowcase'
 import { AchievementTimeline } from './AchievementTimeline'
@@ -75,12 +75,7 @@ export function LandingPage() {
   const [introFinished, setIntroFinished] = useState(false)
   return <div ref={revealRoot} className={`jungle-site jungle-reveal${introFinished ? ' jungle-reveal--finished' : ''}`}>
     <a className="jungle-skip" href="#jungle-activities">본문으로 건너뛰기</a>
-    <header className="jungle-header">
-      <Link className="jungle-logo" to="/" aria-label="코알라 홈"><img className="public-header-symbol" src="/coala-logo.svg" alt="" /><img className="jungle-brand-image" src="/coala-wordmark.svg" alt="Coala" /></Link>
-      <nav aria-label="동아리 소개 메뉴">
-        <Link to="/portal">HOME</Link><Link to="/about/management">STAFF</Link><Link to="/recruiting">RECRUITING</Link>
-      </nav>
-    </header>
+    <PublicHeader variant="jungle" />
 
     <main>
       <section className="jungle-hero" aria-labelledby="jungle-title">

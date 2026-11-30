@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { adminEducationApi, type ManagedChallenge } from '@/api/adminEducation'
 import type { EducationCourse, EducationLesson, EducationSubject } from '@/api/education'
 import { featureError } from '@/api/featureError'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { AdminField } from './AdminFields'
 import { useAdminEditorFocus } from './useAdminEditorFocus'
 

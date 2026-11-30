@@ -1,4 +1,4 @@
-import { SelectControl } from '../../shared/ui/SelectControl'
+import { SelectControl } from '@/components/ui/SelectControl'
 
 type Props = { label: string; value: string; options: { value: string; label: string }[]; disabled?: boolean; onChange: (value: string) => void }
 

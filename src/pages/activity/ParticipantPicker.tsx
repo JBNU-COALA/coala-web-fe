@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from 'react'
 import type { ActivityMemberOption, StudyMember } from '@/utils/activity'
 import { searchActivityMembers } from '@/api/activityRepository'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
 
 export function ParticipantPicker({ selected, onAdd }: {
   selected: StudyMember[]

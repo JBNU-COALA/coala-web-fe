@@ -3,8 +3,8 @@ import type { StudyRecord } from '@/utils/activity'
 import { parseDate } from '@/utils/activity'
 import { routes } from '@/routes/paths'
 import { toPlainContentPreview } from '@/utils/contentPreview'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
 import { ActivityPhotoPreview } from './ActivityPhotos'
 
 export function AttendanceCard({ record, groupName, search, recruitId }: {

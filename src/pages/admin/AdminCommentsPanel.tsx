@@ -5,8 +5,8 @@ import { adminCommentsApi, type CommentAction, type ManagedComment } from '@/api
 import { featureError } from '@/api/featureError'
 import { useApiResource } from '@/hooks/useApiResource'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
-import { Pagination } from '../../shared/ui/Pagination'
+import { Icon } from '@/components/ui/Icon'
+import { Pagination } from '@/components/ui/Pagination'
 import { AdminField, AdminLoadState } from './AdminFields'
 
 const labels: Record<ManagedComment['status'], string> = { ACTIVE: '공개', HIDDEN: '숨김', DELETED: '작성자 삭제', ADMIN_DELETED: '관리자 삭제', BLOCKED: '차단' }

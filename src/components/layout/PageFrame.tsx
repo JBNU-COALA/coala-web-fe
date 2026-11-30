@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CommunityBanner } from '../../pages/community/CommunityBanner'
+import { CommunityBanner } from './CommunityBanner'
 
 type PageFrameProps = {
   title: string

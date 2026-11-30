@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import client from '@/api/client'
 import type { AttachmentUploadResponse } from '@/api/attachments'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 type FeedbackAttachmentProps = {
   file: AttachmentUploadResponse

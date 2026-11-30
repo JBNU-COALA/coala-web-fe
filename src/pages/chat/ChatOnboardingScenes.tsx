@@ -1,4 +1,4 @@
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 /*
  * 온보딩용 미니 화면. 실제 코알라톡 화면을 축소해 그린 그림이라 모두 aria-hidden이며,

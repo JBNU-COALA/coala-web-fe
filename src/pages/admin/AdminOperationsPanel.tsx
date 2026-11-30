@@ -5,7 +5,7 @@ import { useApiResource } from '@/hooks/useApiResource'
 import { AdminLoadState } from './AdminFields'
 import { AdminSeedPanel } from './AdminSeedPanel'
 import { adminDestinations, type AdminDestination } from './adminSections'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { adminEducationApi } from '@/api/adminEducation'
 
 export function AdminOperationsPanel({ onNavigate }: { onNavigate: (destination: AdminDestination) => void }) {

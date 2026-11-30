@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { availableTechNames, TechLogo } from './TechLogo'
+import { availableTechNames, TechLogo } from '@/components/ui/TechLogo'
 import './techStackPicker.css'
 
 export function TechStackPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {

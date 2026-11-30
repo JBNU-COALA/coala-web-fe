@@ -3,7 +3,7 @@ import { AdminDetail } from './AdminDetail'
 import { useState, type FormEvent } from 'react'
 import { adminApi } from '@/api/admin'
 import type { BoardCategoryKey, BoardData, BoardType } from '@/api/boards'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { AdminField as Field } from './AdminFields'
 
 const boardTypes: Record<BoardType, string> = { NORMAL: '일반', RECRUIT: '모집', ANONYMOUS: '익명' }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { adminApi } from '@/api/admin'
 import type { SiteBanner, SiteBannerPayload } from '@/api/site'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { AdminField as Field, AdminLoadState } from './AdminFields'
 import { isImageUrl, isInternalPath } from './adminValidation'
 import { useAdminResource } from './useAdminResource'

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon, type IconName } from '../../shared/ui/Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
 
 export function EducationEmptyState({ title, description, icon = 'book', action, image }: { title: string; description?: string; icon?: IconName; action?: ReactNode; image?: string }) {
   return <div className="education-empty">

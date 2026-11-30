@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { UserData } from '@/api/auth'
 import { adminApi } from '@/api/admin'
 import { userDetailsDraft, userDetailsPayload } from '@/api/userDetails'
-import { UserDetailsFields } from '../../shared/ui/UserDetailsFields'
+import { UserDetailsFields } from '@/components/forms/UserDetailsFields'
 
 export function AdminUserEditor({ user, onSave }: { user: UserData; onSave: (user: UserData) => void }) {
   const [draft, setDraft] = useState(() => userDetailsDraft(user))

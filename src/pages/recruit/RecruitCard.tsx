@@ -1,7 +1,7 @@
 import type { RecruitApplication, RecruitItem } from '@/api/recruits'
 import { extractFirstContentImage, toPlainContentPreview } from '@/utils/contentPreview'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
 import { RecruitCapacityGauge } from './RecruitCapacityGauge'
 import { applicationStatusLabel } from './useRecruitApplications'
 

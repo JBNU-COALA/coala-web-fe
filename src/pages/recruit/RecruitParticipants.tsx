@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { recruitsApi, type RecruitApplication } from '@/api/recruits'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 export function RecruitParticipants({
   recruitId,

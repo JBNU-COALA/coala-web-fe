@@ -1,9 +1,9 @@
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import client from '@/api/client'
 import type { ActivityPhoto } from '@/utils/activity'
 import { prepareMarkdownImageFile } from '@/utils/markdownImages'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 export function ActivityPhotoPreview({ photo, link = false }: { photo: ActivityPhoto; link?: boolean }) {
   const [source, setSource] = useState('')

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Icon } from '../../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 
 export function CtfHint({ hint, number }: { hint: string; number: number }) {
   const [open, setOpen] = useState(false)

@@ -1,4 +1,4 @@
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { StudyRecord } from '@/utils/activity'

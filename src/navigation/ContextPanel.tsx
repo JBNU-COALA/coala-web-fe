@@ -1,6 +1,6 @@
-﻿import { Icon } from '../shared/ui/Icon'
+﻿import { Icon } from '@/components/ui/Icon'
 import type { ContextPanelData, ContextPanelItem } from './navigationData'
-import { SectionNav } from '../shared/ui/SectionNav'
+import { SectionNav } from '@/components/layout/SectionNav'
 
 type ContextPanelProps = {
   panel: ContextPanelData

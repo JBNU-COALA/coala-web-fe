@@ -1,7 +1,7 @@
-import { SelectControl } from '../../shared/ui/SelectControl'
+import { SelectControl } from '@/components/ui/SelectControl'
 ﻿import './application-motion.css'
 import { useEffect, useState } from 'react'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import {
   instanceTypes,
   statusMeta,
@@ -9,7 +9,7 @@ import {
   type JcloudApplication,
 } from './serviceData'
 import { servicesApi } from '@/api/services'
-import { LoginRequiredState } from '../../shared/ui/LoginRequiredState'
+import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
 import { useAuth } from '@/auth/AuthContext'
 
 const statusFilters: { id: 'all' | ApplyStatus; label: string }[] = [

@@ -1,6 +1,6 @@
-import { ListingControls } from '../../shared/ui/ListingControls'
-import { Icon } from '../../shared/ui/Icon'
-import { SelectControl } from '../../shared/ui/SelectControl'
+import { ListingControls } from '@/components/ui/ListingControls'
+import { Icon } from '@/components/ui/Icon'
+import { SelectControl } from '@/components/ui/SelectControl'
 import { parseDate, shiftDate, type StudyGroup } from '@/utils/activity'
 
 type ActivityControlsProps = {

@@ -6,8 +6,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent 
 import { chatApi, roomTitle, type ChatRoom } from '@/api/chat'
 import { usersApi, type ActivityMember } from '@/api/users'
 import { useAuth } from '@/auth/AuthContext'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
-import { Icon } from '../../shared/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { Icon } from '@/components/ui/Icon'
 import { useChat } from './ChatContext'
 import './chat.css'
 

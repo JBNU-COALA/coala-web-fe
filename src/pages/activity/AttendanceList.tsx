@@ -1,4 +1,4 @@
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { useId } from 'react'
 import {
   attendanceLabels,
@@ -6,7 +6,7 @@ import {
   type AttendanceEntry,
   type AttendanceStatus
 } from '@/utils/activity'
-import { CharacterAvatar } from '../../shared/ui/CharacterAvatar'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { Link } from 'react-router-dom'
 import { routes } from '@/routes/paths'
 

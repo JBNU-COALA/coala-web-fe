@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Icon } from '@/shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { authApi } from '@/api/auth'
 import { POLICY_VERSION } from '@/components/legal/policies'
 import { SignupAgreements, type SignupConsent } from '@/pages/auth/SignupAgreements'

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { adminApi } from '@/api/admin'
 import { activityToday, attendanceCounts } from '@/utils/activity'
 import { routes } from '@/routes/paths'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { AdminLoadState } from './AdminFields'
 import { useAdminResource } from './useAdminResource'
 

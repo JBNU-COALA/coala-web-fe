@@ -4,7 +4,7 @@ import { siteApi, type SiteAboutContent } from '@/api/site'
 import { isAdminUser } from '@/auth/adminAccess'
 import { useAuth } from '@/auth/AuthContext'
 import { routes } from '@/routes/paths'
-import { Icon, type IconName } from '../../shared/ui/Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import './about.css'
 
 const defaultAboutContent: SiteAboutContent = { title: '', description: '', chips: [] }

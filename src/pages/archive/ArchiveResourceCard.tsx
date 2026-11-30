@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { routes } from '@/routes/paths'
 import type { ArchiveItem } from '@/api/archive'
-import { Icon } from '../../shared/ui/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { ArchiveSourceLink } from './ArchiveSourceLink'
 
 function repositoryLabel(value: string) {

@@ -1,5 +1,5 @@
 import { routes } from '@/routes/paths'
-import type { IconName } from '../../shared/ui/Icon'
+import type { IconName } from '@/components/ui/Icon'
 
 // Only navigation belongs here; labels, counts and content come from the catalog API.
 export function subjectPath(id: string) {

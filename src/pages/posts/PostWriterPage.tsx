@@ -1,5 +1,5 @@
-import { TagInput } from '../../shared/ui/TagInput'
-import { RichPostEditor } from '../../shared/ui/RichPostEditor'
+import { TagInput } from '@/components/editor/TagInput'
+import { RichPostEditor } from '@/components/editor/RichPostEditor'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   ChangeEvent,
@@ -12,11 +12,11 @@ import { attachmentsApi } from '@/api/attachments'
 import { resolveApiAssetUrl } from '@/api/client'
 import { postsApi } from '@/api/posts'
 import { useAuth } from '@/auth/AuthContext'
-import { Icon } from '../../shared/ui/Icon'
-import { SafeImage } from '../../shared/ui/SafeImage'
+import { Icon } from '@/components/ui/Icon'
+import { SafeImage } from '@/components/ui/SafeImage'
 import { WriterCategoryPicker } from './WriterCategoryPicker'
 import './postWriter.css'
-import { CommunityBanner } from '../community/CommunityBanner'
+import { CommunityBanner } from '@/components/layout/CommunityBanner'
 import { extractFirstMarkdownImageUrl, prepareMarkdownForDisplay } from '@/utils/markdown'
 import {
   getMarkdownLengthWithoutInlineImageData,
@@ -31,7 +31,7 @@ import {
 } from '@/utils/communityBoards'
 import { infoApi, type InfoFilterId } from '@/api/info'
 import { useRequestScope } from '@/hooks/useRequestScope'
-import { LoadingSkeleton } from '../../shared/ui/LoadingSkeleton'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import posthog, { isPostHogConfigured } from '@/lib/posthog'
 
 const TITLE_MAX = 100

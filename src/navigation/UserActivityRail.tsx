@@ -4,8 +4,8 @@ import { postsApi } from '@/api/posts'
 import { usersApi, type ActivityMember } from '@/api/users'
 import { useAuth } from '@/auth/AuthContext'
 import { isSameUserId } from '@/auth/userIdentity'
-import { Icon, type IconName } from '../shared/ui/Icon'
-import { CharacterAvatar } from '../shared/ui/CharacterAvatar'
+import { Icon, type IconName } from '@/components/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import type { AppRoute } from './navigationData'
 
 type RailRoute = Extract<AppRoute, 'community' | 'recruit' | 'game' | 'service'>

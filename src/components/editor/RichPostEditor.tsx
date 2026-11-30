@@ -11,8 +11,8 @@ import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { common, createLowlight } from 'lowlight'
 import './richPostEditor.css'
-import { Icon } from './Icon'
-import { ConfirmDialog } from './ConfirmDialog'
+import { Icon } from '@/components/ui/Icon'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { resolveApiAssetUrl } from '@/api/client'
 
 const lowlight = createLowlight(common)
