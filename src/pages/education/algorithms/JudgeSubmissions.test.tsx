@@ -38,11 +38,12 @@ describe('JudgeVerdict', () => {
 })
 
 describe('SubmissionHistory', () => {
-  it('links a compile error to its own message page instead of expanding inline', async () => {
+  it('makes the compile error verdict itself the link to its message page', async () => {
     vi.mocked(judgeApi.submissions).mockResolvedValue([row('7', 'COMPILE_ERROR', { diagnostic: 'SyntaxError: invalid syntax' })])
     at('/education/algorithms/submissions')
-    const link = await screen.findByRole('link', { name: '컴파일 메시지' })
+    const link = await screen.findByRole('link', { name: /컴파일 오류/ })
     expect(link.getAttribute('href')).toBe('/education/algorithms/submissions/7')
+    expect(screen.queryByText('컴파일 메시지')).toBeNull()
     expect(screen.queryByText('SyntaxError: invalid syntax')).toBeNull()
   })
 

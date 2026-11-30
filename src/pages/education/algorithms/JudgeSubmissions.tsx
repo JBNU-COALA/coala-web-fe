@@ -104,8 +104,9 @@ export function SubmissionHistory() {
               <td className="judge-history-id">{row.id}</td>
               <td><Link to={`${base}/problems/${row.problemId}`}>{row.problemId}. {row.title}</Link></td>
               <td className="judge-history-verdict">
-                <JudgeVerdict verdict={row.verdict} submission={row} />
-                {row.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${row.id}`}>컴파일 메시지</Link>}
+                {row.diagnostic
+                  ? <Link className="judge-verdict-link" to={`${base}/submissions/${row.id}`} title="컴파일 메시지 보기"><JudgeVerdict verdict={row.verdict} submission={row} /></Link>
+                  : <JudgeVerdict verdict={row.verdict} submission={row} />}
               </td>
               <td>{languageLabel(row.language)}</td>
               <td>{submittedAt(row.createdAt)}</td>

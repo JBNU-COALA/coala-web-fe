@@ -101,7 +101,7 @@
     gap: 32px;
   }
   .coala-section-main .page-frame-body { padding-block: 48px 80px; }
-  .coala-section-layout::after {
+  .coala-section-layout::before {
     content: '';
     position: absolute;
     top: 0;

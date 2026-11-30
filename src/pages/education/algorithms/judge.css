@@ -120,6 +120,12 @@
 .judge-result { grid-auto-flow: row; }
 .judge-result .judge-verdict { font-size: 16px; }
 
+/* 결과 자체가 컴파일 메시지 페이지로 가는 링크 */
+.judge-verdict-link { text-decoration: none; border-radius: 4px; }
+.judge-verdict-link .judge-verdict { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms ease; }
+.judge-verdict-link:hover .judge-verdict { text-decoration-color: currentColor; }
+.judge-verdict-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
 /* 제출 상세(컴파일 메시지) */
 .judge-submission { display: grid; gap: 4px; }
 .judge-diagnostic { margin: 0; padding: 16px; overflow-x: auto; border: 1px solid #e3e5e8; border-radius: 6px; background: #f7f8f9; color: #33383d; font: 13px/1.6 'SFMono-Regular', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
