@@ -1,4 +1,3 @@
-import { subscribeNotifications } from '@/api/notificationStream'
 import { type FocusEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -14,26 +13,13 @@ import { Icon } from '@/components/ui/Icon'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { useAuth } from '@/auth/AuthContext'
 import { isAdminUser } from '@/auth/adminAccess'
-import { notificationsApi, type NotificationItem } from '@/api/notifications'
+import { type NotificationItem } from '@/api/notifications'
 import { routes } from '@/routes/paths'
-import { useRequestScope } from '@/hooks/useRequestScope'
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { useChat } from '@/chat/ChatContext'
+import { NotificationPanel } from './NotificationPanel'
+import { useHeaderNotifications } from './useHeaderNotifications'
 
 
-function formatNotificationTime(value?: string | null) {
-  if (!value) return ''
-  try {
-    return new Date(value).toLocaleDateString('ko-KR', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return value
-  }
-}
 
 /** 앱 상단 헤더: 로고, 메인 메뉴(드롭다운·모바일), 채팅·알림·프로필 메뉴. */
 export function AppHeader() {
@@ -56,21 +42,14 @@ export function AppHeader() {
   const [suppressedMainNav, setSuppressedMainNav] = useState<string | null>(null)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [notificationMenuOpen, setNotificationMenuOpen] = useState(false)
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
-  const [isNotificationLoading, setIsNotificationLoading] = useState(false)
-  const [notificationError, setNotificationError] = useState<string | null>(null)
   const [menuPathname, setMenuPathname] = useState(location.pathname)
   const mainNavRef = useRef<HTMLElement | null>(null)
   const mainNavIndicatorRef = useRef<HTMLSpanElement>(null)
   const closeSubNavTimerRef = useRef<number | null>(null)
   const releaseSubNavTimerRef = useRef<number | null>(null)
   const { isLoggedIn, user, logout } = useAuth()
+  const headerNotifications = useHeaderNotifications(isLoggedIn)
   const isAdmin = isAdminUser(user)
-  const captureScope = useRequestScope()
-  const notificationRequest = useRef(0)
-  const unreadRequest = useRef(0)
-  const markingRead = useRef(false)
 
   const clearSubNavTimers = useCallback(() => {
     if (closeSubNavTimerRef.current) {
@@ -162,49 +141,6 @@ export function AppHeader() {
     return clearSubNavTimers
   }, [clearSubNavTimers])
 
-  const loadNotifications = useCallback(async () => {
-    if (!isLoggedIn) return
-
-    const isCurrent = captureScope()
-    const request = ++notificationRequest.current
-    const countRequest = ++unreadRequest.current
-    setIsNotificationLoading(true)
-    setNotificationError(null)
-    try {
-      const [items, unread] = await Promise.all([
-        notificationsApi.getNotifications(),
-        notificationsApi.getUnreadCount(),
-      ])
-      if (!isCurrent() || request !== notificationRequest.current) return
-      setNotifications(items)
-      if (countRequest === unreadRequest.current) setUnreadNotificationCount(unread.count)
-    } catch {
-      if (!isCurrent() || request !== notificationRequest.current) return
-      setNotificationError('알림을 불러오지 못했습니다.')
-    } finally {
-      if (isCurrent() && request === notificationRequest.current) setIsNotificationLoading(false)
-    }
-  }, [captureScope, isLoggedIn])
-
-  useEffect(() => {
-    if (!isLoggedIn) return undefined
-    const isCurrent = captureScope()
-    let refreshTimer: ReturnType<typeof setTimeout> | undefined
-    const refresh = () => {
-      clearTimeout(refreshTimer)
-      refreshTimer = setTimeout(() => {
-        if (!isCurrent()) return
-        if (markingRead.current) { refresh(); return }
-        void loadNotifications()
-      }, 150)
-    }
-    const request = ++unreadRequest.current
-    notificationsApi.getUnreadCount().then(result => {
-      if (isCurrent() && request === unreadRequest.current) setUnreadNotificationCount(result.count)
-    }).catch(() => {})
-    const stop = subscribeNotifications(refresh)
-    return () => { stop(); clearTimeout(refreshTimer) }
-  }, [captureScope, isLoggedIn, loadNotifications])
 
   const handleHeaderSubNavSelect = (path: string, parentId: string) => {
     navigate(path)
@@ -245,56 +181,14 @@ export function AppHeader() {
     setMobileNavOpen(false)
     setProfileMenuOpen(false)
     setNotificationMenuOpen(!notificationMenuOpen)
-    if (!notificationMenuOpen && !markingRead.current) void loadNotifications()
+    if (!notificationMenuOpen) headerNotifications.refreshOnOpen()
   }
 
   const handleOpenNotification = async (notification: NotificationItem) => {
-    if (markingRead.current) return
-    const isCurrent = captureScope()
-    if (!notification.read) {
-      markingRead.current = true
-      ++notificationRequest.current
-      ++unreadRequest.current
-      setIsNotificationLoading(false)
-      setNotificationError(null)
-      try {
-        await notificationsApi.markRead(notification.id)
-        if (!isCurrent()) return
-      } catch {
-        if (isCurrent()) setNotificationError('알림 읽음 처리에 실패했습니다.')
-        return
-      } finally {
-        markingRead.current = false
-      }
-      setNotifications((current) =>
-        current.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
-      )
-      setUnreadNotificationCount((current) => Math.max(0, current - 1))
-    }
-
+    if (await headerNotifications.openNotification(notification) !== 'opened') return
     setNotificationMenuOpen(false)
     if (notification.linkUrl) {
       navigate(notification.linkUrl)
-    }
-  }
-
-  const handleMarkAllNotificationsRead = async () => {
-    if (markingRead.current) return
-    markingRead.current = true
-    const isCurrent = captureScope()
-    ++notificationRequest.current
-    ++unreadRequest.current
-    setIsNotificationLoading(false)
-    setNotificationError(null)
-    try {
-      await notificationsApi.markAllRead()
-      if (!isCurrent()) return
-      setNotifications((current) => current.map((item) => ({ ...item, read: true })))
-      setUnreadNotificationCount(0)
-    } catch {
-      if (isCurrent()) setNotificationError('알림 읽음 처리에 실패했습니다.')
-    } finally {
-      markingRead.current = false
     }
   }
 
@@ -503,73 +397,26 @@ export function AppHeader() {
                 <button
                   type="button"
                   className={`header-icon-button${notificationMenuOpen ? ' is-open' : ''}`}
-                  aria-label={`알림 ${unreadNotificationCount}개`}
+                  aria-label={`알림 ${headerNotifications.unreadCount}개`}
                   aria-expanded={notificationMenuOpen}
                   onClick={handleToggleNotifications}
                 >
                   <Icon name="notification" size={28} strokeWidth={1.8} />
-                  {unreadNotificationCount > 0 ? (
+                  {headerNotifications.unreadCount > 0 ? (
                     <span className="header-notification-badge">
-                      {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                      {headerNotifications.unreadCount > 9 ? '9+' : headerNotifications.unreadCount}
                     </span>
                   ) : null}
                 </button>
-                  <div className={`header-notification-popover${notificationMenuOpen ? ' is-open' : ''}`} inert={!notificationMenuOpen} aria-hidden={!notificationMenuOpen}>
-                    <div className="header-notification-head">
-                      <strong>알림</strong>
-                      <button
-                        type="button"
-                        onClick={handleMarkAllNotificationsRead}
-                        disabled={unreadNotificationCount === 0}
-                      >
-                        모두 읽음
-                      </button>
-                    </div>
-                    {isNotificationLoading ? (
-                      <LoadingSkeleton variant="list" count={3} label="알림을 불러오는 중..." />
-                    ) : notificationError ? (
-                      <p className="header-notification-empty">{notificationError}</p>
-                    ) : notifications.length > 0 ? (
-                      <ul className="header-notification-list">
-                        {notifications.map((notification) => (
-                          <li key={notification.id}>
-                            <button
-                              type="button"
-                              className={
-                                notification.read
-                                  ? 'header-notification-item'
-                                  : 'header-notification-item is-unread'
-                              }
-                              onClick={() => handleOpenNotification(notification)}
-                            >
-                              <span className="header-notification-icon">
-                                <Icon
-                                  name={
-                                    notification.type === 'COMMENT'
-                                    || notification.type === 'REPLY'
-                                      ? 'message-color'
-                                      : notification.type === 'LIKE'
-                                        ? 'heart-color'
-                                      : notification.type === 'RECRUIT'
-                                        ? 'users-color'
-                                        : 'file-color'
-                                  }
-                                  size={16}
-                                />
-                              </span>
-                              <span className="header-notification-copy">
-                                <strong>{notification.title}</strong>
-                                <span>{notification.message}</span>
-                                <small>{formatNotificationTime(notification.createdAt)}</small>
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="header-notification-empty">새 알림이 없습니다.</p>
-                    )}
-                  </div>
+                <NotificationPanel
+                  open={notificationMenuOpen}
+                  notifications={headerNotifications.notifications}
+                  unreadCount={headerNotifications.unreadCount}
+                  loading={headerNotifications.loading}
+                  error={headerNotifications.error}
+                  onMarkAllRead={() => void headerNotifications.markAllRead()}
+                  onOpenNotification={(notification) => void handleOpenNotification(notification)}
+                />
               </div>
               <div className="header-profile-menu" onKeyDown={(event) => {
                 if (event.key === 'Escape') {
