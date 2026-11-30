@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { RouteFallback } from './RouteFallback'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
 import { RequireAuth } from '@/auth/RequireAuth'
@@ -10,7 +11,6 @@ import {
   parseRouteId,
 } from '@/utils/communityBoards'
 import { ManagementPage } from '@/pages/about/ManagementPage'
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 
 const ChatPage = lazy(() => import('@/pages/chat/ChatPage').then(m => ({ default: m.ChatPage })))
 const HomePage = lazy(() => import('@/pages/home/HomePage').then((m) => ({ default: m.HomePage })))
@@ -202,7 +202,7 @@ export function AppRoutes() {
   const location = useLocation()
   const navigate = useNavigate()
   return (
-      <Suspense fallback={<LoadingSkeleton variant="page" label="로딩 중..." />}>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route
             path="/portal"
