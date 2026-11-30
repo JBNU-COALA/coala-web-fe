@@ -385,3 +385,70 @@ export function buildContextPanel(route: AppRoute, pathname = '', search = ''): 
       return null
   }
 }
+
+/** 헤더 드롭다운과 섹션 사이드바가 함께 쓰는 "이 메뉴가 현재 페이지인가" 판정. */
+export function isNavPathActive(path: string, pathname: string, search = ''): boolean {
+  const [targetPath, targetQuery = ''] = path.split('?')
+
+  if (targetPath === '/community/board') {
+    return pathname.startsWith('/community/board') || pathname.startsWith('/community/posts')
+  }
+
+  if (targetPath === '/community/qna') {
+    return pathname.startsWith('/community/qna')
+  }
+
+  if (targetPath === '/community/info') {
+    return pathname.startsWith('/community/info')
+  }
+
+  if (targetPath === '/community/recruit') {
+    return pathname.startsWith('/community/recruit') || pathname.startsWith('/recruit')
+  }
+
+  if (targetPath === '/members') {
+    return (
+      (pathname === '/members' || pathname === '/activity') &&
+      search === (targetQuery ? `?${targetQuery}` : '')
+    )
+  }
+
+  if (targetPath === '/users') {
+    return pathname === '/users'
+  }
+
+  if (targetPath.startsWith('/services') || targetPath === '/service' || targetPath === routes.services.officialDomain) {
+    const activeServicesTab = resolveServicesTab(pathname, search)
+
+    if (targetPath === routes.services.official) return activeServicesTab === 'official'
+    if (targetPath === routes.services.officialInstance) {
+      return activeServicesTab === 'official'
+        && pathname !== routes.services.officialDomain
+        && !pathname.startsWith('/services/official/domain')
+    }
+    if (targetPath === routes.services.officialDomain) {
+      return pathname === routes.services.officialDomain ||
+        pathname.startsWith('/services/official/domain')
+    }
+    if (targetPath === routes.services.user) return activeServicesTab === 'user'
+    if (targetPath === routes.services.root) {
+      const isServicesPage = pathname === routes.services.root || pathname.startsWith(`${routes.services.root}/`)
+      return isServicesPage && activeServicesTab === 'coas' && !targetQuery
+    }
+  }
+
+  // 문제 상세(/problems/:id)에서도 '문제' 메뉴를 활성으로 둔다.
+  if (targetPath === routes.education.algorithms.problems) return pathname.startsWith(targetPath)
+
+  if (targetPath === routes.users.feedback) return pathname.startsWith(targetPath)
+
+  if (targetPath.startsWith('/archive')) {
+    if (targetPath === routes.archive.labs) return pathname === routes.archive.root || pathname.startsWith(routes.archive.labs)
+    if (targetPath === routes.archive.agents) return pathname.startsWith(routes.archive.agents) || pathname.startsWith('/archive/skills')
+  }
+
+  return pathname === targetPath
+}
+
+/** 섹션 제목 옆 이모지 아이콘 (헤더 모바일 메뉴·섹션 사이드바 공용) */
+export const sectionIcons: Partial<Record<AppRoute, string>> = { about: '👋', community: '💬', education: '🎓', services: '🧩', archive: '📚', game: '👥' }

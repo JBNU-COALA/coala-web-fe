@@ -1,0 +1,634 @@
+import { subscribeNotifications } from '@/api/notificationStream'
+import { type FocusEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import {
+  getRouteFromPath,
+  headerNavItems,
+  headerSubNavItems,
+  isNavPathActive,
+  routePathById,
+  type AppRoute,
+  sectionIcons,
+} from '@/navigation/navigationData'
+import { Icon } from '@/components/ui/Icon'
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { useAuth } from '@/auth/AuthContext'
+import { isAdminUser } from '@/auth/adminAccess'
+import { notificationsApi, type NotificationItem } from '@/api/notifications'
+import { routes } from '@/routes/paths'
+import { useRequestScope } from '@/hooks/useRequestScope'
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { useChat } from '@/pages/chat/ChatContext'
+
+
+function formatNotificationTime(value?: string | null) {
+  if (!value) return ''
+  try {
+    return new Date(value).toLocaleDateString('ko-KR', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  } catch {
+    return value
+  }
+}
+
+/** 앱 상단 헤더: 로고, 메인 메뉴(드롭다운·모바일), 채팅·알림·프로필 메뉴. */
+export function AppHeader() {
+  const { rooms: chatRooms } = useChat()
+  const unreadChatCount = chatRooms.reduce((sum, room) => sum + room.unreadCount, 0)
+  const headerRef = useRef<HTMLElement>(null)
+  const location = useLocation()
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const update = () => header.parentElement?.style.setProperty('--coala-sticky-header-height', `${header.getBoundingClientRect().height}px`)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [location.pathname])
+  const navigate = useNavigate()
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [expandedMainNav, setExpandedMainNav] = useState<string | null>(null)
+  const [suppressedMainNav, setSuppressedMainNav] = useState<string | null>(null)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [notificationMenuOpen, setNotificationMenuOpen] = useState(false)
+  const [notifications, setNotifications] = useState<NotificationItem[]>([])
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
+  const [isNotificationLoading, setIsNotificationLoading] = useState(false)
+  const [notificationError, setNotificationError] = useState<string | null>(null)
+  const [menuPathname, setMenuPathname] = useState(location.pathname)
+  const mainNavRef = useRef<HTMLElement | null>(null)
+  const mainNavIndicatorRef = useRef<HTMLSpanElement>(null)
+  const closeSubNavTimerRef = useRef<number | null>(null)
+  const releaseSubNavTimerRef = useRef<number | null>(null)
+  const { isLoggedIn, user, logout } = useAuth()
+  const isAdmin = isAdminUser(user)
+  const captureScope = useRequestScope()
+  const notificationRequest = useRef(0)
+  const unreadRequest = useRef(0)
+  const markingRead = useRef(false)
+
+  const clearSubNavTimers = useCallback(() => {
+    if (closeSubNavTimerRef.current) {
+      window.clearTimeout(closeSubNavTimerRef.current)
+      closeSubNavTimerRef.current = null
+    }
+
+    if (releaseSubNavTimerRef.current) {
+      window.clearTimeout(releaseSubNavTimerRef.current)
+      releaseSubNavTimerRef.current = null
+    }
+  }, [])
+
+  const closeExpandedMainNav = useCallback(() => {
+    clearSubNavTimers()
+    setExpandedMainNav(null)
+    setSuppressedMainNav(null)
+  }, [clearSubNavTimers])
+
+  const scheduleExpandedMainNavClose = useCallback(() => {
+    clearSubNavTimers()
+    closeSubNavTimerRef.current = window.setTimeout(() => {
+      setExpandedMainNav(null)
+      setSuppressedMainNav(null)
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    }, 120)
+  }, [clearSubNavTimers])
+
+  const activeRoute: AppRoute = getRouteFromPath(location.pathname)
+  useLayoutEffect(() => {
+    const nav = mainNavRef.current
+    const header = headerRef.current
+    const indicator = mainNavIndicatorRef.current
+    if (!nav || !header || !indicator) return
+    const update = () => {
+      const selected = nav.querySelector<HTMLButtonElement>(`[data-nav-id="${expandedMainNav ?? activeRoute}"]`)
+      if (!selected) { indicator.style.opacity = '0'; return }
+      const bounds = selected.getBoundingClientRect()
+      const navBounds = nav.getBoundingClientRect()
+      const headerBounds = header.getBoundingClientRect()
+      const left = Math.max(bounds.left + 8, navBounds.left)
+      const right = Math.min(bounds.right - 8, navBounds.right)
+      indicator.style.width = `${Math.max(0, right - left)}px`
+      const top = Math.max(0, Math.min(bounds.bottom - headerBounds.top, header.clientHeight) - 7)
+      indicator.style.transform = `translate(${left - headerBounds.left}px, ${top}px)`
+      indicator.style.opacity = right > left ? '1' : '0'
+    }
+    update()
+    const frame = requestAnimationFrame(() => { indicator.dataset.ready = 'true' })
+    const observer = new ResizeObserver(update)
+    observer.observe(header)
+    observer.observe(nav)
+    nav.querySelectorAll('.main-nav-button').forEach((button) => observer.observe(button))
+    nav.addEventListener('scroll', update, { passive: true })
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); nav.removeEventListener('scroll', update) }
+  }, [activeRoute, expandedMainNav])
+  const isAdminRoute = location.pathname.startsWith(routes.admin)
+
+  if (menuPathname !== location.pathname) {
+    setMenuPathname(location.pathname)
+    setProfileMenuOpen(false)
+    setNotificationMenuOpen(false)
+    setExpandedMainNav(null)
+  }
+
+  useEffect(() => {
+    if (!expandedMainNav) return undefined
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (target instanceof Node && mainNavRef.current?.contains(target)) return
+      closeExpandedMainNav()
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeExpandedMainNav()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [closeExpandedMainNav, expandedMainNav])
+
+  useEffect(() => {
+    return clearSubNavTimers
+  }, [clearSubNavTimers])
+
+  const loadNotifications = useCallback(async () => {
+    if (!isLoggedIn) return
+
+    const isCurrent = captureScope()
+    const request = ++notificationRequest.current
+    const countRequest = ++unreadRequest.current
+    setIsNotificationLoading(true)
+    setNotificationError(null)
+    try {
+      const [items, unread] = await Promise.all([
+        notificationsApi.getNotifications(),
+        notificationsApi.getUnreadCount(),
+      ])
+      if (!isCurrent() || request !== notificationRequest.current) return
+      setNotifications(items)
+      if (countRequest === unreadRequest.current) setUnreadNotificationCount(unread.count)
+    } catch {
+      if (!isCurrent() || request !== notificationRequest.current) return
+      setNotificationError('알림을 불러오지 못했습니다.')
+    } finally {
+      if (isCurrent() && request === notificationRequest.current) setIsNotificationLoading(false)
+    }
+  }, [captureScope, isLoggedIn])
+
+  useEffect(() => {
+    if (!isLoggedIn) return undefined
+    const isCurrent = captureScope()
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    const refresh = () => {
+      clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(() => {
+        if (!isCurrent()) return
+        if (markingRead.current) { refresh(); return }
+        void loadNotifications()
+      }, 150)
+    }
+    const request = ++unreadRequest.current
+    notificationsApi.getUnreadCount().then(result => {
+      if (isCurrent() && request === unreadRequest.current) setUnreadNotificationCount(result.count)
+    }).catch(() => {})
+    const stop = subscribeNotifications(refresh)
+    return () => { stop(); clearTimeout(refreshTimer) }
+  }, [captureScope, isLoggedIn, loadNotifications])
+
+  const handleHeaderSubNavSelect = (path: string, parentId: string) => {
+    navigate(path)
+    setMobileNavOpen(false)
+    clearSubNavTimers()
+
+    closeSubNavTimerRef.current = window.setTimeout(() => {
+      setExpandedMainNav(null)
+      setSuppressedMainNav(parentId)
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    }, 80)
+
+    releaseSubNavTimerRef.current = window.setTimeout(() => {
+      setSuppressedMainNav((current) => (current === parentId ? null : current))
+    }, 300)
+  }
+
+  const isHeaderSubNavActive = (path: string) => isNavPathActive(path, location.pathname, location.search)
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/')
+  }
+
+  const handleOpenProfile = () => {
+    setProfileMenuOpen(false)
+    if (user) {
+      navigate(routes.users.detail(user.id))
+    }
+  }
+
+  const handleOpenAdmin = () => {
+    setProfileMenuOpen(false)
+    navigate(routes.admin)
+  }
+
+  const handleToggleNotifications = () => {
+    setMobileNavOpen(false)
+    setProfileMenuOpen(false)
+    setNotificationMenuOpen(!notificationMenuOpen)
+    if (!notificationMenuOpen && !markingRead.current) void loadNotifications()
+  }
+
+  const handleOpenNotification = async (notification: NotificationItem) => {
+    if (markingRead.current) return
+    const isCurrent = captureScope()
+    if (!notification.read) {
+      markingRead.current = true
+      ++notificationRequest.current
+      ++unreadRequest.current
+      setIsNotificationLoading(false)
+      setNotificationError(null)
+      try {
+        await notificationsApi.markRead(notification.id)
+        if (!isCurrent()) return
+      } catch {
+        if (isCurrent()) setNotificationError('알림 읽음 처리에 실패했습니다.')
+        return
+      } finally {
+        markingRead.current = false
+      }
+      setNotifications((current) =>
+        current.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
+      )
+      setUnreadNotificationCount((current) => Math.max(0, current - 1))
+    }
+
+    setNotificationMenuOpen(false)
+    if (notification.linkUrl) {
+      navigate(notification.linkUrl)
+    }
+  }
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (markingRead.current) return
+    markingRead.current = true
+    const isCurrent = captureScope()
+    ++notificationRequest.current
+    ++unreadRequest.current
+    setIsNotificationLoading(false)
+    setNotificationError(null)
+    try {
+      await notificationsApi.markAllRead()
+      if (!isCurrent()) return
+      setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+      setUnreadNotificationCount(0)
+    } catch {
+      if (isCurrent()) setNotificationError('알림 읽음 처리에 실패했습니다.')
+    } finally {
+      markingRead.current = false
+    }
+  }
+
+  const handleMainNavClick = (itemId: string, hasSubItems: boolean) => {
+    if (hasSubItems) {
+      clearSubNavTimers()
+      setExpandedMainNav((current) => {
+        const next = current === itemId ? null : itemId
+        if (!next && document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        return next
+      })
+      return
+    }
+
+    closeExpandedMainNav()
+    setMobileNavOpen(false)
+    navigate(routePathById[itemId as AppRoute])
+  }
+
+  const handleMainNavMouseEnter = () => {
+    if (closeSubNavTimerRef.current) {
+      window.clearTimeout(closeSubNavTimerRef.current)
+      closeSubNavTimerRef.current = null
+    }
+  }
+
+  const handleMainNavMouseLeave = () => {
+    if (expandedMainNav) scheduleExpandedMainNavClose()
+  }
+
+  const handleMainNavBlur = (event: FocusEvent<HTMLElement>) => {
+    const nextFocusedElement = event.relatedTarget
+    if (nextFocusedElement instanceof Node && event.currentTarget.contains(nextFocusedElement)) return
+    if (expandedMainNav) scheduleExpandedMainNavClose()
+  }
+
+
+
+  return (
+    <header ref={headerRef} className="coala-header">
+      <div className="coala-header-inner">
+        <button type="button" className="coala-brand coala-brand--wordmark" aria-label="코알라 커뮤니티 홈" onClick={() => navigate('/portal')}>
+          <span className="coala-brand-mark" aria-hidden="true">
+            <img src="/coala-logo.svg" alt="" />
+          </span>
+          <span className="coala-brand-copy">
+            <img className="coala-brand-script" src="/coala-wordmark.svg" alt="Coala" />
+          </span>
+        </button>
+
+        {!isAdminRoute && <nav
+          ref={mainNavRef}
+          className={[
+            'coala-main-nav',
+            mobileNavOpen ? 'is-open' : '',
+            expandedMainNav ? 'is-mega-open' : '',
+            suppressedMainNav ? 'is-mega-suppressed' : '',
+          ].filter(Boolean).join(' ')}
+          aria-label="메인 메뉴"
+          onMouseEnter={handleMainNavMouseEnter}
+          onMouseLeave={handleMainNavMouseLeave}
+          onBlur={handleMainNavBlur}
+        >
+          {headerNavItems.map((item) => {
+            const subItems = headerSubNavItems[item.id] ?? []
+
+            return (
+              <div
+                key={item.id}
+                onMouseEnter={() => {
+                  if (window.matchMedia('(min-width: 901px)').matches) {
+                    clearSubNavTimers()
+                    setSuppressedMainNav(null)
+                    setExpandedMainNav(subItems.length > 0 ? item.id : null)
+                  }
+                }}
+                className={[
+                  'main-nav-item',
+                  expandedMainNav === item.id ? 'is-expanded' : '',
+                  suppressedMainNav === item.id ? 'is-suppressed' : '',
+                ].filter(Boolean).join(' ')}
+              >
+                <button
+                  type="button"
+                  className={activeRoute === item.id ? 'main-nav-button is-active' : 'main-nav-button'}
+                  data-nav-id={item.id}
+                  aria-expanded={subItems.length > 0 ? expandedMainNav === item.id : undefined}
+                  onClick={() => handleMainNavClick(item.id, subItems.length > 0)}
+                >
+                  {item.label}
+                </button>
+                {subItems.length > 0 ? (
+                  <div className="main-nav-dropdown" role="menu" aria-label={`${item.label} 하위 메뉴`}>
+                    <div className="main-nav-mobile-heading" role="presentation">
+                      <span aria-hidden="true">{sectionIcons[item.id] ?? <Icon name={item.icon} size={24} />}</span>
+                      <span>{item.label}</span>
+                    </div>
+                    {subItems.map((subItem) => (
+                      subItem.children?.length && item.id !== 'education' ? (
+                        <div key={subItem.id} className="main-nav-dropdown-group">
+                          <button
+                            type="button"
+                            className={
+                              isHeaderSubNavActive(subItem.path)
+                                ? 'main-nav-dropdown-item main-nav-dropdown-group-title is-active'
+                                : 'main-nav-dropdown-item main-nav-dropdown-group-title'
+                            }
+                            onClick={() => handleHeaderSubNavSelect(subItem.path, item.id)}
+                            role="menuitem"
+                          >
+                            <span>{subItem.label}</span>
+                          </button>
+                          <div className="main-nav-dropdown-children" role="group" aria-label={`${subItem.label} 메뉴`}>
+                            {subItem.children.map((childItem) => (
+                              <button
+                                key={childItem.id}
+                                type="button"
+                                className={
+                                  isHeaderSubNavActive(childItem.path)
+                                    ? 'main-nav-dropdown-item main-nav-dropdown-child is-active'
+                                    : 'main-nav-dropdown-item main-nav-dropdown-child'
+                                }
+                                onClick={() => handleHeaderSubNavSelect(childItem.path, item.id)}
+                                role="menuitem"
+                              >
+                                <span>{childItem.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          key={subItem.id}
+                          type="button"
+                          className={
+                            isHeaderSubNavActive(subItem.path)
+                              ? 'main-nav-dropdown-item is-active'
+                              : 'main-nav-dropdown-item'
+                          }
+                          onClick={() => handleHeaderSubNavSelect(subItem.path, item.id)}
+                          role="menuitem"
+                        >
+                          <span>{subItem.label}</span>
+                        </button>
+                      )
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+          <div className="main-nav-mega">
+            <div className="main-nav-mega-inner">
+              {headerNavItems.map((item) => {
+                const subItems = headerSubNavItems[item.id] ?? []
+                const links = subItems.length > 0
+                  ? subItems.flatMap((subItem) => [
+                      { ...subItem, depth: 0 },
+                      ...(item.id === 'education' ? [] : subItem.children ?? []).map((child) => ({ ...child, depth: 1 })),
+                    ])
+                  : [{ id: `${item.id}-root`, label: `${item.label} 바로가기`, icon: item.icon, path: routePathById[item.id as AppRoute], depth: 0 }]
+                return (
+                  <div key={item.id} className={activeRoute === item.id ? 'main-nav-mega-column is-active' : 'main-nav-mega-column'}>
+                    <p className="main-nav-mega-title"><span className="main-nav-mega-art" aria-hidden="true">{sectionIcons[item.id] ?? <Icon name={item.icon} size={28} />}</span>{item.label}</p>
+                    <div className="main-nav-mega-links" role="group" aria-label={`${item.label} 메뉴`}>
+                      {links.map((link) => (
+                        <button
+                          key={link.id}
+                          type="button"
+                          className={[
+                            'main-nav-mega-link',
+                            link.depth ? 'main-nav-mega-link--child' : '',
+                            isHeaderSubNavActive(link.path) ? 'is-active' : '',
+                          ].filter(Boolean).join(' ')}
+                          onClick={() => handleHeaderSubNavSelect(link.path, item.id)}
+                        >
+                          {link.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </nav>}
+
+        <div className="coala-header-actions">
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            hidden={isAdminRoute}
+            aria-label="메뉴 열기"
+            aria-expanded={mobileNavOpen}
+            onClick={() => { setProfileMenuOpen(false); setNotificationMenuOpen(false); setMobileNavOpen((value) => !value) }}
+          >
+            <Icon name={mobileNavOpen ? 'chevron-down' : 'layout'} size={16} />
+          </button>
+          {isLoggedIn ? (
+            <>
+              <button type="button" className="header-icon-button" aria-label={`코알라톡 ${unreadChatCount}개 안 읽음`} title="코알라톡" onClick={() => navigate('/chat')}>
+                <Icon name="message-color" size={28} strokeWidth={1.8} />
+                {unreadChatCount > 0 && <span className="header-notification-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}
+              </button>
+              <div className="header-notification-menu">
+                <button
+                  type="button"
+                  className={`header-icon-button${notificationMenuOpen ? ' is-open' : ''}`}
+                  aria-label={`알림 ${unreadNotificationCount}개`}
+                  aria-expanded={notificationMenuOpen}
+                  onClick={handleToggleNotifications}
+                >
+                  <Icon name="notification" size={28} strokeWidth={1.8} />
+                  {unreadNotificationCount > 0 ? (
+                    <span className="header-notification-badge">
+                      {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                    </span>
+                  ) : null}
+                </button>
+                  <div className={`header-notification-popover${notificationMenuOpen ? ' is-open' : ''}`} inert={!notificationMenuOpen} aria-hidden={!notificationMenuOpen}>
+                    <div className="header-notification-head">
+                      <strong>알림</strong>
+                      <button
+                        type="button"
+                        onClick={handleMarkAllNotificationsRead}
+                        disabled={unreadNotificationCount === 0}
+                      >
+                        모두 읽음
+                      </button>
+                    </div>
+                    {isNotificationLoading ? (
+                      <LoadingSkeleton variant="list" count={3} label="알림을 불러오는 중..." />
+                    ) : notificationError ? (
+                      <p className="header-notification-empty">{notificationError}</p>
+                    ) : notifications.length > 0 ? (
+                      <ul className="header-notification-list">
+                        {notifications.map((notification) => (
+                          <li key={notification.id}>
+                            <button
+                              type="button"
+                              className={
+                                notification.read
+                                  ? 'header-notification-item'
+                                  : 'header-notification-item is-unread'
+                              }
+                              onClick={() => handleOpenNotification(notification)}
+                            >
+                              <span className="header-notification-icon">
+                                <Icon
+                                  name={
+                                    notification.type === 'COMMENT'
+                                    || notification.type === 'REPLY'
+                                      ? 'message-color'
+                                      : notification.type === 'LIKE'
+                                        ? 'heart-color'
+                                      : notification.type === 'RECRUIT'
+                                        ? 'users-color'
+                                        : 'file-color'
+                                  }
+                                  size={16}
+                                />
+                              </span>
+                              <span className="header-notification-copy">
+                                <strong>{notification.title}</strong>
+                                <span>{notification.message}</span>
+                                <small>{formatNotificationTime(notification.createdAt)}</small>
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="header-notification-empty">새 알림이 없습니다.</p>
+                    )}
+                  </div>
+              </div>
+              <div className="header-profile-menu" onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setProfileMenuOpen(false)
+                  event.currentTarget.querySelector<HTMLButtonElement>('.header-user-button')?.focus()
+                }
+              }}>
+                <button
+                  type="button"
+                  className={`header-user-button${profileMenuOpen ? ' is-open' : ''}`}
+                  aria-expanded={profileMenuOpen}
+                  aria-controls={profileMenuOpen ? 'header-profile-popover' : undefined}
+                  onClick={() => {
+                    setMobileNavOpen(false)
+                    setNotificationMenuOpen(false)
+                    setProfileMenuOpen((value) => !value)
+                  }}
+                >
+                  <CharacterAvatar
+                    name={user?.name ?? user?.email ?? '사용자'}
+                    seed={user?.id ?? user?.email ?? 'user'}
+                    gender={user?.gender}
+                    size="xs"
+                    className="header-user-avatar"
+                  />
+                  <span className="header-user-name">{user?.name ?? user?.email}</span>
+                  <Icon name="chevron-down" size={18} />
+                </button>
+                {profileMenuOpen ? (
+                  <div id="header-profile-popover" className="header-profile-popover">
+                    {isAdminRoute && <button type="button" className="header-profile-menu-item" onClick={() => { setProfileMenuOpen(false); navigate('/portal') }}>홈으로</button>}
+                    <button type="button" className="header-profile-menu-item" onClick={handleOpenProfile}>마이 프로필</button>
+
+                    {isAdmin ? (
+                      <button type="button" className="header-profile-menu-item" onClick={handleOpenAdmin}>
+                        관리자 대시보드
+                      </button>
+                    ) : null}
+                    <button type="button" className="header-profile-menu-item header-profile-logout" onClick={handleLogout}>
+                      로그아웃
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="header-action-button header-action-button--primary header-action-button--start"
+                onClick={() => navigate('/login', { state: { from: location } })}
+              >
+                시작하기
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <span ref={mainNavIndicatorRef} className="main-nav-indicator" aria-hidden="true" />
+    </header>
+  )
+}
