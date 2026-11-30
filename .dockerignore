@@ -1,5 +1,8 @@
 .git
 node_modules
 dist
+build
+docs
+*.md
 .env
 .env.*
