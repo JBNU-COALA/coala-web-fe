@@ -1,0 +1,28 @@
+/* 공용 버튼: 크기·모양은 클래스 하나로 정하고, 페이지 전용 스타일보다 앞서도록 .coala-app 범위로 둔다. */
+.coala-app .coala-button, .coala-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; border: 1px solid transparent; border-radius: 8px;
+  font: inherit; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease, opacity 150ms ease;
+}
+.coala-button--sm { height: 30px; min-height: 30px; padding: 0 10px; font-size: 11px; border-radius: 6px; }
+.coala-button--md { height: 34px; min-height: 34px; padding: 0 14px; font-size: 12px; }
+.coala-button--lg { height: 44px; min-height: 44px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+
+.coala-button--primary { border-color: #171717; background: #171717; color: #fff; }
+.coala-button--primary:hover:not(:disabled) { border-color: #333; background: #333; }
+.coala-button--secondary { border-color: #dcdfe3; background: #fff; color: #3f454c; }
+.coala-button--secondary:hover:not(:disabled) { border-color: #9aa0a6; color: #1f2328; }
+.coala-button--ghost { background: transparent; color: #5d636b; }
+.coala-button--ghost:hover:not(:disabled) { background: #f3f4f6; color: #1f2328; }
+.coala-button--danger { border-color: #f1c9c4; background: #fff; color: #c2413a; }
+.coala-button--danger:hover:not(:disabled) { border-color: #c2413a; background: #fff6f5; }
+
+.coala-button:active:not(:disabled) { transform: scale(.97); }
+.coala-button:focus-visible { outline: 2px solid #737373; outline-offset: 2px; }
+.coala-button:disabled { opacity: .45; cursor: not-allowed; }
+.coala-button[aria-busy='true'] { cursor: wait; }
+.coala-button svg { flex-shrink: 0; }
+.coala-button-spinner { width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: coala-button-spin 700ms linear infinite; }
+@keyframes coala-button-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .coala-button { transition: none; } .coala-button:active:not(:disabled) { transform: none; } .coala-button-spinner { animation: none; } }
