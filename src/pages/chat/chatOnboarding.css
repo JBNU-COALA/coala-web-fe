@@ -1,0 +1,119 @@
+/* 코알라톡 첫 방문 안내 */
+.chat-onboard { --onboard-ink: #1f2328; --onboard-muted: #6b7178; --onboard-accent: #ee783d; box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: #fff; color: var(--onboard-ink); box-shadow: 0 30px 90px #0f172a40; }
+.chat-onboard[open] { display: flex; flex-direction: column; animation: onboard-in 280ms cubic-bezier(.2,.8,.2,1); }
+.chat-onboard::backdrop { background: #0f172a66; backdrop-filter: blur(2px); animation: onboard-fade 220ms ease-out; }
+
+.coala-app .chat-onboard .chat-onboard-skip { position: absolute; z-index: 2; top: 14px; right: 14px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: #ffffffb3; color: var(--onboard-muted); font: inherit; font-size: 12px; cursor: pointer; backdrop-filter: blur(6px); }
+.coala-app .chat-onboard .chat-onboard-skip:hover { color: var(--onboard-ink); }
+
+.chat-onboard-stage { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
+.chat-onboard-stage.is-next { animation: onboard-slide-next 320ms cubic-bezier(.2,.8,.2,1); }
+.chat-onboard-stage.is-prev { animation: onboard-slide-prev 320ms cubic-bezier(.2,.8,.2,1); }
+
+.chat-onboard-scene { position: relative; display: grid; flex-shrink: 0; place-items: center; height: 236px; padding: 22px; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #ffe7d6 0%, transparent 55%), radial-gradient(110% 90% at 0% 100%, #d9f3e7 0%, transparent 60%), #f6f7f9; box-sizing: border-box; }
+.chat-onboard-scene--welcome { gap: 6px; align-content: center; }
+.chat-onboard-mascot { width: 132px; height: 132px; object-fit: contain; animation: onboard-bob 3s ease-in-out infinite; filter: drop-shadow(0 12px 18px #ee783d33); }
+.chat-onboard-wordmark { width: 140px; height: auto; }
+
+.chat-onboard-copy { padding: 22px 26px 8px; }
+.chat-onboard-copy h2 { margin: 0 0 8px; font-size: 19px; font-weight: 750; line-height: 1.4; letter-spacing: -0.02em; }
+.chat-onboard-copy p { margin: 0; color: var(--onboard-muted); font-size: 13px; line-height: 1.75; word-break: keep-all; }
+.chat-onboard-copy b { color: var(--onboard-ink); font-weight: 650; }
+
+.chat-onboard-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 20px; }
+.chat-onboard-progress { display: grid; justify-items: center; gap: 4px; }
+.chat-onboard-dots { display: flex; gap: 6px; }
+.chat-onboard-dots span { width: 6px; height: 6px; border-radius: 999px; background: #dfe2e6; transition: width 240ms ease, background 240ms ease; }
+.chat-onboard-dots span.is-active { width: 20px; background: var(--onboard-accent); }
+.chat-onboard-count { color: #a0a5ac; font-size: 10px; font-variant-numeric: tabular-nums; }
+.coala-app .chat-onboard .chat-onboard-nav { min-width: 72px; height: 38px; padding: 0 16px; border: 1px solid #dcdfe3; border-radius: 10px; background: #fff; color: #3f454c; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 150ms, transform 120ms, opacity 150ms; }
+.coala-app .chat-onboard .chat-onboard-nav:hover:not(:disabled) { background: #f5f6f7; }
+.coala-app .chat-onboard .chat-onboard-nav:active:not(:disabled) { transform: scale(.97); }
+.coala-app .chat-onboard .chat-onboard-nav:disabled { opacity: 0; pointer-events: none; }
+.coala-app .chat-onboard .chat-onboard-nav.is-primary { border-color: #171717; background: #171717; color: #fff; }
+.coala-app .chat-onboard .chat-onboard-nav.is-primary:hover { background: #333; }
+.coala-app .chat-onboard :is(.chat-onboard-nav, .chat-onboard-skip):focus-visible { outline: 2px solid #737373; outline-offset: 2px; }
+
+/* 미니 화면 */
+.mock-window { box-sizing: border-box; display: grid; gap: 7px; width: min(300px, 100%); padding: 12px; border: 1px solid #e7e9ec; border-radius: 14px; background: #fff; box-shadow: 0 14px 34px #1b26301f; font-size: 10px; color: #454b53; animation: onboard-pop 360ms 80ms cubic-bezier(.2,.8,.2,1) both; }
+.mock-sidebar-head, .mock-convo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mock-brand { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; letter-spacing: -0.03em; color: #111; }
+.mock-icon-button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #f3f4f6; color: #3f454c; }
+.mock-picker { display: grid; gap: 6px; padding: 10px; border: 1px solid #eceef1; border-radius: 10px; background: #fcfcfd; }
+.mock-tabs, .mock-filters { display: flex; align-items: center; gap: 4px; }
+.mock-tabs span, .mock-filters > span { padding: 3px 9px; border-radius: 999px; color: #80858c; }
+.mock-tabs .is-active, .mock-filters .is-active { background: #171717; color: #fff; font-weight: 600; }
+.mock-filters em { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: #8a9099; font-size: 9px; font-style: normal; }
+.mock-checkbox, .mock-check { display: inline-block; width: 9px; height: 9px; border: 1px solid #c4c8cd; border-radius: 3px; background: #fff; }
+.mock-check.is-checked { border-color: #171717; background: #171717 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3 6 2 2 4-4' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 9px no-repeat; }
+.mock-search { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 7px; background: #f3f4f6; color: #a0a5ac; }
+.mock-member, .mock-room { display: flex; align-items: center; gap: 7px; }
+.mock-member small { margin-left: auto; color: #a0a5ac; font-size: 8px; }
+.mock-avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 22px; height: 22px; border-radius: 8px; background: #eef0f2; }
+.mock-avatar--mint { background: #d8f1e5; } .mock-avatar--peach { background: #fde4d3; } .mock-avatar--group { background: #f4efe6; }
+.mock-primary { justify-self: end; padding: 4px 10px; border-radius: 7px; background: #171717; color: #fff; font-weight: 600; }
+.mock-room { padding: 6px 2px; }
+.mock-room > span:nth-child(2) { display: grid; flex: 1; gap: 1px; }
+.mock-room strong { color: #292c30; font-size: 11px; } .mock-room strong i { color: #9aa0a6; font-style: normal; font-weight: 500; }
+.mock-room small { color: #8a9098; }
+.mock-unread { min-width: 14px; padding: 1px 4px; border-radius: 8px; background: #ee783d; color: #fff; text-align: center; font-size: 8px; }
+.mock-window--chat { gap: 9px; }
+.mock-bubble-row { display: flex; align-items: flex-end; gap: 6px; }
+.mock-bubble-row.is-mine { justify-content: flex-end; }
+.mock-bubble { padding: 6px 9px; border: 1px solid #eceef1; border-radius: 3px 11px 11px 11px; background: #fff; }
+.mock-bubble--mine { border-color: #171717; border-radius: 11px 3px 11px 11px; background: #171717; color: #fff; }
+.mock-meta { display: grid; justify-items: end; gap: 1px; color: #a0a5ac; font-size: 8px; } .mock-meta b { color: #ee783d; font-size: 9px; }
+.mock-typing { display: inline-flex; align-items: center; gap: 3px; color: #8a9098; font-size: 9px; }
+.mock-typing span { width: 4px; height: 4px; border-radius: 50%; background: #b9bec5; animation: onboard-typing 1.2s infinite ease-in-out; }
+.mock-typing span:nth-child(2) { animation-delay: .15s; } .mock-typing span:nth-child(3) { margin-right: 4px; animation-delay: .3s; }
+.mock-compose { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 7px 9px; border: 1px solid #dfe3e7; border-radius: 9px; color: #a6abb2; }
+.mock-keys { grid-column: 1; color: #8a9098; font-size: 8px; }
+.mock-keys kbd { padding: 0 3px; border: 1px solid #dcdfe3; border-bottom-width: 2px; border-radius: 3px; background: #fafafa; color: #454b53; font: inherit; }
+.mock-send { grid-column: 2; grid-row: 1 / 3; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #171717; color: #fff; }
+.mock-convo-head > span:nth-child(2) { display: grid; flex: 1; gap: 2px; }
+.mock-convo-head strong { font-size: 11px; color: #292c30; }
+.mock-convo-head small { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 1px 4px; border-radius: 6px; color: #8a9098; }
+.mock-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #34c37a; } .mock-dot.is-off { background: #c9cdd2; }
+.mock-presence { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 10px; padding: 9px 10px; border-radius: 10px; background: #fcfcfd; border: 1px solid #eceef1; }
+.mock-presence strong { grid-column: 1 / -1; color: #292c30; }
+.mock-presence span { display: inline-flex; align-items: center; gap: 5px; }
+.mock-group-actions { display: flex; gap: 5px; } .mock-group-actions span { padding: 3px 8px; border: 1px solid #dcdfe3; border-radius: 6px; background: #fff; }
+
+/* 그 단계에서 눌러 볼 곳 */
+.chat-onboard .is-target { position: relative; outline: 2px solid var(--onboard-accent); outline-offset: 2px; animation: onboard-target 1.6s ease-in-out infinite; }
+
+@keyframes onboard-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes onboard-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes onboard-slide-next { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes onboard-slide-prev { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes onboard-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes onboard-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes onboard-typing { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
+@keyframes onboard-target { 0%, 100% { box-shadow: 0 0 0 0 #ee783d55; } 50% { box-shadow: 0 0 0 6px #ee783d00; } }
+
+/* 모바일: 전체 화면으로 열고, 미니 화면을 크게, 버튼은 아래 홈바 위에 고정 */
+@media (max-width: 640px) {
+  .chat-onboard { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .chat-onboard[open] { animation: onboard-sheet 320ms cubic-bezier(.2,.8,.2,1); }
+  .chat-onboard-scene { flex: 1; height: auto; min-height: 300px; padding: 64px 20px 24px; }
+  .chat-onboard-mascot { width: 160px; height: 160px; }
+  .mock-window { width: min(320px, 100%); font-size: 11px; }
+  .chat-onboard-copy { padding: 22px 22px 4px; }
+  .chat-onboard-copy h2 { font-size: 20px; }
+  .chat-onboard-copy p { font-size: 14px; }
+  .chat-onboard-footer { padding: 14px 18px max(18px, env(safe-area-inset-bottom)); }
+  .coala-app .chat-onboard .chat-onboard-nav { height: 44px; min-width: 84px; font-size: 14px; }
+  .coala-app .chat-onboard .chat-onboard-skip { top: max(14px, env(safe-area-inset-top)); }
+}
+@keyframes onboard-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-onboard[open], .chat-onboard::backdrop, .chat-onboard-stage, .mock-window, .chat-onboard-mascot, .mock-typing span, .chat-onboard .is-target { animation: none; }
+  .chat-onboard-dots span, .coala-app .chat-onboard .chat-onboard-nav { transition: none; }
+}
+/* 미니 화면 프로필은 실제 코알라 아바타를 쓴다. */
+.mock-avatar--mint { background: #eef0f2 url('/koala-avatar-plush-male.png') center / 120% no-repeat; }
+.mock-avatar--peach { background: #fdf1e8 url('/koala-avatar-plush-female.png') center / 120% no-repeat; }
+.chat-onboard .mock-meta b.is-target { padding: 0 4px; border-radius: 6px; outline-offset: 1px; }
+.chat-onboard .mock-icon-button.is-target, .chat-onboard .mock-search.is-target { outline-offset: 2px; }
+.chat-onboard .mock-convo-head small.is-target { outline-offset: 1px; }

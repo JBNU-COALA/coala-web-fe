@@ -228,3 +228,9 @@
 @media (max-width: 760px) {
   .coala-app .chat-page form.chat-compose textarea { min-height: 40px; font-size: 16px !important; line-height: 1.5; }
 }
+
+/* 목록 상단: 사용법(?) + 새 대화(+) */
+.chat-head-actions { display: inline-flex; align-items: center; gap: 2px; }
+.coala-app .chat-page .chat-help { display: grid; place-items: center; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 1px solid #d5d9de; border-radius: 50%; background: #fff; color: #7a8088; font: 700 12px/1 inherit; cursor: pointer; transition: border-color 150ms, color 150ms, transform 120ms; }
+.coala-app .chat-page .chat-help:hover { border-color: #1f2328; color: #1f2328; }
+.coala-app .chat-page .chat-help:active { transform: scale(.92); }

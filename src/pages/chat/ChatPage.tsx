@@ -1,5 +1,7 @@
 import axios from 'axios'
 import { ChatListSkeleton, ChatMessagesSkeleton } from './ChatSkeleton'
+import { ChatOnboarding } from './ChatOnboarding'
+import { useChatOnboarding } from './useChatOnboarding'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { chatApi, roomTitle, type ChatRoom } from '../../shared/api/chat'
 import { usersApi, type ActivityMember } from '../../shared/api/users'
@@ -243,6 +245,7 @@ export function ChatPage() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'ALL' | 'DIRECT' | 'GROUP'>('ALL')
   const [unreadOnly, setUnreadOnly] = useState(false)
+  const onboarding = useChatOnboarding(user!.id)
   useEffect(() => () => store.select(null), [store])
   useEffect(() => {
     const viewport = window.visualViewport
@@ -267,6 +270,7 @@ export function ChatPage() {
   const room = rooms.find(item => item.id === active)
   const visibleRooms = rooms.filter(item => (filter === 'ALL' || item.kind === filter) && (!unreadOnly || item.unreadCount > 0) && roomTitle(item, user!.id).toLowerCase().includes(query.toLowerCase()))
   return <section className="chat-page" aria-label="코알라톡">
+    <ChatOnboarding open={onboarding.open} onClose={onboarding.close} />
     {error && <div className="chat-error" role="alert">{error} <button onClick={() => void store.refresh()}>다시 시도</button></div>}
     <div className={`chat-layout${active ? ' has-active' : ''}`}>
       <nav className="chat-rail" aria-label="채팅 메뉴">
@@ -275,7 +279,7 @@ export function ChatPage() {
         <button aria-label="그룹 채팅 목록" aria-pressed={filter === 'GROUP'} onClick={() => setFilter('GROUP')}><Icon name="users-color" size={21} /></button>
       </nav>
       <aside className="chat-sidebar" aria-label="채팅방 목록">
-        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-talk-wordmark.png" alt="" width="112" height="37" /></h1></div><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button></header>
+        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-talk-wordmark.png" alt="" width="112" height="37" /></h1></div><div className="chat-head-actions"><button className="chat-help" aria-label="코알라톡 사용법" title="사용법" onClick={onboarding.show}>?</button><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button></div></header>
         <label className="chat-search"><Icon name="search" size={16} /><input aria-label="대화 검색" value={query} onChange={e => setQuery(e.target.value)} placeholder="이름, 채팅방 검색" /></label>
         <div className="chat-filters" aria-label="채팅 종류">{([['ALL', '전체'], ['DIRECT', '개인'], ['GROUP', '그룹']] as const).map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
         <label className="chat-unread-filter"><input type="checkbox" checked={unreadOnly} onChange={e => setUnreadOnly(e.target.checked)} />안 읽은 메시지만 보기</label>
