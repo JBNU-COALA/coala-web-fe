@@ -61,6 +61,7 @@ const StudyActivityPage = lazy(() => import('./pages/activity/StudyActivityPage'
 const RecruitDetailPage = lazy(() => import('./pages/recruit/RecruitDetailPage').then((m) => ({ default: m.RecruitDetailPage })))
 const RecruitApplyPage = lazy(() => import('./pages/recruit/RecruitApplyPage').then((m) => ({ default: m.RecruitApplyPage })))
 const LeaderboardPage = lazy(() => import('./pages/leaderboard/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })))
+const FeedbackPage = lazy(() => import('./pages/feedback/FeedbackPage').then((m) => ({ default: m.FeedbackPage })))
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const ServicesPage = lazy(() => import('./pages/services/ServicesPage').then((m) => ({ default: m.ServicesPage })))
 const ArchiveEditorPage = lazy(() => import('./pages/archive/ArchiveEditorPage').then((m) => ({ default: m.ArchiveEditorPage })))
@@ -356,7 +357,9 @@ function AppSession() {
   const isChatRoute = location.pathname === '/chat'
   const isAdminRoute = location.pathname.startsWith(routes.admin)
   const sidebarSection = headerNavItems.find((item) => item.id === activeRoute)
-  const sidebarItems = !isAuthRoute && !isAdminRoute && sidebarSection ? headerSubNavItems[sidebarSection.id] ?? [] : []
+  // 마이페이지(/users/:id)는 자체 사이드바가 있어 섹션 사이드바를 겹쳐 그리지 않는다.
+  const isProfileRoute = /^\/users\/(?!feedback(?:\/|$))[^/]+/.test(location.pathname)
+  const sidebarItems = !isAuthRoute && !isAdminRoute && !isProfileRoute && sidebarSection ? headerSubNavItems[sidebarSection.id] ?? [] : []
   const sidebarTitle = sidebarSection?.label ?? ''
 
   if (menuPathname !== location.pathname) {
@@ -798,6 +801,10 @@ function AppSession() {
         <Route
           path="/users"
           element={<RequireAuth><LeaderboardPage /></RequireAuth>}
+        />
+        <Route
+          path={routes.users.feedback}
+          element={<RequireAuth><FeedbackPage /></RequireAuth>}
         />
         <Route
           path="/users/:userId"

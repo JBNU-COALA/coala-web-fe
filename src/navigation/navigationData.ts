@@ -130,6 +130,10 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
     },
     { id: 'education-jupyter', label: 'Jupyter 노트북', icon: 'file', path: routes.education.jupyter.root },
   ],
+  game: [
+    { id: 'game-users', label: '유저 목록', icon: 'users', path: routes.users.root },
+    { id: 'game-feedback', label: '불편·개선 접수', icon: 'message', path: routes.users.feedback },
+  ],
   about: [
     { id: 'about-root', label: '동아리 소개', icon: 'layout', path: routes.about },
     { id: 'about-management', label: '임원진', icon: 'users', path: routes.management },
