@@ -18,7 +18,7 @@ import { notificationsApi, type NotificationItem } from '@/api/notifications'
 import { routes } from '@/routes/paths'
 import { useRequestScope } from '@/hooks/useRequestScope'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
-import { useChat } from '@/pages/chat/ChatContext'
+import { useChat } from '@/chat/ChatContext'
 
 
 function formatNotificationTime(value?: string | null) {

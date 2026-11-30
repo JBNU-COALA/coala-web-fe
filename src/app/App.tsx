@@ -21,7 +21,7 @@ import { LandingPage } from '@/pages/landing/LandingPage'
 import { RecruitingPage } from '@/pages/landing/RecruitingPage'
 import { PublicFooter } from '@/components/layout/PublicFooter/PublicFooter'
 import '@/pages/landing/forest-theme.css'
-import { ChatProvider } from '@/pages/chat/ChatContext'
+import { ChatProvider } from '@/chat/ChatContext'
 import { PracticeWidget } from '@/components/widgets/PracticeWidget/PracticeWidget'
 import { NotebookPracticeWidget } from '@/components/widgets/NotebookPracticeWidget/NotebookPracticeWidget'
 

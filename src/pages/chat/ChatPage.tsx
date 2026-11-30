@@ -8,7 +8,7 @@ import { usersApi, type ActivityMember } from '@/api/users'
 import { useAuth } from '@/auth/AuthContext'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { Icon } from '@/components/ui/Icon'
-import { useChat } from './ChatContext'
+import { useChat } from '@/chat/ChatContext'
 import './chat.css'
 
 function RoomAvatar({ room, userId }: { room: ChatRoom; userId: number }) {
