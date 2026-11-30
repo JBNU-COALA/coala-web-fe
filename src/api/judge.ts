@@ -2,7 +2,7 @@ import client from './client'
 
 export type JudgeProblem = { id: string; title: string; statement: string; samples: { input: string; output: string }[]; timeLimitMs: number; memoryLimitMb: number; languages: string[] }
 export const isJudgeActive = (verdict: string) => verdict === 'QUEUED' || verdict === 'RUNNING'
-export type JudgeSubmission = { stage?: string; completedCases?: number; totalCases?: number; progress?: number; version?: number; id: string; problemId: string; title: string; language: string; verdict: string; diagnostic: string; createdAt: string; finishedAt: string | null }
+export type JudgeSubmission = { stage?: string; completedCases?: number; totalCases?: number; progress?: number; version?: number; id: string; problemId: string; title: string; language: string; verdict: string; diagnostic: string; source?: string; createdAt: string; finishedAt: string | null }
 const base = '/api/education/algorithms'
 export const judgeApi = {
   problems: async (signal?: AbortSignal) => (await client.get<{ problems: Pick<JudgeProblem, 'id' | 'title'>[]; available: boolean }>(`${base}/problems`, { signal, timeout: 30000 })).data,

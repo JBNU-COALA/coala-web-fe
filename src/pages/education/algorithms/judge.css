@@ -38,14 +38,14 @@
 .coala-app .judge-code-layers code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
 .coala-app .judge-code-layers > textarea { background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #f5f5f5; resize: none; outline: none !important; box-shadow: none !important; scrollbar-color: #666 #262626; }
 .judge-code-layers textarea::selection { background: #ffffff30; }
-.judge-code-layers .hljs-comment { color: #8a9a85; }
-.judge-code-layers :is(.hljs-keyword, .hljs-selector-tag) { color: #c586c0; }
-.judge-code-layers :is(.hljs-string, .hljs-regexp) { color: #ce9178; }
-.judge-code-layers :is(.hljs-number, .hljs-literal) { color: #b5cea8; }
-.judge-code-layers :is(.hljs-title, .hljs-function) { color: #dcdcaa; }
-.judge-code-layers :is(.hljs-built_in, .hljs-type) { color: #4ec9b0; }
-.judge-code-layers :is(.hljs-params, .hljs-variable, .hljs-attr) { color: #9cdcfe; }
-.judge-code-layers .hljs-meta { color: #569cd6; }
+:is(.judge-code-layers, .judge-code-view) .hljs-comment { color: #8a9a85; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-keyword, .hljs-selector-tag) { color: #c586c0; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-string, .hljs-regexp) { color: #ce9178; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-number, .hljs-literal) { color: #b5cea8; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-title, .hljs-function) { color: #dcdcaa; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-built_in, .hljs-type) { color: #4ec9b0; }
+:is(.judge-code-layers, .judge-code-view) :is(.hljs-params, .hljs-variable, .hljs-attr) { color: #9cdcfe; }
+:is(.judge-code-layers, .judge-code-view) .hljs-meta { color: #569cd6; }
 
 /* 문제 상세: 제목 → 제한 표 → 밑줄 포인트가 있는 섹션 제목(문제·예제) 순서. */
 .judge-back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; color: #737373; font-size: 13px; text-decoration: none; }
@@ -128,5 +128,19 @@
 
 /* 제출 상세(컴파일 메시지) */
 .judge-submission { display: grid; gap: 4px; }
-.judge-diagnostic { margin: 0; padding: 16px; overflow-x: auto; border: 1px solid #e3e5e8; border-radius: 6px; background: #f7f8f9; color: #33383d; font: 13px/1.6 'SFMono-Regular', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (prefers-reduced-motion: reduce) { .judge-verdict.is-running, .judge-verdict-spinner, .judge-live > span { animation: none; } }
+.judge-submission > section:not(.judge-code-view), .judge-submission > .judge-section-title { margin-top: 24px; }
+/* 컴파일 메시지: 터미널 창 */
+.judge-terminal { overflow: hidden; border: 1px solid #2a2a2a; border-radius: 10px; background: #161616; box-shadow: 0 12px 28px -18px #00000080; animation: judge-terminal-in 320ms cubic-bezier(.22, 1, .36, 1) both; }
+.judge-terminal-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid #2a2a2a; background: #222; }
+.judge-terminal-bar > span { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.judge-terminal-bar > span:nth-child(2) { background: #febc2e; }
+.judge-terminal-bar > span:nth-child(3) { background: #28c840; }
+.judge-terminal-bar > em { margin-left: 8px; color: #8c8c8c; font: 12px/1.5 'SFMono-Regular', Consolas, monospace; font-style: normal; }
+.coala-app .judge-terminal pre { margin: 0; padding: 16px 18px 18px; overflow-x: auto; border: 0; border-radius: 0; background: transparent; color: #f2b8b5; font: 13px/1.7 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.coala-app .judge-terminal pre::before { content: '$ compile\A'; color: #7ee787; }
+@keyframes judge-terminal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 제출한 코드: 편집기와 같은 모양의 읽기 전용 보기 */
+.coala-app .judge-code-view pre { margin: 0; max-height: 560px; padding: 18px; overflow: auto; border: 0; border-radius: 0; background: #1e1e1e; color: #d4d4d4; font: 14px/1.7 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; tab-size: 4; white-space: pre; }
+.coala-app .judge-code-view code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
+@media (prefers-reduced-motion: reduce) { .judge-terminal, .judge-verdict.is-running, .judge-verdict-spinner, .judge-live > span { animation: none; } }

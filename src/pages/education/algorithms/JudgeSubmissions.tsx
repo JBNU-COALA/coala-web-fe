@@ -5,6 +5,8 @@ import { useAuth } from '@/auth/AuthContext'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from '@/api/judge'
+import { JudgeCodeView } from './JudgeCodeEditor'
+import { judgeFilename } from './judgeLanguage'
 
 const base = '/education/algorithms'
 const POLL_MS = 3000
@@ -104,9 +106,9 @@ export function SubmissionHistory() {
               <td className="judge-history-id">{row.id}</td>
               <td><Link to={`${base}/problems/${row.problemId}`}>{row.problemId}. {row.title}</Link></td>
               <td className="judge-history-verdict">
-                {row.diagnostic
-                  ? <Link className="judge-verdict-link" to={`${base}/submissions/${row.id}`} title="컴파일 메시지 보기"><JudgeVerdict verdict={row.verdict} submission={row} /></Link>
-                  : <JudgeVerdict verdict={row.verdict} submission={row} />}
+                {isJudgeActive(row.verdict)
+                  ? <JudgeVerdict verdict={row.verdict} submission={row} />
+                  : <Link className="judge-verdict-link" to={`${base}/submissions/${row.id}`} title={row.diagnostic ? '컴파일 메시지와 제출한 코드 보기' : '제출한 코드 보기'}><JudgeVerdict verdict={row.verdict} submission={row} /></Link>}
               </td>
               <td>{languageLabel(row.language)}</td>
               <td>{submittedAt(row.createdAt)}</td>
@@ -117,16 +119,43 @@ export function SubmissionHistory() {
   </>
 }
 
-/** 제출 상세: 결과와 컴파일 메시지 전체를 따로 보여준다(백준 '컴파일 에러' 페이지와 같은 흐름). */
+type DetailState = { row: JudgeSubmission | null; error: string | null; notFound: boolean }
+
+const isNotFound = (cause: unknown) => (cause as { response?: { status?: number } })?.response?.status === 404
+
+/** 제출 한 건을 불러오고, 채점 중이면 끝날 때까지 3초마다 다시 불러온다. */
+function useSubmission(submissionId: string) {
+  const [state, setState] = useState<DetailState>({ row: null, error: null, notFound: false })
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const load = async () => {
+      try {
+        const row = await judgeApi.submission(submissionId, controller.signal)
+        if (controller.signal.aborted) return
+        setState({ row, error: null, notFound: false })
+        if (isJudgeActive(row.verdict)) timer = setTimeout(() => void load(), POLL_MS)
+      } catch (cause) {
+        if (controller.signal.aborted) return
+        setState((previous) => previous.row ? previous : { row: null, error: isNotFound(cause) ? null : featureError(cause), notFound: isNotFound(cause) })
+      }
+    }
+    void load()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [submissionId, revision])
+  const retry = () => { setState({ row: null, error: null, notFound: false }); setRevision((value) => value + 1) }
+  return { ...state, retry }
+}
+
+/** 제출 상세: 결과, 컴파일 메시지(터미널), 제출한 코드를 보여준다(백준 제출 상세와 같은 흐름). */
 export function SubmissionDetail() {
   const { submissionId = '' } = useParams()
-  const { rows, error, retry } = useSubmissionHistory()
+  const { row, error, notFound, retry } = useSubmission(submissionId)
   const back = <Link className="judge-back-link" to={`${base}/submissions`}>내 제출로 돌아가기</Link>
+  if (notFound) return <>{back}<p className="education-muted">제출 기록을 찾을 수 없습니다.</p></>
   if (error) return <>{back}<LoadErrorState message={error} onRetry={retry} /></>
-  if (!rows) return <>{back}<LoadingSkeleton variant="detail" label="제출 기록을 불러오는 중입니다." /></>
-  // 백엔드는 제출 번호를 숫자로 내려줄 수 있어 문자열로 맞춰 비교한다.
-  const row = rows.find((item) => String(item.id) === submissionId)
-  if (!row) return <>{back}<p className="education-muted">제출 기록을 찾을 수 없습니다.</p></>
+  if (!row) return <>{back}<LoadingSkeleton variant="detail" label="제출 기록을 불러오는 중입니다." /></>
   return <>
     {back}
     <article className="judge-submission">
@@ -140,9 +169,17 @@ export function SubmissionDetail() {
           <td>{submittedAt(row.createdAt)}</td>
         </tr></tbody>
       </table>
-      {row.diagnostic
-        ? <section><h3 className="judge-section-title">컴파일 메시지</h3><pre className="judge-diagnostic">{row.diagnostic}</pre></section>
-        : <p className="education-muted">{isJudgeActive(row.verdict) ? '채점이 끝나면 결과가 표시됩니다.' : '표시할 컴파일 메시지가 없습니다.'}</p>}
+      {row.diagnostic && <section aria-labelledby="judge-diagnostic-title">
+        <h3 id="judge-diagnostic-title" className="judge-section-title">컴파일 메시지</h3>
+        <div className="judge-terminal">
+          <div className="judge-terminal-bar" aria-hidden="true"><span /><span /><span /><em>{judgeFilename(row.language)} — compile</em></div>
+          <pre>{row.diagnostic}</pre>
+        </div>
+      </section>}
+      <h3 className="judge-section-title">제출한 코드</h3>
+      {row.source
+        ? <JudgeCodeView value={row.source} language={row.language} label="제출한 코드" />
+        : <p className="education-muted">{isJudgeActive(row.verdict) ? '채점이 끝나면 결과가 표시됩니다.' : '제출한 코드를 불러올 수 없습니다.'}</p>}
     </article>
   </>
 }

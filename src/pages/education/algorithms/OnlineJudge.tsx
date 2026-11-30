@@ -11,6 +11,7 @@ import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { judgeApi, isJudgeActive, type JudgeSubmission } from '@/api/judge'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
+import { judgeFilename, judgeHighlightLanguage } from './judgeLanguage'
 import { JudgeSample } from './JudgeSample'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 import { ListingControls } from '@/components/ui/ListingControls'
@@ -104,8 +105,8 @@ function ProblemSolve({ id }: { id: string }) {
         <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
       <section className="judge-submit"><h3>코드 제출</h3>
-        <JudgeCodeEditor value={sources[language]} language={language === 'cpp17' ? 'cpp' : language}
-          filename={language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'main.cpp'} disabled={busy || grading}
+        <JudgeCodeEditor value={sources[language]} language={judgeHighlightLanguage(language)}
+          filename={judgeFilename(language)} disabled={busy || grading}
           onChange={(source) => setSources((value) => ({ ...value, [language]: source }))}
           toolbarEnd={<SelectControl<keyof typeof starters> label="제출 언어" className="judge-language-select" value={language} disabled={busy || grading}
             options={languageOptions} onChange={setLanguage} />} />
