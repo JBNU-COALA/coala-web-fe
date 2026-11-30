@@ -1,9 +1,9 @@
 import type { FeedbackCategory, FeedbackStatus } from '@/api/feedback'
 
-export const categoryOptions: { value: FeedbackCategory; label: string; emoji: string; hint: string }[] = [
-  { value: 'BUG', label: '오류 신고', emoji: '🐞', hint: '오류가 나거나 동작하지 않아요' },
-  { value: 'INCONVENIENCE', label: '불편사항', emoji: '😣', hint: '쓰기 불편하거나 헷갈려요' },
-  { value: 'SUGGESTION', label: '개선 제안', emoji: '💡', hint: '이런 기능이 있으면 좋겠어요' },
+export const categoryOptions: { value: FeedbackCategory; label: string; emoji: string }[] = [
+  { value: 'BUG', label: '오류 신고', emoji: '🐞' },
+  { value: 'INCONVENIENCE', label: '불편사항', emoji: '😣' },
+  { value: 'SUGGESTION', label: '개선 제안', emoji: '💡' },
 ]
 
 export const categoryLabel: Record<FeedbackCategory, string> = {

@@ -94,17 +94,16 @@ function FeedbackWriter() {
             </div>
             <div className="pw-editor-wrap velog-editor-wrap" data-color-mode="light">
               <RichPostEditor value={content} onChange={setContent} disabled={busy} uploadImage={uploadImage} onError={setError} />
-              <div className="writer-body-counter" aria-live="polite">
-                <span className={`pw-counter${contentOver ? ' pw-counter--over' : ''}`}>{content.length} / {FEEDBACK_LIMITS.content}자</span>
-              </div>
             </div>
-            <p className="feedback-writer-hint">{categoryOptions.find((option) => option.value === category)?.hint}. 스크린샷은 편집기의 이미지 버튼으로 최대 {FEEDBACK_LIMITS.attachments}장 첨부할 수 있고, 운영진만 볼 수 있어요.</p>
           </fieldset>
           <footer className="velog-writer-footer" aria-live="polite">
             <button type="button" className="ghost-button writer-cancel-button" disabled={busy} onClick={() => navigate(routes.users.feedback)}>취소</button>
-            <button type="submit" className="write-post-button velog-publish-button" disabled={!canSubmit}>
-              {busy ? '접수 중...' : uploading ? '이미지 올리는 중...' : '접수하기'}
-            </button>
+            <span className="feedback-writer-submit">
+              <span className={`pw-counter${contentOver ? ' pw-counter--over' : ''}`}>{content.length} / {FEEDBACK_LIMITS.content}자</span>
+              <button type="submit" className="write-post-button velog-publish-button" disabled={!canSubmit}>
+                {busy ? '접수 중...' : uploading ? '이미지 올리는 중...' : '접수하기'}
+              </button>
+            </span>
           </footer>
         </article>
       </form>

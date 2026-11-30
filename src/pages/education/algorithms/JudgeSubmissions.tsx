@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { featureError } from '@/api/featureError'
 import { useAuth } from '@/auth/AuthContext'
+import { Icon } from '@/components/ui/Icon'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from '@/api/judge'
@@ -152,7 +153,7 @@ function useSubmission(submissionId: string) {
 export function SubmissionDetail() {
   const { submissionId = '' } = useParams()
   const { row, error, notFound, retry } = useSubmission(submissionId)
-  const back = <Link className="judge-back-link" to={`${base}/submissions`}>내 제출로 돌아가기</Link>
+  const back = <Link className="judge-back-link" to={`${base}/submissions`}><Icon name="chevron-left" size={14} />내 제출로 돌아가기</Link>
   if (notFound) return <>{back}<p className="education-muted">제출 기록을 찾을 수 없습니다.</p></>
   if (error) return <>{back}<LoadErrorState message={error} onRetry={retry} /></>
   if (!row) return <>{back}<LoadingSkeleton variant="detail" label="제출 기록을 불러오는 중입니다." /></>

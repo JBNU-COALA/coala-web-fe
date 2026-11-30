@@ -21,7 +21,6 @@
 .coala-app .feedback-more:hover:not(:disabled) { border-color: #9aa0a6; }
 
 /* 작성 안내 */
-.feedback-writer-hint { margin: 10px 2px 0; color: #9aa0a6; font-size: 12px; line-height: 1.6; }
 
 /* 상세: 첨부·답변 */
 .feedback-blocked-image { display: inline-block; padding: 2px 8px; border: 1px dashed #d5d9de; border-radius: 6px; color: #9aa0a6; font-size: 12px; }
@@ -43,3 +42,8 @@
 @keyframes feedback-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes feedback-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .feedback-reply, .feedback-attachment.is-loading { animation: none; } }
+
+/* 글자 수는 하단 버튼 줄에서 접수하기 왼쪽에 둔다. (div로 감싸면 모바일에서 하단 줄의 div를 숨기는 규칙에 걸린다) */
+.feedback-writer-submit { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.feedback-writer-submit .pw-counter { align-self: center; margin: 0; color: #9aa0a6; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feedback-writer-submit .pw-counter--over { color: #d93025; font-weight: 600; }

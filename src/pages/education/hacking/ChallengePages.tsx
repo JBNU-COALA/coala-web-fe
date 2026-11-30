@@ -50,14 +50,14 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
       <SelectControl value={category} onChange={(value) => updateFilter('category', value)} label="문제 분야" options={[{ value: 'all', label: '전체 분야' }, ...Object.entries(categoryLabels).map(([value, label]) => ({ value, label }))]} />
       <SelectControl value={difficulty} onChange={(value) => updateFilter('difficulty', value)} label="난이도" options={[{ value: 'all', label: '전체 난이도' }, ...Object.entries(difficultyLabels).map(([value, label]) => ({ value, label }))]} />
       <SelectControl value={mode} onChange={(value) => updateFilter('mode', value)} label="풀이 방식" options={[{ value: 'all', label: '전체 풀이 방식' }, { value: 'dynamic', label: '서버 실습 · 환경 생성' }, { value: 'static', label: '파일·자료 분석 · 환경 불필요' }]} />
-      {session && <SelectControl value={solved} onChange={(value) => updateFilter('solved', value)} label="해결 상태" options={[{ value: 'all', label: '전체 상태' }, { value: 'solved', label: '해결' }, { value: 'unsolved', label: '미해결' }]} />}
+      {session && <SelectControl value={solved} onChange={(value) => updateFilter('solved', value)} label="해결 상태" options={[{ value: 'all', label: '전체 상태' }, { value: 'solved', label: 'Solved' }, { value: 'unsolved', label: '미해결' }]} />}
     </ListingControls>
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {resource.data && <>
       {visible.length ? <div ref={revealRef} className="ctf-table-scroll"><table className="ctf-table"><thead><tr><th>문제</th><th>분야</th><th>난이도</th><th>점수</th><th>풀이 방식</th><th>상태</th></tr></thead><tbody key={pagination.page} className="ctf-challenge-page">
         {pagination.pageItems.map((challenge) => <tr key={challenge.id} className="ctf-challenge-row">
           <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link><span className="ctf-problem-mode"><small>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td>
-          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? '해결' : session ? '미해결' : '—'}</span></td>
+          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? 'Solved' : session ? '미해결' : '—'}</span></td>
         </tr>)}
       </tbody></table></div> : <EducationEmptyState icon="search" title={all.length ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'} />}
       <Pagination {...pagination} onChange={pagination.setPage} />

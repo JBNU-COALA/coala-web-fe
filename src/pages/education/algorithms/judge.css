@@ -50,6 +50,8 @@
 /* 문제 상세: 제목 → 제한 표 → 밑줄 포인트가 있는 섹션 제목(문제·예제) 순서. */
 .judge-back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; color: #737373; font-size: 13px; text-decoration: none; }
 .judge-back-link:hover { color: #222; }
+.judge-back-link > svg { flex: none; transition: transform 150ms ease; }
+.judge-back-link:hover > svg { transform: translateX(-2px); }
 .judge-problem-title { margin: 0 0 14px; color: #1f2328; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
 .judge-info-table { width: 100%; margin: 0 0 28px; border-collapse: collapse; font-size: 12px; text-align: left; }
 .judge-info-table th { padding: 10px 8px; border-bottom: 1px solid #d9dce0; color: #3f454c; font-weight: 700; }

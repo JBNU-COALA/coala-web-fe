@@ -37,7 +37,7 @@ export function CurriculumPage({ api, session }: CtfWorkspace) {
         <div className="ctf-week-content">
           {week.goals.length > 0 && <><h3>학습 목표</h3><ul>{week.goals.map((goal) => <li key={goal}>{goal}</li>)}</ul></>}
           {week.tools.length > 0 && <p><strong>도구</strong> {week.tools.join(' · ')}</p>}
-          {week.challenges.length > 0 && <><h3>실습 문제</h3><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}>{challengeById.get(id)?.title ?? id}</Link>{session && <span>{week.done.includes(id) ? '해결' : '미해결'}</span>}</li>)}</ul></>}
+          {week.challenges.length > 0 && <><h3>실습 문제</h3><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}>{challengeById.get(id)?.title ?? id}</Link>{session && <span>{week.done.includes(id) ? 'Solved' : '미해결'}</span>}</li>)}</ul></>}
           {week.homework && <div className="ctf-homework"><h3>과제</h3><p>{week.homework}</p></div>}
         </div>
       </details>)}</div> : <EducationEmptyState title="등록된 커리큘럼이 없습니다." />}

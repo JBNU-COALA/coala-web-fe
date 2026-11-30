@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
+import { Icon } from '@/components/ui/Icon'
 import { useAuth } from '@/auth/AuthContext'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { featureError } from '@/api/featureError'
@@ -88,7 +89,7 @@ function ProblemSolve({ id }: { id: string }) {
     finally { setBusy(false) }
   }
   return <>
-    <Link className="judge-back-link" to={`${base}/problems`}>← 문제 목록</Link>
+    <Link className="judge-back-link" to={`${base}/problems`}><Icon name="chevron-left" size={14} />문제 목록</Link>
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <article className="judge-problem">
       <h2 className="judge-problem-title">{resource.data.id}. {resource.data.title}</h2>
