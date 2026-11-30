@@ -90,8 +90,8 @@
 .judge-view-heading { display: flex; align-items: center; min-height: 32px; margin-bottom: 12px; }
 .judge-view-heading h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
 .judge-banner { overflow: hidden; margin-bottom: 16px; border-radius: 10px; background: #8fdcbc; animation: judge-banner-in 320ms ease-out both; }
-/* PC는 가로형(3.5:1) 배너를 잘림 없이, 모바일은 원본(2:1)을 보여준다. */
-.judge-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1774 / 507; object-fit: cover; }
-@media (max-width: 640px) { .judge-banner img { aspect-ratio: 2 / 1; } }
+/* PC: 그림 좌우를 하늘색으로 넓힌 7:1 배너를 낮은 높이로. 칸 비율이 바뀌어도 잘리는 건 하늘 부분뿐이다. 모바일은 원본(2:1). */
+.judge-banner img { display: block; width: 100%; height: clamp(160px, 13vw, 240px); object-fit: cover; object-position: center; }
+@media (max-width: 640px) { .judge-banner img { height: auto; aspect-ratio: 2 / 1; } }
 @keyframes judge-banner-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .judge-banner { animation: none; } }
