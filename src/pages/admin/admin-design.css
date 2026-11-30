@@ -226,13 +226,11 @@
 @media(max-width:640px) { .admin-analytics-frame { min-height: 600px; } }
 
 .coala-app--admin .coala-header { display: block; }
-.coala-app--admin .coala-header-inner { display: flex; flex-wrap: nowrap; justify-content: space-between; min-height: 52px; padding-inline: 24px; }
 .coala-app--admin .coala-main-nav, .coala-app--admin .main-nav-indicator { display: none; }
 .admin-page .admin-sidebar { top: 52px; height: calc(100dvh - 52px); }
 .admin-page .admin-topbar { min-height: 32px; padding: 0; justify-content: flex-end; }
 .admin-page .admin-topbar > .admin-row-actions { margin-left: auto; }
 @media(max-width:980px) {
-  .coala-app--admin .coala-header-inner { padding-inline: 12px; }
   .admin-page .admin-sidebar { height: auto; grid-template-columns: minmax(0, 1fr); }
   .admin-page .admin-sidebar-header { display: none; }
 }

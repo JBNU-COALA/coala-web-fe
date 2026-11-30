@@ -3444,7 +3444,7 @@ textarea {
     column-gap: var(--section-column-gap);
     width: min(1600px, calc(100% - 64px));
   }
-  .coala-app:not(.coala-app--admin) .coala-header-inner {
+  .coala-app .coala-header-inner {
     box-sizing: border-box;
     width: min(1600px, calc(100% - 64px));
     padding-left: 0;
