@@ -273,7 +273,6 @@ function AppSession() {
     observer.observe(header)
     return () => observer.disconnect()
   }, [location.pathname])
-  const mainRef = usePageTransition<HTMLElement>(location.pathname)
   const navigate = useNavigate()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [expandedMainNav, setExpandedMainNav] = useState<string | null>(null)
@@ -363,6 +362,11 @@ function AppSession() {
   const isProfileRoute = /^\/users\/(?!feedback(?:\/|$))[^/]+/.test(location.pathname)
   const sidebarItems = !isAuthRoute && !isAdminRoute && !isProfileRoute && sidebarSection ? headerSubNavItems[sidebarSection.id] ?? [] : []
   const sidebarTitle = sidebarSection?.label ?? ''
+  // 같은 섹션 안에서 사이드바로 이동할 때는 사이드바·전체 화면을 다시 올리지 않고 오른쪽 본문만 짧게 페이드한다.
+  // 다른 섹션으로 넘어갈 때만 본문 전체 진입 애니메이션을 재생한다.
+  const inSectionLayout = sidebarItems.length > 0
+  const mainRef = usePageTransition<HTMLElement>(inSectionLayout && sidebarSection ? `section:${sidebarSection.id}` : location.pathname)
+  const sectionMainRef = usePageTransition<HTMLDivElement>(location.pathname, 'fade')
 
   if (menuPathname !== location.pathname) {
     setMenuPathname(location.pathname)
@@ -1226,7 +1230,7 @@ function AppSession() {
                 ))}
               </nav>
             </aside>
-            <div className="coala-section-main">{appRoutes}</div>
+            <div ref={sectionMainRef} className="coala-section-main">{appRoutes}</div>
           </div>
         ) : appRoutes}
       </main>
