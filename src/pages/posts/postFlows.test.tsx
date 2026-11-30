@@ -281,7 +281,8 @@ describe('writer draft and request boundaries', () => {
     // Move the cursor into the text so paste adds an image rather than replacing the selected image.
     fireEvent.keyDown(contentInput(), { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 })
     pasteContent('', [new File(['image'], 'image.png', { type: 'image/png' })])
-    await waitFor(() => expect(contentInput().querySelector('img[src$="/api/attachments/8/download"]')).not.toBeNull())
+    // 업로드 후 편집기에 이미지가 들어가기까지 CI에서는 1초(기본 대기)를 넘길 때가 있어 여유를 둔다.
+    await waitFor(() => expect(contentInput().querySelector('img[src$="/api/attachments/8/download"]')).not.toBeNull(), { timeout: 5000 })
     expect(contentInput().querySelector('img[src$="/api/attachments/7/download"]')).not.toBeNull()
     submit()
     expect(postsApi.updatePost).toHaveBeenCalledWith(1, expect.objectContaining({ attachmentIds: [7, 8], thumbnailAttachmentId: 7 }))
