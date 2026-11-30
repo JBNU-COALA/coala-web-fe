@@ -20,7 +20,10 @@ export function TechStackPicker({ value, onChange }: { value: string; onChange: 
     <input id={id} className="jcloud-input" autoComplete="off" value={query} onFocus={() => setOpen(true)}
       onChange={(event) => { setQuery(event.target.value); setOpen(true) }} placeholder="기술 이름 검색 (예: React)"
       onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); if (event.key === 'Enter' && query.trim()) { event.preventDefault(); add(matches[0] ?? query) } }} />
-    {open && query.trim() && <div className="tech-stack-results" aria-label="기술 검색 결과">
+    {/* 결과를 누를 때 입력칸 포커스를 유지한다. iOS Safari는 버튼 탭으로 포커스를 옮기지 않아
+        blur가 먼저 일어나 목록이 닫히고 선택이 무시되던 문제를 막는다. */}
+    {open && query.trim() && <div className="tech-stack-results" aria-label="기술 검색 결과"
+      onPointerDown={(event) => event.preventDefault()} onMouseDown={(event) => event.preventDefault()}>
       {matches.map((name) => <button type="button" key={name} onClick={() => add(name)}><TechLogo name={name} />{name}</button>)}
       {!matches.length && <button type="button" onClick={() => add(query)}>‘{query.trim()}’ 추가</button>}
     </div>}
