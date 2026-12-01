@@ -1,3 +1,4 @@
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { AdminAiPanel } from './AdminAiPanel'
 import { AdminSearch } from './AdminSearch'
@@ -170,9 +171,9 @@ const emptyRecruitDraft: RecruitEditDraft = {
 
 function formatDate(value?: string | null) {
   if (!value) return '-'
-  const date = new Date(value)
+  const date = parseApiDate(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('ko-KR', {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: KOREA_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

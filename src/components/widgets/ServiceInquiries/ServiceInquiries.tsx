@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
@@ -25,8 +26,7 @@ function statusMeta(status: string) {
 }
 
 function answerDate(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })
+  return formatKoreanDate(value)
 }
 
 export function ServiceInquiries({ kind }: { kind: InquiryKind }) {

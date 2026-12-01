@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import { AdminDetail } from './AdminDetail'
 import { useState, type FormEvent } from 'react'
 import { adminApi, type AdminInquiryStatus, type AdminServiceInquiry } from '@/api/admin'
@@ -53,7 +54,7 @@ function InquiryEditor({ kind, inquiry, onBusy, onSave }: {
   return <form className="admin-panel admin-form" onSubmit={(event) => void save(event)}>
     <div className="admin-panel-header"><h3>{inquiry.title}</h3></div>
     <p className="admin-inquiry-content">{inquiry.content ?? inquiry.summary}</p>
-    {inquiry.answeredAt && <small>최근 답변: {new Date(inquiry.answeredAt).toLocaleString('ko-KR')}</small>}
+    {inquiry.answeredAt && <small>최근 답변: {formatKoreanDate(inquiry.answeredAt)}</small>}
     <fieldset className="admin-fieldset" disabled={saving}>
       <Field label="문의 처리 상태"><select value={status} onChange={(event) => setStatus(event.target.value as AdminInquiryStatus)}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
       <Field label="관리자 답변"><textarea rows={7} maxLength={5000} required={status === 'answered'} value={reply} onChange={(event) => setReply(event.target.value)} /></Field>

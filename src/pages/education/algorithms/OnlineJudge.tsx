@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { Icon } from '@/components/ui/Icon'
@@ -45,6 +45,21 @@ function Problem() {
 const starters = { javascript: '// 표준 입력을 읽고 정답을 출력하세요.\nconst fs = require("fs");\nconst input = fs.readFileSync(0, "utf8").trim();\n', python: '# 표준 입력을 읽고 정답을 출력하세요.\n', cpp17: '#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    \n    return 0;\n}\n' }
 function ProblemSolve({ id }: { id: string }) {
   const { isLoggedIn, user } = useAuth()
+  const [expanded, setExpanded] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const expandButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    if (expanded) {
+      node.showModal()
+      const overflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      return () => { document.body.style.overflow = overflow }
+    }
+    if (node.open) node.close()
+  }, [expanded])
+  const closeExpanded = () => { setExpanded(false); expandButton.current?.focus() }
   const [revision, setRevision] = useState(0)
   const load = useCallback((signal: AbortSignal) => judgeApi.problem(id, signal), [id])
   const resource = useCtfResource(load, revision)
@@ -84,10 +99,7 @@ function ProblemSolve({ id }: { id: string }) {
     finally { setRunBusy(false) }
   }
   const clearRun = () => { setRunResult(null); setRunError(null) }
-  return <>
-    <Link className="judge-back-link" to={learning ? trackLink(learning.trackId) : `${base}/problems`}><Icon name="chevron-left" size={14} />문제 목록</Link>
-    <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
-    {resource.data && <article className="judge-problem">
+  const problemDetails = resource.data && <>
       <h2 className="judge-problem-title">{resource.data.id}. {resource.data.title}</h2>
       {learning && <p className="judge-learning-goal"><span className="judge-level">{levelLabel(getDifficulty(learning))}</span> {learning.goal}</p>}
       {(['ALGORITHM', 'DATA_STRUCTURE'] as const).map((kind) => {
@@ -107,6 +119,8 @@ function ProblemSolve({ id }: { id: string }) {
         <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
       {learning?.hint && <details className="judge-learning"><summary>도움말 보기</summary><p>{learning.hint}</p></details>}
+  </>
+  const solveWorkspace = <>
       <section className="judge-submit"><h3>코드 작성 및 실행</h3>
         <div className="judge-workspace">
         <JudgeCodeEditor value={sources[language]} language={judgeHighlightLanguage(language)}
@@ -145,10 +159,25 @@ function ProblemSolve({ id }: { id: string }) {
           {result.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${result.id}`}>컴파일 메시지 보기</Link>}
           <Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
       </section>
+  </>
+  return <>
+    <Link className="judge-back-link" to={learning ? trackLink(learning.trackId) : `${base}/problems`}><Icon name="chevron-left" size={14} />문제 목록</Link>
+    <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
+    {resource.data && <article className="judge-problem">
+      <div className="judge-solve-actions"><button ref={expandButton} type="button" className="judge-refresh" onClick={() => setExpanded(true)}>문제 보며 풀기</button></div>
+      {!expanded && <>{problemDetails}{solveWorkspace}</>}
+      <dialog ref={dialog} className="judge-solve-dialog" aria-labelledby="judge-solve-heading"
+        onCancel={(event) => { event.preventDefault(); closeExpanded() }} onClose={closeExpanded}>
+        <header className="judge-solve-dialog-header"><h2 id="judge-solve-heading">문제 보며 풀기</h2>
+          <button type="button" className="judge-refresh" onClick={closeExpanded} autoFocus>닫기</button></header>
+        {expanded && <div className="judge-solve-dialog-body">
+          <section className="judge-reading-pane" aria-label="문제와 예제">{problemDetails}</section>
+          <section className="judge-solving-pane" aria-label="코드와 실행 결과">{solveWorkspace}</section>
+        </div>}
+      </dialog>
       {learning?.explanation && <details className="judge-learning"><summary>풀이 해설 보기</summary>
         <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(learning.explanation)} skipHtml /></div>
       </details>}
     </article>}
   </>
 }
-

@@ -1,3 +1,5 @@
+import { formatKoreanDate } from '@/utils/dateTime'
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { useEffect, useMemo, useState } from 'react'
 import { boardsApi, type BoardData } from '@/api/boards'
 import { postsApi, type PostListItem } from '@/api/posts'
@@ -29,9 +31,9 @@ function toAuthorTone(seed: number) {
 }
 
 function formatPostDateTime(value: string) {
-  const parsed = new Date(value)
+  const parsed = parseApiDate(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleString('ko-KR', {
+  return parsed.toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -201,7 +203,7 @@ export function QnaBoardPage({ onOpenPost, onWritePost }: QnaBoardPageProps) {
 
                       {viewMode === 'list' && <div className="board-table-meta" aria-label="게시글 정보">
                         <span className="board-table-author">{post.authorName ?? '익명'}</span>
-                        <span>{new Date(post.createdAt).toLocaleDateString('ko-KR')}</span>
+                        <span>{formatKoreanDate(post.createdAt, { year: 'numeric', month: 'numeric', day: 'numeric' })}</span>
                         <span>{post.viewCount}</span>
                         <span>{post.commentCount ?? 0}</span>
                         <span>{post.likeCount ?? 0}</span>

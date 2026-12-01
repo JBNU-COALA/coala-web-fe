@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import { AdminSearch } from './AdminSearch'
 import { useCallback, useState } from 'react'
 import client from '@/api/client'
@@ -26,7 +27,7 @@ export function AdminAuditPanel() {
   const resource = useApiResource(load, revision, 10000)
   const rows = resource.data?.filter((row) => `${row.adminName} ${row.action} ${row.targetType} ${row.reason ?? ''}`.toLowerCase().includes(query.toLowerCase())) ?? []
   return <section><div className="admin-toolbar"><AdminSearch><label className="admin-member-search"><Icon name="search" size={16} /><input aria-label="작업 기록 검색" placeholder="작업 기록 검색" value={query} onChange={(event) => setQuery(event.target.value)} /></label></AdminSearch></div><AdminLoadState loading={resource.loading} error={resource.error ?? ''} onRetry={() => setRevision((value) => value + 1)} />
-    <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>시간</th><th>관리자</th><th>작업</th><th>대상</th><th>사유 · 참조</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(row.createdAt).toLocaleString('ko-KR')}</td><td>{row.adminName}</td><td>{row.action}</td><td>{row.targetType} {row.targetId || ''}</td><td>{row.reason}</td></tr>)}</tbody></table></div>{resource.data && rows.length === 0 && <p className="admin-empty">작업 기록이 없습니다.</p>}
+    <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>시간</th><th>관리자</th><th>작업</th><th>대상</th><th>사유 · 참조</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{formatKoreanDate(row.createdAt)}</td><td>{row.adminName}</td><td>{row.action}</td><td>{row.targetType} {row.targetId || ''}</td><td>{row.reason}</td></tr>)}</tbody></table></div>{resource.data && rows.length === 0 && <p className="admin-empty">작업 기록이 없습니다.</p>}
   </section>
 }
 export function AdminEducationActivity({ mode }: { mode: 'learners' | 'instances' }) {

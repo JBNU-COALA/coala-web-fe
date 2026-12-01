@@ -1,3 +1,4 @@
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { resolveApiAssetUrl } from '@/api/client'
 import type { InfoArticle } from '@/api/info'
 import type { PostListItem } from '@/api/posts'
@@ -34,9 +35,9 @@ export function preview(content: string, limit = 120) {
 
 export function formatHomeDate(value?: string | null) {
   if (!value) return ''
-  const parsed = new Date(value)
+  const parsed = parseApiDate(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return new Intl.DateTimeFormat('ko-KR', {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: KOREA_TIME_ZONE,
     month: 'short',
     day: 'numeric',
   }).format(parsed)

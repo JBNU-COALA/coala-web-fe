@@ -1,3 +1,4 @@
+import { formatKoreanDate, koreanDateKey } from '@/utils/dateTime'
 import axios from 'axios'
 import { ChatListSkeleton, ChatMessagesSkeleton } from './ChatSkeleton'
 import { ChatOnboarding } from './ChatOnboarding'
@@ -29,11 +30,10 @@ function RoomPresence({ room, onlineIds }: { room: ChatRoom; onlineIds: number[]
   </details>
 }
 function messageTime(value: string) {
-  return new Date(value).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
+  return formatKoreanDate(value, { hour: 'numeric', minute: '2-digit' })
 }
 function roomTime(value: string) {
-  const date = new Date(value)
-  return date.toDateString() === new Date().toDateString() ? messageTime(value) : date.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })
+  return koreanDateKey(value) === koreanDateKey(new Date()) ? messageTime(value) : formatKoreanDate(value, { month: 'numeric', day: 'numeric' })
 }
 
 function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () => void; onDone: (room: ChatRoom) => void }) {
@@ -212,10 +212,10 @@ function Conversation({ room }: { room: ChatRoom }) {
         const sender = room.members.find(member => member.userId === message.senderId)
         const unread = room.members.filter(member => member.userId !== message.senderId && member.lastReadSequence < message.sequence).length
         const previous = items[index - 1]
-        const showDate = !previous || new Date(previous.sentAt).toDateString() !== new Date(message.sentAt).toDateString()
+        const showDate = !previous || koreanDateKey(previous.sentAt) !== koreanDateKey(message.sentAt)
         const senderName = sender?.nickname || sender?.name || '이전 참여자'
         return <Fragment key={message.sequence}>
-          {showDate && <li className="chat-date"><time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} ({new Date(message.sentAt).toLocaleDateString('ko-KR', { weekday: 'short' })})</time></li>}
+          {showDate && <li className="chat-date"><time dateTime={message.sentAt}>{formatKoreanDate(message.sentAt, { year: 'numeric', month: 'long', day: 'numeric' })} ({formatKoreanDate(message.sentAt, { weekday: 'short' })})</time></li>}
           <li ref={index === items.length - 1 ? lastMessage : undefined} className={`chat-message${mine ? ' is-mine' : ''}${initialSequence.current !== undefined && message.sequence > initialSequence.current ? ' is-new' : ''}`}>
             {!mine && <CharacterAvatar name={senderName} seed={message.senderId} size="sm" className="chat-sender-avatar" />}
             <div className="chat-message-content">

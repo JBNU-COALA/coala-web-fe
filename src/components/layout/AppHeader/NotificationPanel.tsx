@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import type { NotificationItem } from '@/api/notifications'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -5,7 +6,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 function formatNotificationTime(value?: string | null) {
   if (!value) return ''
   try {
-    return new Date(value).toLocaleDateString('ko-KR', {
+    return formatKoreanDate(value, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',

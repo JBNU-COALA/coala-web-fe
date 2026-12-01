@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { featureError } from '@/api/featureError'
@@ -38,7 +39,7 @@ export function JudgeVerdict({ verdict, submission }: { verdict: string; submiss
 }
 
 const languageLabel = (code: string) => code === 'python' ? 'Python 3' : code === 'javascript' ? 'JavaScript' : code === 'cpp17' ? 'C++17' : code
-const submittedAt = (value: string) => new Date(/Z$|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value}Z`).toLocaleString('ko-KR')
+const submittedAt = (value: string) => formatKoreanDate(value)
 
 type HistoryState = { rows: JudgeSubmission[] | null; error: string | null }
 

@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import type { AdminActionLog } from '@/api/admin'
 
 
@@ -38,7 +39,7 @@ export function AdminOverview({ counts, logs, logsUnavailable, onNavigate }: {
         {logs.slice(0, 8).map((log) => <li key={log.id}>
           <div><strong>{log.adminName}</strong><span>{actionLabel(log.action)}</span>
             <small>{log.targetType} #{log.targetId}</small></div>
-          <time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
+          <time dateTime={log.createdAt}>{formatKoreanDate(log.createdAt, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
         </li>)}
       </ul>}
     </section>

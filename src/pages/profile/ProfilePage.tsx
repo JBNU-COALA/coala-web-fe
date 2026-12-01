@@ -1,3 +1,4 @@
+import { formatKoreanDate } from '@/utils/dateTime'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { usePageTransition } from '@/hooks/usePageTransition'
@@ -219,7 +220,7 @@ function ProfileContent({ profileUserId }: ProfilePageProps) {
   const [labInfoOpen, setLabInfoOpen] = useState(false)
   const profileRevealRef = useScrollReveal(`${tab}-${profileMember.id}-${editing}`, '.profile-section-card, .profile-tab-content li')
   const joinedAt = isOwnProfile && user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' })
+    ? formatKoreanDate(user.createdAt, { year: 'numeric', month: 'long' })
     : profileMember.recentCommit.replace(' 가입', '')
   const profileGithub = isOwnProfile
     ? firstNonBlank(user?.githubId, profileMember.githubHandle)

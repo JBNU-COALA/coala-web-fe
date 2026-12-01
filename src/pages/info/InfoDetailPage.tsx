@@ -1,3 +1,4 @@
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useRef, useState } from 'react'
@@ -25,10 +26,10 @@ function formatDate(dateStr: string) {
   if (!dateStr) return ''
   if (/^\d{4}\.\d{2}\.\d{2}$/.test(dateStr)) return dateStr
 
-  const date = new Date(dateStr)
+  const date = parseApiDate(dateStr)
   if (Number.isNaN(date.getTime())) return dateStr
 
-  return date.toLocaleString('ko-KR', {
+  return date.toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
     year: 'numeric',
     month: 'long',
     day: 'numeric',

@@ -6,7 +6,7 @@ import { usePagination } from '@/hooks/usePagination'
 import { judgeApi, type JudgeConcept, type JudgeProblemSummary } from '@/api/judge'
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
-import { base, tiers, tierOrder, stages, getDifficulty, levelLabel, trackLink } from './curriculumDifficulty'
+import { base, tiers, tierOrder, stages, getDifficulty, levelLabel } from './curriculumDifficulty'
 
 export function JudgeProblems() {
   const { isLoggedIn } = useAuth()
@@ -54,10 +54,7 @@ export function JudgeProblems() {
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <>
       {!resource.data.available && <p className="education-message">채점 서버를 준비 중입니다. 문제와 입출력 예제를 먼저 살펴보세요.</p>}
-      {!!tracks.length && <nav className="judge-tracks" aria-label="학습 주제">
-        {tracks.map((item) => <Link key={item.id} to={trackLink(item.id)} aria-current={item.id === track?.id ? 'true' : undefined} onClick={() => setSearch('')}>{item.title}</Link>)}
-        <Link to={trackLink('all')} aria-current={!track ? 'true' : undefined} onClick={() => setSearch('')}>전체 문제</Link>
-      </nav>}
+      <details className="judge-filter-panel" open><summary>문제 필터</summary>
       {track && <section className="judge-track-summary" aria-label={track.title}>
         <div><h3>{track.title}</h3><p>{track.description}</p></div>
         {isLoggedIn && <div className="judge-progress">
@@ -67,6 +64,14 @@ export function JudgeProblems() {
         {next && <Link className="education-text-link" to={`${base}/problems/${next.id}`}>{isLoggedIn && solved > 0 ? '이어서 풀기' : '학습 시작'}</Link>}
       </section>}
       <div className="judge-controls">
+        {!!tracks.length && <label className="judge-topic-filter">학습 주제<select value={track?.id ?? 'all'} onChange={(event) => {
+          const updated = new URLSearchParams(params)
+          updated.set('track', event.target.value)
+          updated.delete('algorithm'); updated.delete('structure')
+          setSearch('')
+          setParams(updated, { replace: true })
+        }}><option value="all">전체 문제</option>{tracks.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
+
         <label className="judge-search">문제 검색<input type="search" placeholder="제목, 학습 목표 또는 개념" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
         {!!tracks.length &&
           <fieldset className="judge-filters"><legend>난이도</legend>
@@ -82,6 +87,7 @@ export function JudgeProblems() {
           <ConceptSelect label="자료구조" items={topicConcepts.filter((c) => c.kind === 'DATA_STRUCTURE')} value={structure} onChange={(value) => setFilter('structure', value)} />
         </fieldset>}
       </div>
+      </details>
       {rows.length > 0 && <>
         <p className="education-muted">문제 {rows.length.toLocaleString('ko-KR')}개</p>
         <ul className="judge-problem-list">

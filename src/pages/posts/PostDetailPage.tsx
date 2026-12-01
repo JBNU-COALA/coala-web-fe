@@ -1,3 +1,4 @@
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import DOMPurify from 'dompurify'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
@@ -25,7 +26,7 @@ type PostDetailPageProps = {
 
 function formatDate(dateStr: string) {
   try {
-    return new Date(dateStr).toLocaleString('ko-KR', {
+    return parseApiDate(dateStr).toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
       year: 'numeric',
       month: 'long',
       day: 'numeric',

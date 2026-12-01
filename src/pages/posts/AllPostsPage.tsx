@@ -1,3 +1,4 @@
+import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
 import { ListingControls } from '@/components/ui/ListingControls'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useMemo, useState } from 'react'
@@ -36,9 +37,9 @@ function getPostImageUrl(post: PostListItem) {
 }
 
 function formatPostDate(value: string) {
-  const parsed = new Date(value)
+  const parsed = parseApiDate(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleDateString('ko-KR', {
+  return parsed.toLocaleDateString('ko-KR', { timeZone: KOREA_TIME_ZONE,
     month: '2-digit',
     day: '2-digit',
   })

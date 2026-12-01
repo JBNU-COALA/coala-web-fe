@@ -24,6 +24,29 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 describe('algorithm practice', () => {
+  it('keeps code, language and input when opening and closing the problem dialog', async () => {
+    open('/education/algorithms/problems/1001')
+    fireEvent.change(await screen.findByLabelText('소스 코드'), { target: { value: 'print(42)' } })
+    fireEvent.change(screen.getByRole('textbox', { name: '입력' }), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: '문제 보며 풀기' }))
+    const dialog = screen.getByRole('dialog', { name: '문제 보며 풀기' })
+    expect(dialog.textContent).toContain('두 정수를 더하세요.')
+    expect(dialog.textContent).toContain('예제 입력 1')
+    expect(screen.getAllByLabelText('소스 코드')).toHaveLength(1)
+    expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
+    chooseLanguage('C++17')
+    fireEvent.change(screen.getByLabelText('소스 코드'), { target: { value: 'int main() {}' } })
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect((screen.getByRole('textbox', { name: '입력' }) as HTMLTextAreaElement).value).toBe('')
+    expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('int main() {}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '문제 보며 풀기' }))
+    fireEvent.click(screen.getByRole('button', { name: '문제 보며 풀기' }))
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    chooseLanguage('Python 3')
+    expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
+  })
   it('prefills sample one, executes edited input and keeps running separate from grading', async () => {
     const queued = { id: 'run', problemId: '1001', title: problem.title, language: 'python', executionMode: 'RUN' as const,
       verdict: 'QUEUED', diagnostic: '', stdout: '', createdAt: '', finishedAt: null }
@@ -130,7 +153,7 @@ describe('algorithm practice', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: '문제 검색' }), { target: { value: '누적합' } })
     expect(screen.getByRole('link', { name: '다음 문제' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: '마지막 문제' })).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: '그래프' }))
+    fireEvent.change(screen.getByRole('combobox', { name: '학습 주제' }), { target: { value: 'graphs' } })
     expect(await screen.findByRole('link', { name: '정점 걷기' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: '다음 문제' })).toBeNull()
   })
