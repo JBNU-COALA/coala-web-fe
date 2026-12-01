@@ -106,7 +106,7 @@ function ProblemRow({ problem, trackTitle, showProgress }: { problem: JudgeProbl
   const level = `judge-level-${problem.id}`
   const goal = `judge-goal-${problem.id}`
   const status = `judge-status-${problem.id}`
-  const context = [trackTitle, problem.goal].filter(Boolean).join(' · ')
+  const context = [trackTitle, problem.goal].filter(Boolean).join(' / ')
   return <li>
     <Link className="judge-problem-link" to={`${base}/problems/${problem.id}`} aria-labelledby={label}
       aria-describedby={[level, context && goal, showProgress && status].filter(Boolean).join(' ')}>

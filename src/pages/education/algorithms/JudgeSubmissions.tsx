@@ -31,7 +31,7 @@ export function JudgeVerdict({ verdict, submission }: { verdict: string; submiss
     <span className={`judge-verdict ${verdictTone[verdict] ?? 'is-system'}`}>
       {isJudgeActive(verdict) && <span className="judge-verdict-spinner" aria-hidden="true" />}
       <span>{verdict === 'RUNNING' && submission?.stage === 'COMPILING' ? '컴파일 중' : label}</span>
-      {submission?.stage === 'TESTING' && verdict === 'RUNNING' && <span> · {submission.progress ?? 0}% ({submission.completedCases ?? 0}/{submission.totalCases ?? 0})</span>}
+      {submission?.stage === 'TESTING' && verdict === 'RUNNING' && <span> {submission.progress ?? 0}% ({submission.completedCases ?? 0}/{submission.totalCases ?? 0})</span>}
       {submission?.stage === 'TESTING' && verdict === 'RUNNING' && <progress aria-label="채점 진행률" value={submission.completedCases ?? 0} max={submission.totalCases || 1} />}
     </span>
   )

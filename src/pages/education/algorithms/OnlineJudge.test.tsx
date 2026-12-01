@@ -6,7 +6,7 @@ import type { UserData } from '@/api/auth'
 import { AlgorithmsPage } from './OnlineJudge'
 import { judgeApi } from '@/api/judge'
 
-vi.mock('@/api/judge', async (original) => ({ ...await original<typeof import('@/api/judge')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
+vi.mock('@/api/judge', async (original) => ({ ...await original<typeof import('@/api/judge')>(), judgeApi: { problems: vi.fn(), problem: vi.fn(), submit: vi.fn(), run: vi.fn(), submission: vi.fn(), submissions: vi.fn() } }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }))
 const problem = { id: '1001', title: '두 수의 합', statement: '두 정수를 더하세요.', samples: [{ input: '2 3', output: '5' }], timeLimitMs: 2000, memoryLimitMb: 128, languages: ['python', 'cpp17'] }
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn() })
@@ -24,6 +24,42 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 describe('algorithm practice', () => {
+  it('prefills sample one, executes edited input and keeps running separate from grading', async () => {
+    const queued = { id: 'run', problemId: '1001', title: problem.title, language: 'python', executionMode: 'RUN' as const,
+      verdict: 'QUEUED', diagnostic: '', stdout: '', createdAt: '', finishedAt: null }
+    vi.mocked(judgeApi.run).mockResolvedValue(queued)
+    vi.mocked(judgeApi.submission).mockResolvedValue({ ...queued, verdict: 'OK', stdout: '<b>9</b>\n', version: 1 })
+    const { container } = open('/education/algorithms/problems/1001')
+    const input = await screen.findByRole('textbox', { name: '입력' })
+    expect((input as HTMLTextAreaElement).value).toBe('2 3')
+    fireEvent.change(input, { target: { value: '4 5\n' } })
+    fireEvent.change(screen.getByLabelText('소스 코드'), { target: { value: 'print(input())' } })
+    fireEvent.click(screen.getByRole('button', { name: '실행' }))
+    await screen.findByText('실행 완료')
+    expect(judgeApi.run).toHaveBeenCalledWith('1001', 'python', 'print(input())', '4 5\n')
+    expect(judgeApi.submit).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('실행 출력').textContent).toBe('<b>9</b>\n')
+    expect(container.querySelector('.judge-output-panel b')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '예제 1 불러오기' }))
+    expect((input as HTMLTextAreaElement).value).toBe('2 3')
+    expect(screen.queryByLabelText('실행 출력')).toBeNull()
+    fireEvent.change(input, { target: { value: '' } })
+    expect((input as HTMLTextAreaElement).value).toBe('')
+  })
+  it('retains edited input on execution failure and enforces the UTF-8 input limit', async () => {
+    vi.mocked(judgeApi.run).mockRejectedValue(new Error('offline'))
+    open('/education/algorithms/problems/1001')
+    const input = await screen.findByRole('textbox', { name: '입력' })
+    fireEvent.change(input, { target: { value: '가'.repeat(11000) } })
+    fireEvent.click(screen.getByRole('button', { name: '실행' }))
+    await screen.findByText('입력은 32KB 이하로 작성해 주세요.')
+    expect(judgeApi.run).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: 'custom input' } })
+    fireEvent.click(screen.getByRole('button', { name: '실행' }))
+    await screen.findByRole('alert')
+    expect((input as HTMLTextAreaElement).value).toBe('custom input')
+    expect(screen.queryByText('실행 완료')).toBeNull()
+  })
   it('paginates the full catalog and restarts the page on search', async () => {
     vi.mocked(judgeApi.problems).mockResolvedValue({
       available: true,
