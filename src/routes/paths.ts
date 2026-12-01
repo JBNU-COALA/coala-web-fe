@@ -21,7 +21,8 @@ export const routes = {
     jupyter: { root: '/education/jupyter' },
   },
   community: {
-    employment: '/community/employment',
+    alumni: '/community/alumni',
+    legacyEmployment: '/community/employment',
     root: '/community',
     board: '/community/board',
     boardPost: (boardId: string | number, postId: string | number) =>

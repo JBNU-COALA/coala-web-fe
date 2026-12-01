@@ -17,15 +17,16 @@ import { useApiResource as useCtfResource } from '@/hooks/useApiResource'
 import { CtfResourceState } from '../education/hacking/CtfUi'
 import { EducationEmptyState } from '../education/EducationEmptyState'
 import { prepareMarkdownForDisplay } from '@/utils/markdown'
+import { koreanDateKey } from '@/utils/dateTime'
 import '../education/education.css'
 import './employment.css'
 
-const root = routes.community.employment
+const root = routes.community.alumni
 const stages: Record<string, string> = { DOCUMENT: '서류', ASSIGNMENT: '과제', CODING: '코딩 테스트', INTERVIEW: '면접', FINAL: '최종' }
 const outcomeLabel = (outcome: EmploymentOutcome) => outcome === 'ACCEPTED' ? '합격' : '불합격'
 export function EmploymentPage() {
   return <section className="coala-content page-frame employment-page">
-    <CommunityBanner title="취업 후기" description="합격 · 불합격 경험" headingLevel={1} />
+    <CommunityBanner title="졸업생" description="Alumni" headingLevel={1} />
     <div className="page-container page-frame-body"><Routes>
       <Route index element={<EmploymentListPage />} />
       <Route path="new" element={<RequireAuth><EmploymentEditor /></RequireAuth>} />
@@ -51,9 +52,9 @@ function EmploymentListPage() {
   const resource = useCtfResource(load, revision + (user?.id ?? 0))
   const change = (key: string, value: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); if (key !== 'page') next.delete('page'); setParams(next) }
   return <>
-    <ListingControls label="취업 후기 검색"
-      search={<form className="employment-search-form" onSubmit={(event) => { event.preventDefault(); change('q', search.trim()) }}><SearchField value={search} onChange={setSearch} placeholder="회사명 · 제목으로 검색" /></form>}
-      actions={<Link className="education-button is-primary" to={isLoggedIn ? `${root}/new` : '/login'}><Icon name="pencil-color" size={16} />후기 작성</Link>}
+    <ListingControls label="졸업생 글 검색"
+      search={<form className="employment-search-form" onSubmit={(event) => { event.preventDefault(); change('q', search.trim()) }}><SearchField value={search} onChange={setSearch} placeholder="회사명이나 제목으로 검색" /></form>}
+      actions={<Link className="education-button is-primary" to={isLoggedIn ? `${root}/new` : '/login'}><Icon name="pencil-color" size={16} />글 작성</Link>}
     >
       <SelectControl label="채용 결과" value={outcome} options={[{ value: 'ACCEPTED', label: '합격' }, { value: 'REJECTED', label: '불합격' }]} onChange={(value) => change('outcome', value)} />
       <SelectControl label="계열" value={industry} options={[{ value: '', label: '전체 계열' }, ...(options.data?.options.filter((item) => item.kind === 'INDUSTRY').map((item) => ({ value: item.id, label: item.label })) ?? [])]} onChange={(value) => change('industry', value)} />
@@ -64,11 +65,11 @@ function EmploymentListPage() {
     {resource.data && (resource.data.reviews.length ? <>
       <ul className="employment-review-list">{resource.data.reviews.map((review) => <li key={review.id}>
         <span className={`employment-outcome ${review.outcome.toLowerCase()}`}>{outcomeLabel(review.outcome)}</span>
-        <div><Link to={`${root}/${review.id}`} className="employment-review-title">{review.title}</Link><div className="employment-review-meta"><strong>{review.company}</strong><span>{review.industry}</span><span>{review.role}</span><span>{review.recruitmentYear} · {stages[review.stage]}</span></div></div>
-        <div className="employment-review-author"><span>{review.author}</span><time>{review.createdAt?.slice(0, 10)}</time></div>
+        <div><Link to={`${root}/${review.id}`} className="employment-review-title">{review.title}</Link><div className="employment-review-meta"><strong>{review.company}</strong><span>{review.industry}</span><span>{review.role}</span><span>{review.recruitmentYear}</span><span>{stages[review.stage]}</span></div></div>
+        <div className="employment-review-author"><span>{review.author}</span><time>{koreanDateKey(review.createdAt)}</time></div>
       </li>)}</ul>
       <Pagination page={page + 1} pageCount={resource.data.totalPages} onChange={(value) => change('page', String(value - 1))} />
-    </> : <EducationEmptyState image="/coala-mascot-plush.png" title="등록된 후기가 없습니다." />)}
+    </> : <EducationEmptyState image="/coala-mascot-plush.png" title="등록된 글이 없습니다." />)}
   </>
 }
 function EmploymentDetail() {
@@ -83,13 +84,13 @@ function EmploymentDetail() {
   const [error, setError] = useState<string | null>(null)
   const review = resource.data
   const remove = async () => { if (!review || busy) return; setBusy(true); try { await employmentApi.delete(review.id); navigate(root) } catch (cause) { setError(featureError(cause)); setBusy(false) } }
-  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />후기 목록</Link><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
+  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />졸업생 게시판</Link><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {error && <p role="alert" className="education-message">{error}</p>}
-    {review && <article className="employment-detail"><header><span className={`employment-outcome ${review.outcome.toLowerCase()}`}>{outcomeLabel(review.outcome)}</span><h2>{review.title}</h2><p className="employment-review-meta">{review.author} · {review.createdAt?.slice(0, 10)}</p></header>
+    {review && <article className="employment-detail"><header><span className={`employment-outcome ${review.outcome.toLowerCase()}`}>{outcomeLabel(review.outcome)}</span><h2>{review.title}</h2><p className="employment-review-meta"><span>{review.author}</span><time>{koreanDateKey(review.createdAt)}</time></p></header>
       <dl className="employment-facts">{[['회사', review.company], ['계열', review.industry], ['직무', review.role], ['채용 연도', review.recruitmentYear], ['전형', stages[review.stage]]].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
       <div className="employment-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(review.content)} skipHtml /></div>
-      {review.canManage && <div className="employment-actions"><Link className="education-button" to={`${root}/${review.id}/editor`}><Icon name="edit" size={14} />수정</Link><button type="button" className="education-icon-button" title="삭제" aria-label="후기 삭제" onClick={() => setConfirm(true)}><Icon name="trash-color" size={16} /></button></div>}
-      {confirm && <div className="employment-delete-confirm" role="alert"><p>이 후기를 삭제할까요?</p><button className="education-button" type="button" disabled={busy} onClick={() => void remove()}>삭제</button><button className="education-button" type="button" disabled={busy} onClick={() => setConfirm(false)}>취소</button></div>}
+      {review.canManage && <div className="employment-actions"><Link className="education-button" to={`${root}/${review.id}/editor`}><Icon name="edit" size={14} />수정</Link><button type="button" className="education-icon-button" title="삭제" aria-label="글 삭제" onClick={() => setConfirm(true)}><Icon name="trash-color" size={16} /></button></div>}
+      {confirm && <div className="employment-delete-confirm" role="alert"><p>이 글을 삭제할까요?</p><button className="education-button" type="button" disabled={busy} onClick={() => void remove()}>삭제</button><button className="education-button" type="button" disabled={busy} onClick={() => setConfirm(false)}>취소</button></div>}
     </article>}
   </>
 }
@@ -109,7 +110,7 @@ function EmploymentEditor({ initial }: { initial?: EmploymentReview }) {
   const [error, setError] = useState<string | null>(null)
   const field = <K extends keyof EmploymentReviewInput>(key: K, value: EmploymentReviewInput[K]) => setForm((current) => ({ ...current, [key]: value }))
   const submit = async (event: FormEvent) => { event.preventDefault(); if (busy) return; setBusy(true); setError(null); try { const saved = await employmentApi.save(form, initial?.id); navigate(`${root}/${saved.id}`) } catch (cause) { setError(featureError(cause)); setBusy(false) } }
-  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />후기 목록</Link><h2 className="employment-editor-title">{initial ? '후기 수정' : '취업 후기 작성'}</h2>
+  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />졸업생 게시판</Link><h2 className="employment-editor-title">{initial ? '글 수정' : '졸업생 글 작성'}</h2>
     <CtfResourceState {...options} retry={() => setRevision((value) => value + 1)} />
     {error && <p className="education-message" role="alert">{error}</p>}
     {options.data && <form id="employment-review-form" className="employment-form" onSubmit={submit}><fieldset disabled={busy}>
@@ -122,7 +123,7 @@ function EmploymentEditor({ initial }: { initial?: EmploymentReview }) {
         <label>채용 연도<input type="number" min={2000} max={2100} required value={form.recruitmentYear} onChange={(event) => field('recruitmentYear', Number(event.target.value))} /></label>
       </div>
       <label>제목<input required maxLength={150} value={form.title} onChange={(event) => field('title', event.target.value)} /></label>
-      <label>후기<textarea required rows={16} maxLength={30000} value={form.content} onChange={(event) => field('content', event.target.value)} /></label>
+      <label>내용<textarea required rows={16} maxLength={30000} value={form.content} onChange={(event) => field('content', event.target.value)} /></label>
       <div className="employment-actions employment-form-actions"><Link className="education-button" to={initial ? `${root}/${initial.id}` : root}>취소</Link><button className="education-button is-primary" disabled={busy}><Icon name="pencil-color" size={14} />{busy ? '저장 중...' : '저장'}</button></div>
     </fieldset></form>}
   </>

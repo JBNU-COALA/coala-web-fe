@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { Icon } from '@/components/ui/Icon'
@@ -12,6 +12,7 @@ import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { judgeApi, isJudgeActive, verdictText, type JudgeSubmission } from '@/api/judge'
 import { JudgeCodeEditor } from './JudgeCodeEditor'
+import { JudgeResizeHandle } from './JudgeResizeHandle'
 import { judgeFilename, judgeHighlightLanguage } from './judgeLanguage'
 import { JudgeSample } from './JudgeSample'
 import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
@@ -46,6 +47,12 @@ const starters = { javascript: '// 표준 입력을 읽고 정답을 출력하�
 function ProblemSolve({ id }: { id: string }) {
   const { isLoggedIn, user } = useAuth()
   const [expanded, setExpanded] = useState(false)
+  const [codeWidth, setCodeWidth] = useState(62)
+  const [readingWidth, setReadingWidth] = useState(32)
+  const [inputHeight, setInputHeight] = useState(50)
+  const [workspaceHeight, setWorkspaceHeight] = useState(520)
+  const workspaceStyle = { '--judge-code-width': `${codeWidth}%`, '--judge-input-height': `${inputHeight}%`,
+    '--judge-workspace-height': `${workspaceHeight}px` } as CSSProperties
   const dialog = useRef<HTMLDialogElement>(null)
   const expandButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -100,7 +107,7 @@ function ProblemSolve({ id }: { id: string }) {
   }
   const clearRun = () => { setRunResult(null); setRunError(null) }
   const problemDetails = resource.data && <>
-      <h2 className="judge-problem-title">{resource.data.id}. {resource.data.title}</h2>
+      <h2 className="judge-problem-title">{resource.data.title}</h2>
       {learning && <p className="judge-learning-goal"><span className="judge-level">{levelLabel(getDifficulty(learning))}</span> {learning.goal}</p>}
       {(['ALGORITHM', 'DATA_STRUCTURE'] as const).map((kind) => {
         const items = resource.data?.concepts?.filter((c) => c.kind === kind) ?? []
@@ -119,23 +126,29 @@ function ProblemSolve({ id }: { id: string }) {
         <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
       {learning?.hint && <details className="judge-learning"><summary>도움말 보기</summary><p>{learning.hint}</p></details>}
+      {learning?.explanation && <details className="judge-learning"><summary>풀이 해설 보기</summary>
+        <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(learning.explanation)} skipHtml /></div>
+      </details>}
   </>
   const solveWorkspace = <>
       <section className="judge-submit"><h3>코드 작성 및 실행</h3>
+        <div className="judge-workspace-frame" style={workspaceStyle}>
         <div className="judge-workspace">
         <JudgeCodeEditor value={sources[language]} language={judgeHighlightLanguage(language)}
           filename={judgeFilename(language)} disabled={locked}
           onChange={(source) => { setSources((value) => ({ ...value, [language]: source })); clearRun() }}
           toolbarEnd={<SelectControl<keyof typeof starters> label="제출 언어" className="judge-language-select" value={language} disabled={locked}
             options={languageOptions} onChange={(value) => { setLanguage(value); clearRun() }} />} />
+        <JudgeResizeHandle label="코드와 입출력 너비 조절" axis="x" value={codeWidth} min={40} max={75} onChange={setCodeWidth} />
         <div className="judge-io">
           <section className="judge-input-panel">
             <div className="judge-io-heading"><label htmlFor="judge-stdin">입력</label>
               <button type="button" className="judge-copy" disabled={locked} onClick={() => { setCustomInput(null); clearRun() }}>예제 1 불러오기</button></div>
             <textarea id="judge-stdin" value={input} spellCheck={false} disabled={locked}
               aria-describedby="judge-input-help" onChange={(event) => { setCustomInput(event.target.value); clearRun() }} />
-            <p id="judge-input-help" className="education-muted">예제 1이 기본으로 들어 있습니다. 원하는 값으로 바꿔 실행해 보세요.</p>
+            <p id="judge-input-help" className="education-muted">입력을 바꿔 자유롭게 실행할 수 있습니다.</p>
           </section>
+          <JudgeResizeHandle label="입력과 출력 높이 조절" axis="y" value={inputHeight} min={35} max={70} onChange={setInputHeight} />
           <section className="judge-output-panel" aria-labelledby="judge-output-title">
             <div className="judge-io-heading"><h4 id="judge-output-title">출력</h4>
               <span role="status">{runBusy ? '실행 요청 중…' : running ? (runResult?.verdict === 'QUEUED' ? '실행 대기 중…' : '실행 중…')
@@ -147,6 +160,8 @@ function ProblemSolve({ id }: { id: string }) {
             </> : <p className="judge-output-placeholder">{runBusy || running ? '실행 결과를 기다리고 있습니다.' : '실행하면 이곳에 결과가 표시됩니다.'}</p>}
           </section>
         </div>
+        </div>
+        <JudgeResizeHandle label="편집 영역 높이 조절" axis="y" value={workspaceHeight} min={400} max={1000} onChange={setWorkspaceHeight} pixels />
         </div>
         {!supported && <p className="education-muted">이 문제의 채점 서버는 선택한 언어를 아직 지원하지 않습니다. 코드 작성은 가능하며, 제출하려면 지원하는 언어를 선택해 주세요.</p>}
         <div className="judge-submit-row">{isLoggedIn && user?.verified
@@ -170,14 +185,12 @@ function ProblemSolve({ id }: { id: string }) {
         onCancel={(event) => { event.preventDefault(); closeExpanded() }} onClose={closeExpanded}>
         <header className="judge-solve-dialog-header"><h2 id="judge-solve-heading">문제 보며 풀기</h2>
           <button type="button" className="judge-refresh" onClick={closeExpanded} autoFocus>닫기</button></header>
-        {expanded && <div className="judge-solve-dialog-body">
+        {expanded && <div className="judge-solve-dialog-body" style={{ '--judge-reading-width': `${readingWidth}%` } as CSSProperties}>
           <section className="judge-reading-pane" aria-label="문제와 예제">{problemDetails}</section>
+          <JudgeResizeHandle label="문제와 풀이 너비 조절" axis="x" value={readingWidth} min={25} max={55} onChange={setReadingWidth} />
           <section className="judge-solving-pane" aria-label="코드와 실행 결과">{solveWorkspace}</section>
         </div>}
       </dialog>
-      {learning?.explanation && <details className="judge-learning"><summary>풀이 해설 보기</summary>
-        <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(learning.explanation)} skipHtml /></div>
-      </details>}
     </article>}
   </>
 }

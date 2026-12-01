@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthContext'
 import { Pagination } from '@/components/ui/Pagination'
@@ -7,97 +7,118 @@ import { judgeApi, type JudgeConcept, type JudgeProblemSummary } from '@/api/jud
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { base, tiers, tierOrder, stages, getDifficulty, levelLabel } from './curriculumDifficulty'
+import './judge-catalog.css'
 
 export function JudgeProblems() {
   const { isLoggedIn } = useAuth()
   const [params, setParams] = useSearchParams()
   const [revision, setRevision] = useState(0)
-  const [search, setSearch] = useState('')
   const resource = useCtfResource(judgeApi.problems, revision)
-  const problems = resource.data?.problems ?? []
-  const tracks = resource.data?.tracks ?? []
-  const concepts = resource.data?.concepts ?? []
-  const titles = new Map(concepts.map(({ id, title }) => [id, title]))
+  const catalog = useMemo(() => {
+    const tracks = resource.data?.tracks ?? []
+    const concepts = resource.data?.concepts ?? []
+    const titles = new Map(concepts.map(({ id, title }) => [id, title]))
+    return {
+      tracks,
+      concepts,
+      trackTitles: new Map(tracks.map(({ id, title }) => [id, title])),
+      problems: (resource.data?.problems ?? []).map((problem) => ({
+        problem,
+        difficulty: getDifficulty(problem),
+        searchText: [problem.id, problem.title, problem.goal, ...(problem.conceptIds ?? []).map((id) => titles.get(id))].join(' ').toLowerCase(),
+      })),
+    }
+  }, [resource.data])
+  const { tracks } = catalog
   const selected = params.get('track')
   const track = selected === 'all' ? undefined : tracks.find((item) => item.id === selected) ?? tracks[0]
-  const topicRows = track ? problems.filter((p) => p.trackId === track.id) : problems
-  const usedConcepts = new Set(topicRows.flatMap((problem) => problem.conceptIds ?? []))
-  const topicConcepts = concepts.filter((concept) => usedConcepts.has(concept.id))
+  const topicRows = useMemo(() => track ? catalog.problems.filter(({ problem }) => problem.trackId === track.id) : catalog.problems, [catalog, track])
+  const topicConcepts = useMemo(() => {
+    const usedConcepts = new Set(topicRows.flatMap(({ problem }) => problem.conceptIds ?? []))
+    return catalog.concepts.filter((concept) => usedConcepts.has(concept.id))
+  }, [catalog, topicRows])
+  const algorithms = useMemo(() => topicConcepts.filter((concept) => concept.kind === 'ALGORITHM'), [topicConcepts])
+  const structures = useMemo(() => topicConcepts.filter((concept) => concept.kind === 'DATA_STRUCTURE'), [topicConcepts])
   const tier = tierOrder.find((item) => item === params.get('tier')) ?? ''
   const stage = stages.find((item) => String(item) === params.get('stage')) ?? ''
-  const algorithm = topicConcepts.find((c) => c.kind === 'ALGORITHM' && c.id === params.get('algorithm'))?.id ?? ''
-  const structure = topicConcepts.find((c) => c.kind === 'DATA_STRUCTURE' && c.id === params.get('structure'))?.id ?? ''
+  const algorithm = algorithms.find((concept) => concept.id === params.get('algorithm'))?.id ?? ''
+  const structure = structures.find((concept) => concept.id === params.get('structure'))?.id ?? ''
+  const search = params.get('q') ?? ''
   const keyword = search.trim().toLowerCase()
-  const rows = topicRows.filter((p) => {
-    const difficulty = getDifficulty(p)
-    const conceptIds = p.conceptIds ?? []
+  const rows = useMemo(() => topicRows.filter(({ problem, difficulty, searchText }) => {
+    const conceptIds = problem.conceptIds ?? []
     return (!tier || difficulty?.tier === tier) && (!stage || difficulty?.stage === stage)
       && (!algorithm || conceptIds.includes(algorithm)) && (!structure || conceptIds.includes(structure))
-      && [p.id, p.title, p.goal, ...conceptIds.map((id) => titles.get(id))].join(' ').toLowerCase().includes(keyword)
-  })
+      && searchText.includes(keyword)
+  }), [topicRows, tier, stage, algorithm, structure, keyword])
   const pagination = usePagination(rows, JSON.stringify([selected, tier, stage, algorithm, structure, keyword]), 20)
-  const solved = topicRows.filter((p) => p.solved).length
+  const solved = useMemo(() => topicRows.filter(({ problem }) => problem.solved).length, [topicRows])
   const filtered = keyword || tier || stage || algorithm || structure
-  const next = !filtered && track && topicRows.find((p) => !p.solved)
+  const next = !filtered && track && topicRows.find(({ problem }) => !problem.solved)?.problem
   function setFilter(name: string, value: string) {
     const updated = new URLSearchParams(params)
     if (value) updated.set(name, value)
     else updated.delete(name)
+    if (name === 'track') {
+      updated.delete('algorithm')
+      updated.delete('structure')
+      updated.delete('q')
+    }
     setParams(updated, { replace: true })
   }
-  return <>
-    <div className="education-list-heading"><h2>{tracks.length ? '주제별 문제' : '문제 목록'}</h2></div>
-    <div className="judge-banner"><picture>
-      <source media="(max-width: 640px)" srcSet="/coala-algorithms.webp" width={1774} height={887} />
-      <img src="/coala-algorithms-wide.webp" alt="Coala Algorithm — 코알라 알고리즘" width={1774} height={507} />
-    </picture></div>
+  function resetFilters() {
+    const updated = new URLSearchParams(params)
+    for (const key of ['tier', 'stage', 'algorithm', 'structure', 'q']) updated.delete(key)
+    updated.set('track', 'all')
+    setParams(updated, { replace: true })
+  }
+  return <section className="judge-catalog" aria-label="알고리즘 문제 목록">
+    <header className="judge-catalog-heading">
+      <h2>문제 목록</h2>
+      {resource.data && <span>전체 {catalog.problems.length.toLocaleString('ko-KR')}문제</span>}
+    </header>
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <>
       {!resource.data.available && <p className="education-message">채점 서버를 준비 중입니다. 문제와 입출력 예제를 먼저 살펴보세요.</p>}
-      <details className="judge-filter-panel" open><summary>문제 필터</summary>
+      <section className="judge-catalog-filters" aria-label="문제 필터">
+        <div className="judge-catalog-filter-heading"><h3>문제 필터</h3><button type="button" className="judge-catalog-reset" onClick={resetFilters} disabled={!track && !filtered && !search}>필터 초기화</button></div>
+        <div className="judge-catalog-primary">
+          {!!tracks.length && <label>학습 주제<select value={track?.id ?? 'all'} onChange={(event) => setFilter('track', event.target.value)}><option value="all">전체 문제</option>{tracks.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
+          <label className="judge-catalog-search">문제 검색<input type="search" placeholder="문제 번호나 제목 또는 학습 개념 검색" value={search} onChange={(event) => setFilter('q', event.target.value)} /></label>
+        </div>
+        <div className="judge-catalog-facets">
+          <fieldset><legend>난이도</legend><div className="judge-catalog-pair">
+            <label>등급<select value={tier} onChange={(event) => setFilter('tier', event.target.value)}><option value="">전체 등급</option>
+              {tierOrder.map((item) => <option key={item} value={item}>{tiers[item]}</option>)}
+            </select></label>
+            <label>레벨<select value={stage} onChange={(event) => setFilter('stage', event.target.value)}><option value="">전체 레벨</option>
+              {stages.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select></label>
+          </div></fieldset>
+          {!!catalog.concepts.length && <fieldset><legend>학습 개념</legend><div className="judge-catalog-pair">
+            <ConceptSelect label="알고리즘" items={algorithms} value={algorithm} onChange={(value) => setFilter('algorithm', value)} />
+            <ConceptSelect label="자료구조" items={structures} value={structure} onChange={(value) => setFilter('structure', value)} />
+          </div></fieldset>}
+        </div>
+      </section>
       {track && <section className="judge-track-summary" aria-label={track.title}>
         <div><h3>{track.title}</h3><p>{track.description}</p></div>
         {isLoggedIn && <div className="judge-progress">
           <label htmlFor="judge-track-progress">{topicRows.length}문제 중 {solved}문제 해결</label>
-          <progress id="judge-track-progress" max={topicRows.length} value={solved} />
+          <progress id="judge-track-progress" max={Math.max(1, topicRows.length)} value={solved} />
         </div>}
         {next && <Link className="education-text-link" to={`${base}/problems/${next.id}`}>{isLoggedIn && solved > 0 ? '이어서 풀기' : '학습 시작'}</Link>}
       </section>}
-      <div className="judge-controls">
-        {!!tracks.length && <label className="judge-topic-filter">학습 주제<select value={track?.id ?? 'all'} onChange={(event) => {
-          const updated = new URLSearchParams(params)
-          updated.set('track', event.target.value)
-          updated.delete('algorithm'); updated.delete('structure')
-          setSearch('')
-          setParams(updated, { replace: true })
-        }}><option value="all">전체 문제</option>{tracks.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
-
-        <label className="judge-search">문제 검색<input type="search" placeholder="제목, 학습 목표 또는 개념" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-        {!!tracks.length &&
-          <fieldset className="judge-filters"><legend>난이도</legend>
-            <label>등급<select value={tier} onChange={(e) => setFilter('tier', e.target.value)}><option value="">전체 등급</option>
-              {tierOrder.map((item) => <option key={item} value={item}>{tiers[item]}</option>)}
-            </select></label>
-            <label>레벨<select value={stage} onChange={(e) => setFilter('stage', e.target.value)}><option value="">전체 레벨</option>
-              {stages.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select></label>
-          </fieldset>}
-        {!!topicConcepts.length && <fieldset className="judge-filters"><legend>학습 개념</legend>
-          <ConceptSelect label="알고리즘" items={topicConcepts.filter((c) => c.kind === 'ALGORITHM')} value={algorithm} onChange={(value) => setFilter('algorithm', value)} />
-          <ConceptSelect label="자료구조" items={topicConcepts.filter((c) => c.kind === 'DATA_STRUCTURE')} value={structure} onChange={(value) => setFilter('structure', value)} />
-        </fieldset>}
-      </div>
-      </details>
+      <div className="judge-catalog-results" role="status"><p>문제 {rows.length.toLocaleString('ko-KR')}개</p>{rows.length > 0 && <span>{(pagination.page - 1) * 20 + 1}–{Math.min(pagination.page * 20, rows.length)}번째 문제</span>}</div>
       {rows.length > 0 && <>
-        <p className="education-muted">문제 {rows.length.toLocaleString('ko-KR')}개</p>
         <ul className="judge-problem-list">
-          {pagination.pageItems.map((p) => <ProblemRow key={p.id} problem={p} trackTitle={!track ? tracks.find((item) => item.id === p.trackId)?.title : undefined} showProgress={isLoggedIn} />)}
+          {pagination.pageItems.map(({ problem }) => <ProblemRow key={problem.id} problem={problem} trackTitle={!track ? catalog.trackTitles.get(problem.trackId ?? '') : undefined} showProgress={isLoggedIn} />)}
         </ul>
         <Pagination page={pagination.page} pageCount={pagination.pageCount} onChange={pagination.setPage} />
       </>}
-      {!rows.length && <p className="education-muted">{filtered ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'}</p>}
+      {!rows.length && <div className="judge-catalog-empty"><p>{filtered ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'}</p>{filtered && <button type="button" className="judge-catalog-reset" onClick={resetFilters}>전체 문제 보기</button>}</div>}
     </>}
-  </>
+  </section>
 }
 
 function ConceptSelect({ label, items, value, onChange }: { label: string; items: JudgeConcept[]; value: string; onChange: (value: string) => void }) {

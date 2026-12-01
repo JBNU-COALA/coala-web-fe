@@ -140,7 +140,7 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
     { id: 'about-recruiting', label: '리크루팅', icon: 'users', path: '/recruiting' },
   ],
   community: [
-    { id: 'community-employment', label: '취업 후기', icon: 'file', path: routes.community.employment },
+    { id: 'community-alumni', label: '졸업생', icon: 'file', path: routes.community.alumni },
     { id: 'community-board', label: '게시판', icon: 'message', path: routes.community.board },
     { id: 'community-qna', label: '질문게시판', icon: 'help-circle', path: routes.community.qna },
     { id: 'community-info', label: '정보공유', icon: 'book', path: routes.community.info },
@@ -270,17 +270,19 @@ const toCommunityItems = (pathname: string): ContextPanelItem[] => {
     kind: 'action',
     value: item.id,
     isActive:
-      item.id === 'community-board'
-        ? isBoard
-        : item.id === 'community-qna'
-          ? isQna
-          : item.id === 'community-info'
-            ? isInfo
-            : item.id === 'community-recruit'
-              ? isRecruit
-              : item.id === 'community-activity'
-                ? pathname.startsWith(routes.community.activity)
-                : false,
+      item.id === 'community-alumni'
+        ? isNavPathActive(routes.community.alumni, pathname)
+        : item.id === 'community-board'
+          ? isBoard
+          : item.id === 'community-qna'
+            ? isQna
+            : item.id === 'community-info'
+              ? isInfo
+              : item.id === 'community-recruit'
+                ? isRecruit
+                : item.id === 'community-activity'
+                  ? pathname.startsWith(routes.community.activity)
+                  : false,
   }))
 }
 
@@ -389,6 +391,12 @@ export function buildContextPanel(route: AppRoute, pathname = '', search = ''): 
 /** 헤더 드롭다운과 섹션 사이드바가 함께 쓰는 "이 메뉴가 현재 페이지인가" 판정. */
 export function isNavPathActive(path: string, pathname: string, search = ''): boolean {
   const [targetPath, targetQuery = ''] = path.split('?')
+
+  if (targetPath === routes.community.alumni) {
+    return [routes.community.alumni, routes.community.legacyEmployment].some(
+      (base) => pathname === base || pathname.startsWith(`${base}/`),
+    )
+  }
 
   if (targetPath === '/community/board') {
     return pathname.startsWith('/community/board') || pathname.startsWith('/community/posts')

@@ -9,7 +9,7 @@ export const adminDestinations = [
   { id: 'boards', label: '게시판 관리', icon: 'copy-color', group: '회원 · 커뮤니티' },
   { id: 'posts', label: '게시글 관리', icon: 'message-color', group: '회원 · 커뮤니티' },
   { id: 'comments', label: '댓글 관리', icon: 'message-color', group: '회원 · 커뮤니티' },
-  { id: 'employment', label: '취업 후기 관리', icon: 'file-color', group: '회원 · 커뮤니티' },
+  { id: 'employment', label: '졸업생 게시판 관리', icon: 'file-color', group: '회원 · 커뮤니티' },
   { id: 'activity', label: '활동 관리', icon: 'calendar-color', group: '회원 · 커뮤니티' },
   { id: 'reports', label: '신고 처리', icon: 'siren-color', group: '회원 · 커뮤니티' },
   { id: 'education', label: '교육 관리', icon: 'file-color', group: '교육 · 자료' },

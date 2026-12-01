@@ -27,25 +27,44 @@ describe('algorithm practice', () => {
   it('keeps code, language and input when opening and closing the problem dialog', async () => {
     open('/education/algorithms/problems/1001')
     fireEvent.change(await screen.findByLabelText('소스 코드'), { target: { value: 'print(42)' } })
-    fireEvent.change(screen.getByRole('textbox', { name: '입력' }), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: '문제 보며 풀기' }))
-    const dialog = screen.getByRole('dialog', { name: '문제 보며 풀기' })
+    fireEvent.change(screen.getByLabelText('입력'), { target: { value: '' } })
+    const expand = screen.getByText('문제 보며 풀기', { selector: 'button' })
+    fireEvent.click(expand)
+    const dialog = screen.getByLabelText('문제 보며 풀기', { selector: 'dialog' }) as HTMLDialogElement
+    expect(dialog.open).toBe(true)
     expect(dialog.textContent).toContain('두 정수를 더하세요.')
     expect(dialog.textContent).toContain('예제 입력 1')
     expect(screen.getAllByLabelText('소스 코드')).toHaveLength(1)
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
     chooseLanguage('C++17')
     fireEvent.change(screen.getByLabelText('소스 코드'), { target: { value: 'int main() {}' } })
-    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect((screen.getByRole('textbox', { name: '입력' }) as HTMLTextAreaElement).value).toBe('')
+    fireEvent.click(screen.getByText('닫기', { selector: 'button' }))
+    expect(dialog.open).toBe(false)
+    expect((screen.getByLabelText('입력') as HTMLTextAreaElement).value).toBe('')
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('int main() {}')
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '문제 보며 풀기' }))
-    fireEvent.click(screen.getByRole('button', { name: '문제 보며 풀기' }))
-    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(expand)
+    fireEvent.click(expand)
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    expect(dialog.open).toBe(false)
     chooseLanguage('Python 3')
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
+  })
+  it('keeps resized panels when moving the workspace into and out of the dialog', async () => {
+    open('/education/algorithms/problems/1001')
+    await screen.findByLabelText('소스 코드')
+    const dimensions = [
+      ['코드와 입출력 너비 조절', 'ArrowRight', '64'],
+      ['입력과 출력 높이 조절', 'ArrowUp', '48'],
+      ['편집 영역 높이 조절', 'ArrowDown', '552'],
+    ]
+    for (const [label, key] of dimensions) fireEvent.keyDown(screen.getByLabelText(label), { key })
+    fireEvent.click(screen.getByText('문제 보며 풀기', { selector: 'button' }))
+    for (const [label, , value] of dimensions) expect(screen.getByLabelText(label).getAttribute('aria-valuenow')).toBe(value)
+    fireEvent.keyDown(screen.getByLabelText('문제와 풀이 너비 조절'), { key: 'ArrowRight' })
+    fireEvent.click(screen.getByText('닫기', { selector: 'button' }))
+    for (const [label, , value] of dimensions) expect(screen.getByLabelText(label).getAttribute('aria-valuenow')).toBe(value)
+    fireEvent.click(screen.getByText('문제 보며 풀기', { selector: 'button' }))
+    expect(screen.getByLabelText('문제와 풀이 너비 조절').getAttribute('aria-valuenow')).toBe('34')
   })
   it('prefills sample one, executes edited input and keeps running separate from grading', async () => {
     const queued = { id: 'run', problemId: '1001', title: problem.title, language: 'python', executionMode: 'RUN' as const,

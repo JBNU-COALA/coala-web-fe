@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { authDestination, authReturnTo } from '@/auth/returnTo'
 import { routes } from '@/routes/paths'
+import { LegacyAlumniRedirect } from './LegacyAlumniRedirect'
 import {
   makePostRouteKey,
   parsePostRouteKey,
@@ -223,7 +224,8 @@ export function AppRoutes() {
           <Route path="/education/*" element={<EducationPage />} />
           <Route path={routes.management} element={<ManagementPage />} />
           <Route path="/community/activity" element={<StudyActivityPage />} />
-          <Route path="/community/employment/*" element={<EmploymentPage />} />
+          <Route path={`${routes.community.alumni}/*`} element={<EmploymentPage />} />
+          <Route path={`${routes.community.legacyEmployment}/*`} element={<LegacyAlumniRedirect />} />
           <Route path="/community/activity/records/new" element={<StudyActivityPage mode="new" />} />
           <Route path="/community/activity/records/:recordId" element={<StudyActivityPage mode="detail" />} />
           <Route path="/community/activity/records/:recordId/editor" element={<StudyActivityPage mode="edit" />} />

@@ -1,0 +1,48 @@
+.judge-catalog { min-width: 0; }
+.judge-catalog-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 20px; }
+.judge-catalog-heading h2 { margin: 0; color: #202824; font-size: 23px; font-weight: 650; letter-spacing: -.025em; }
+.judge-catalog-heading > span { color: #657069; font-size: 13px; }
+.judge-catalog-filters { padding: 20px; border: 1px solid #dde4df; border-radius: 10px; background: #fafcfb; }
+.judge-catalog-filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.judge-catalog-filter-heading h3 { margin: 0; color: #34433a; font-size: 14px; font-weight: 600; }
+.judge-catalog-reset { min-height: 36px; padding: 6px 10px; border: 1px solid #d8e0db; border-radius: 6px; background: #fff; color: #385344; font: inherit; font-size: 12px; cursor: pointer; }
+.judge-catalog-reset:hover:not(:disabled) { border-color: #73937f; background: #f1f7f3; }
+.judge-catalog-reset:disabled { color: #8b938e; cursor: default; }
+.judge-catalog-primary { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 14px 20px; }
+.judge-catalog-primary > :only-child { grid-column: 1 / -1; }
+.judge-catalog-filters label { display: grid; min-width: 0; gap: 7px; color: #526058; font-size: 12px; }
+.judge-catalog-filters input, .judge-catalog-filters select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 9px 10px; border: 1px solid #d8dfda; border-radius: 6px; background: #fff; color: #26342d; font: inherit; font-size: 13px; }
+.judge-catalog-filters input::placeholder { color: #818b84; }
+.judge-catalog-filters input:focus-visible, .judge-catalog-filters select:focus-visible, .judge-catalog-reset:focus-visible { outline: 2px solid #3e805a; outline-offset: 2px; }
+.judge-catalog-facets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin-top: 20px; }
+.judge-catalog-facets fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.judge-catalog-facets legend { margin-bottom: 10px; padding: 0; color: #34433a; font-size: 12px; font-weight: 600; }
+.judge-catalog-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.judge-catalog .judge-track-summary { margin: 20px 0 0; padding: 16px 0; border: 0; border-bottom: 1px solid #e1e7e3; border-radius: 0; background: transparent; }
+.judge-catalog .judge-track-summary h3 { font-size: 15px; }
+.judge-catalog .judge-track-summary p { max-width: 68ch; line-height: 1.7; }
+.judge-catalog .judge-progress { font-size: 12px; }
+.judge-catalog .judge-progress progress { width: 100%; min-width: 120px; height: 6px; }
+.judge-catalog-results { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin: 20px 0 12px; color: #69746d; font-size: 12px; }
+.judge-catalog-results p { margin: 0; color: #34433a; font-size: 13px; font-weight: 600; }
+.judge-catalog .judge-problem-link { min-width: 0; padding: 17px 12px; }
+.judge-catalog .judge-problem-link:focus-visible { outline: 2px solid #3e805a; outline-offset: -2px; }
+.judge-catalog-empty { padding: 36px 16px; border-block: 1px solid #e1e7e3; text-align: center; color: #69746d; font-size: 13px; }
+.judge-catalog-empty p { margin: 0 0 14px; }
+@media (max-width: 760px) {
+  .judge-catalog-facets { grid-template-columns: minmax(0, 1fr); }
+  .judge-catalog-primary { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .judge-catalog-heading { margin-bottom: 16px; }
+  .judge-catalog-heading h2 { font-size: 21px; }
+  .judge-catalog-filters { padding: 14px; }
+  .judge-catalog-pair { gap: 10px; }
+  .judge-catalog-filters input, .judge-catalog-filters select { min-height: 42px; padding-inline: 8px; font-size: 12px; }
+  .judge-catalog .judge-track-summary { gap: 12px; }
+  .judge-catalog .judge-track-summary > div:first-child { flex-basis: 100%; }
+  .judge-catalog .judge-problem-link { grid-template-columns: minmax(0, 1fr) auto; gap: 9px 12px; padding: 15px 4px; }
+  .judge-catalog .judge-level { grid-column: 1; grid-row: 1; }
+  .judge-catalog .judge-problem-label { grid-column: 1 / -1; grid-row: 2; }
+  .judge-catalog .judge-problem-link > .judge-ac, .judge-catalog .judge-problem-link > .judge-unsolved { grid-column: 2; grid-row: 1; }
+}
