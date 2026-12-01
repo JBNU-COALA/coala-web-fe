@@ -4,6 +4,8 @@ import { infoApi, type InfoArticle } from '@/api/info'
 import { postsApi, type PostListItem } from '@/api/posts'
 import { recruitsApi, type RecruitItem } from '@/api/recruits'
 import { servicesApi, type MemberService } from '@/api/services'
+import { apiTimestamp } from '@/utils/dateTime'
+import { compareInfoByUpload } from '@/utils/infoArticle'
 import { isCommunityBoard } from '@/utils/communityBoards'
 
 export type FeedSection = 'articles' | 'posts' | 'recruits' | 'services'
@@ -19,10 +21,6 @@ export type HomeFeed = {
 const initialFeed: HomeFeed = {
   articles: [], posts: [], recruits: [], services: [], loading: true,
   pending: { articles: true, posts: true, recruits: true, services: true }, errors: {},
-}
-function timestamp(value?: string | null) {
-  const parsed = value ? new Date(value).getTime() : 0
-  return Number.isFinite(parsed) ? parsed : 0
 }
 export function useHomeFeed() {
   const [feed, setFeed] = useState<HomeFeed>(initialFeed)
@@ -46,14 +44,13 @@ export function useHomeFeed() {
           // Preserve the previous list if every board failed during a retry.
           if (!results.length || results.some(result => result.status === 'fulfilled')) {
             patch.posts = results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
-              .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt) || b.postId - a.postId || b.boardId - a.boardId).slice(0, 4)
+              .sort((a, b) => apiTimestamp(b.createdAt) - apiTimestamp(a.createdAt) || b.postId - a.postId || b.boardId - a.boardId).slice(0, 4)
           }
         } else if (section === 'articles') {
-          patch.articles = [...await infoApi.getArticles('all')].sort((a, b) =>
-            (timestamp(b.createdAt) || timestamp(b.sourceDate)) - (timestamp(a.createdAt) || timestamp(a.sourceDate)) || b.id - a.id).slice(0, 4)
+          patch.articles = [...await infoApi.getArticles('all')].sort(compareInfoByUpload).slice(0, 4)
         } else if (section === 'recruits') {
           patch.recruits = [...await recruitsApi.getRecruits({ status: 'all', sort: 'latest' })]
-            .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt) || b.id.localeCompare(a.id, 'en', { numeric: true })).slice(0, 4)
+            .sort((a, b) => apiTimestamp(b.createdAt) - apiTimestamp(a.createdAt) || b.id.localeCompare(a.id, 'en', { numeric: true })).slice(0, 4)
         } else {
           patch.services = await servicesApi.getMemberServices()
         }

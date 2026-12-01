@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { HomePage } from './HomePage'
 import { useHomeFeed } from './useHomeFeed'
+import type { InfoArticle } from '@/api/info'
 
 vi.mock('./useHomeFeed', () => ({ useHomeFeed: vi.fn() }))
 vi.mock('./HomeCarousel', () => ({ HomeCarousel: () => null }))
@@ -32,4 +33,17 @@ it('preserves legacy navigation callbacks without intercepting modified clicks',
   expect(onOpenPost).not.toHaveBeenCalled()
   fireEvent.click(link)
   expect(onOpenPost).toHaveBeenCalledWith(1, 2)
+})
+
+it('uses upload dates on the home feed and does not substitute publication dates', () => {
+  const feed = vi.mocked(useHomeFeed).getMockImplementation()!()
+  vi.mocked(useHomeFeed).mockReturnValue({ ...feed, pending: { ...feed.pending, articles: false }, articles: [
+    { id: 1, filter: 'lab', title: '미래 발행 논문', content: '', viewCount: 0,
+      createdAt: '2026-11-27T23:55:33', sourceDate: '2027-01-01', publicationYear: 2027 },
+    { id: 2, filter: 'lab', title: '날짜 없는 논문', content: '', viewCount: 0,
+      createdAt: null, sourceDate: '2027-01-01', publicationYear: 2027 },
+  ] as InfoArticle[] })
+  render(<MemoryRouter><HomePage /></MemoryRouter>)
+  expect(screen.getByRole('link', { name: /미래 발행 논문/ }).querySelector('time')?.textContent).toBe('11월 28일')
+  expect(screen.getByRole('link', { name: /날짜 없는 논문/ }).querySelector('time')?.textContent).toBe('')
 })

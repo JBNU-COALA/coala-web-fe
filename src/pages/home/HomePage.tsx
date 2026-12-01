@@ -10,9 +10,9 @@ import {
   formatHomeDate,
   getPostThumbnail,
   getServiceThumbnail,
-  infoCategoryLabel,
   preview,
 } from './homeEditorial'
+import { infoCategoryLabel } from '@/utils/infoArticle'
 import { useHomeFeed, type FeedSection } from './useHomeFeed'
 import { HomeCarousel } from './HomeCarousel'
 import './home-editorial.css'
@@ -87,7 +87,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
                   <span className="home-feed-meta">
                     <span className="home-feed-tag">{infoCategoryLabel[article.filter]}</span>
                     <span aria-label={`조회 ${article.viewCount}`}><Icon name="eye" size={16} />{article.viewCount}</span>
-                    <time dateTime={article.createdAt ?? article.sourceDate}>{formatHomeDate(article.createdAt ?? article.sourceDate)}</time>
+                    <time dateTime={article.createdAt ?? undefined}>{formatHomeDate(article.createdAt)}</time>
                   </span>
                 </HomeLink>
               </li>

@@ -13,8 +13,9 @@ import { ListingControls } from '@/components/ui/ListingControls'
 import { Pagination } from '@/components/ui/Pagination'
 import { usePagination } from '@/hooks/usePagination'
 import { CommunityBanner } from '@/components/layout/CommunityBanner'
-import { extractFirstContentImage, toPlainContentPreview } from '@/utils/contentPreview'
-import { resolveApiAssetUrl } from '@/api/client'
+import { toPlainContentPreview } from '@/utils/contentPreview'
+import { formatKoreanDate } from '@/utils/dateTime'
+import { compareInfoByUpload, getInfoAuthorName, getInfoThumbnail, infoCategoryLabel } from '@/utils/infoArticle'
 import { useAuth } from '@/auth/AuthContext'
 import './info-share.css'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
@@ -63,21 +64,6 @@ const infoTabs: FilterTabOption<InfoTabId>[] = infoTabFilters.map((filter) => ({
   icon: filterIconById[filter.id],
   tone: filter.id,
 }))
-
-const infoLabelByFilter: Record<InfoFilterId, string> = {
-  news: '소식',
-  contest: '대회',
-  lab: '연구실',
-  resource: '자료',
-}
-
-function getInfoImageUrl(card: InfoArticle) {
-  const contentImageUrl = extractFirstContentImage(card.content)
-  if (contentImageUrl) return resolveApiAssetUrl(contentImageUrl)
-  if (card.imageUrl) return resolveApiAssetUrl(card.imageUrl)
-  if (card.thumbnailAttachmentId) return resolveApiAssetUrl(`/api/attachments/${card.thumbnailAttachmentId}/download`)
-  return '/coala-card-placeholder.png'
-}
 
 function InfoListThumbnail({
   imageUrl,
@@ -152,10 +138,8 @@ export function InfoSharePage({ onWriteInfo, onOpenInfo }: InfoSharePageProps) {
     })
 
     return [...searched].sort((a, b) => {
-      if (sortMode === 'popular') return getInfoLikeCount(b) - getInfoLikeCount(a)
-      const aTime = new Date(a.sourceDate ?? a.createdAt ?? 0).getTime()
-      const bTime = new Date(b.sourceDate ?? b.createdAt ?? 0).getTime()
-      return bTime - aTime
+      if (sortMode === 'popular') return getInfoLikeCount(b) - getInfoLikeCount(a) || compareInfoByUpload(a, b)
+      return compareInfoByUpload(a, b)
     })
   }, [activeFilter, normalizedQuery, resources, sortMode])
   const pagination = usePagination(visibleResources, `${activeFilter}:${normalizedQuery}:${sortMode}`)
@@ -230,12 +214,11 @@ export function InfoSharePage({ onWriteInfo, onOpenInfo }: InfoSharePageProps) {
         <article className={`surface-card board-shell info-board-shell page-container board-shell--${viewMode}`} aria-label="정보공유 목록">
           <ul key={viewMode} className={`board-post-list info-list info-list--editorial info-view-transition board-post-list--${viewMode}`}>
             {pagination.pageItems.map((card) => {
-              const [fallbackSourceName, fallbackSourceDate] = card.source.split('|').map((part) => part.trim())
-              const sourceName = card.authorName || card.sourceName || fallbackSourceName
-              const sourceDate = card.publicationYear ? `${card.publicationYear}년` : card.sourceDate || fallbackSourceDate
+              const sourceName = getInfoAuthorName(card)
+              const uploadDate = card.createdAt ? formatKoreanDate(card.createdAt, { year: 'numeric', month: 'numeric', day: 'numeric' }) : ''
               const summary = previewLines(card.content)
-              const imageUrl = getInfoImageUrl(card)
-              const categoryLabel = infoLabelByFilter[card.filter]
+              const imageUrl = getInfoThumbnail(card)
+              const categoryLabel = infoCategoryLabel[card.filter]
 
 	              return (
 	                <li key={card.id} className={`board-post-row info-post-row board-post-row--${viewMode}`}>
@@ -285,10 +268,10 @@ export function InfoSharePage({ onWriteInfo, onOpenInfo }: InfoSharePageProps) {
                             className="board-avatar"
                           />
                           <span>{sourceName || '코알라'}</span>
-                          {sourceDate ? (
+                          {uploadDate ? (
                             <>
                               <span className="dot-divider" />
-                              <span>{sourceDate}</span>
+                              <time dateTime={card.createdAt ?? undefined} title="업로드 날짜">{uploadDate}</time>
                             </>
                           ) : null}
                         </p>

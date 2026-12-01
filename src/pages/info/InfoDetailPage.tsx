@@ -1,4 +1,5 @@
-import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
+import { formatPostDateTime } from '@/utils/dateTime'
+import { getInfoAuthorName } from '@/utils/infoArticle'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useRef, useState } from 'react'
@@ -20,30 +21,6 @@ type InfoDetailPageProps = {
   onBack: () => void
   onWrite: () => void
   onEdit: () => void
-}
-
-function formatDate(dateStr: string) {
-  if (!dateStr) return ''
-  if (/^\d{4}\.\d{2}\.\d{2}$/.test(dateStr)) return dateStr
-
-  const date = parseApiDate(dateStr)
-  if (Number.isNaN(date.getTime())) return dateStr
-
-  return date.toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
-function splitSource(source: string, explicitName?: string | null, explicitDate?: string | null) {
-  const [name, date] = source.split('|').map((part) => part.trim())
-  return {
-    name: explicitName || name || '코알라',
-    date: explicitDate || date || '',
-  }
 }
 
 const categoryCopy = {
@@ -137,8 +114,7 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
     (url) => resolveApiAssetUrl(normalizeMarkdownAttachmentUrl(url)),
   )
   const tags = Array.from(new Set([copy.label, item.tag].map((tag) => tag.trim()).filter(Boolean)))
-  const source = splitSource(item.source, item.authorName || item.sourceName,
-    item.publicationYear ? `${item.publicationYear}년` : item.sourceDate)
+  const authorName = getInfoAuthorName(item)
   const canManageInfo = isSameUserId(item.authorId, user?.id) || isAdminUser(user)
 
   const handleToggleInfoLike = async () => {
@@ -201,7 +177,7 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
             <span className={`board-context-pill board-context-pill--${copy.tone} post-cover-pill`}>
               #{copy.label}
             </span>
-              <span className="post-meta-updated">최종 수정: {formatDate(source.date)}</span>
+              {item.updatedAt && <span className="post-meta-updated">최종 수정: {formatPostDateTime(item.updatedAt)}</span>}
             </div>
             <h1 className="post-cover-title">{title}</h1>
           </div>
@@ -209,14 +185,14 @@ function InfoDetailContent({ infoId, onBack, onEdit }: InfoDetailPageProps) {
           <div className="post-cover-meta">
             <div className="post-meta-author">
               <CharacterAvatar
-                name={source.name}
+                name={authorName}
                 seed={item.authorId ?? item.id}
                 size="sm"
                 className="board-avatar"
               />
               <div>
-                <strong>{source.name}</strong>
-                <span>{formatDate(source.date)}</span>
+                <strong>{authorName}</strong>
+                {item.createdAt && <span><time dateTime={item.createdAt} title="업로드 시각">{formatPostDateTime(item.createdAt)}</time></span>}
               </div>
             </div>
 

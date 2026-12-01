@@ -1,4 +1,4 @@
-import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
+import { formatPostDateTime } from '@/utils/dateTime'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import DOMPurify from 'dompurify'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
@@ -22,20 +22,6 @@ type PostDetailPageProps = {
   onBack: () => void
   onWrite: () => void
   onEdit: () => void
-}
-
-function formatDate(dateStr: string) {
-  try {
-    return parseApiDate(dateStr).toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return dateStr
-  }
 }
 
 function sanitizePostContent(content: string) {
@@ -427,7 +413,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
                 <strong className="post-comment-author">
                   {comment.authorName ?? (comment.userId ? `사용자 ${comment.userId}` : '익명')}
                 </strong>
-                <span className="post-comment-time">{formatDate(comment.updatedAt ?? comment.createdAt)}</span>
+                <span className="post-comment-time">{formatPostDateTime(comment.updatedAt ?? comment.createdAt)}</span>
               </div>
             </div>
             {canManageComment && !isEditing ? (
@@ -572,7 +558,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
             <span className={`board-context-pill board-context-pill--${category.tone} post-cover-pill`}>
               #{category.label}
             </span>
-              <span className="post-meta-updated">최종 수정: {formatDate(visiblePost.updatedAt)}</span>
+              <span className="post-meta-updated">최종 수정: {formatPostDateTime(visiblePost.updatedAt)}</span>
             </div>
             <h1 className="post-cover-title">{visiblePost.title}</h1>
           </div>
@@ -587,7 +573,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
               />
               <div>
                 <strong>{visiblePost.authorName ?? (visiblePost.userId ? `사용자 ${visiblePost.userId}` : '익명')}</strong>
-                <span>{formatDate(visiblePost.createdAt)}</span>
+                <span>{formatPostDateTime(visiblePost.createdAt)}</span>
               </div>
             </div>
 

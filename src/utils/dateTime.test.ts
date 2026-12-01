@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatKoreanDate, koreanDateKey, parseApiDate } from './dateTime'
+import { apiTimestamp, formatKoreanDate, koreanDateKey, parseApiDate } from './dateTime'
 
 describe('API timestamps displayed in Korea', () => {
   it('interprets legacy comment timestamps as UTC and preserves explicit offsets', () => {
@@ -14,5 +14,12 @@ describe('API timestamps displayed in Korea', () => {
     expect(koreanDateKey('2026-12-01')).toBe('2026-12-01')
     expect(koreanDateKey('2026-12-01T23:30:00-08:00')).toBe('2026-12-02')
     expect(formatKoreanDate('invalid')).toBe('invalid')
+  })
+  it('sorts offset and legacy UTC timestamps by the same instant', () => {
+    expect(apiTimestamp('2026-12-01T08:00:00')).toBe(apiTimestamp('2026-12-01T17:00:00+09:00'))
+    expect(apiTimestamp(null)).toBe(0)
+    expect(apiTimestamp('invalid')).toBe(0)
+    expect(koreanDateKey('2026.12.01')).toBe('2026-12-01')
+    expect(apiTimestamp('2026-12-01T08:00:00.123456')).toBe(Date.parse('2026-12-01T08:00:00.123Z'))
   })
 })

@@ -1,4 +1,4 @@
-import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
+import { apiTimestamp, formatKoreanDate } from '@/utils/dateTime'
 import { ListingControls } from '@/components/ui/ListingControls'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { useEffect, useMemo, useState } from 'react'
@@ -37,9 +37,7 @@ function getPostImageUrl(post: PostListItem) {
 }
 
 function formatPostDate(value: string) {
-  const parsed = parseApiDate(value)
-  if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleDateString('ko-KR', { timeZone: KOREA_TIME_ZONE,
+  return formatKoreanDate(value, {
     month: '2-digit',
     day: '2-digit',
   })
@@ -114,7 +112,7 @@ export function AllPostsPage({
 
     return [...searched].sort((a, b) => {
       if (sortMode === 'popular') return getPostLikeCount(b) - getPostLikeCount(a)
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      return apiTimestamp(b.createdAt) - apiTimestamp(a.createdAt) || b.postId - a.postId
     })
   }, [activeBoard, enrichedPosts, normalizedQuery, sortMode])
   const pagination = usePagination(visiblePosts, `${activeBoard}:${normalizedQuery}:${sortMode}`)

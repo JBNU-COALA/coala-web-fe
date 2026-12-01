@@ -24,6 +24,16 @@ beforeEach(() => {
 })
 
 describe('information article interactions', () => {
+  it('shows upload and edit times independently of the publication year', async () => {
+    vi.mocked(infoApi.getArticle).mockResolvedValue({ ...article(), sourceDate: '2027-01-01', publicationYear: 2027,
+      createdAt: '2026-11-27T23:55:33', updatedAt: '2026-11-30T15:10:00' })
+    render(<InfoDetailPage {...props} />)
+    await screen.findByRole('heading', { name: 'Article 1' })
+    expect(screen.getByTitle('업로드 시각').textContent).toBe('2026년 11월 28일 오전 08:55')
+    expect(screen.getByText('최종 수정: 2026년 12월 1일 오전 12:10')).toBeTruthy()
+    expect(screen.queryByText('2027년')).toBeNull()
+  })
+
   it('retries a failed load', async () => {
     vi.mocked(infoApi.getArticle).mockRejectedValueOnce(new Error('Offline'))
     render(<InfoDetailPage {...props} />)

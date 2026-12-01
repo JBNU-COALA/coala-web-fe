@@ -1,4 +1,5 @@
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
+import { formatPostDateTime } from '@/utils/dateTime'
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
 import { buildRecruitPayload, itemToDraft, type RecruitDraft } from './recruitDraft'
 import { mutationError } from '@/api/mutationError'
@@ -172,7 +173,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
             <p className="recruit-detail-meta">
               <span className="recruit-meta-item">
                 <Icon name="calendar-color" size={12} />
-                작성일 {item.createdAt}
+                작성일 {formatPostDateTime(item.createdAt)}
               </span>
               <span className="dot-divider" />
               <span className="recruit-meta-item">

@@ -1,4 +1,5 @@
 import type { RecruitApplication, RecruitItem } from '@/api/recruits'
+import { formatKoreanDate } from '@/utils/dateTime'
 import { extractFirstContentImage, toPlainContentPreview } from '@/utils/contentPreview'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { Icon } from '@/components/ui/Icon'
@@ -45,7 +46,7 @@ export function RecruitCard({ item, variant, categoryLabel, application, onSelec
         {summary && <p className="recruit-listing-summary">{summary}</p>}
         <RecruitCapacityGauge current={item.currentMembers} max={item.maxMembers} />
         <div className="recruit-listing-meta">
-          <time className="recruit-listing-date" dateTime={item.createdAt}>{item.createdAt}</time>
+          <time className="recruit-listing-date" dateTime={item.createdAt}>{formatKoreanDate(item.createdAt, { year: 'numeric', month: '2-digit', day: '2-digit' })}</time>
           <span className="recruit-listing-stat" aria-label={`조회 ${item.views}`}><Icon name="eye" size={14} />{item.views.toLocaleString()}</span>
           <span className="recruit-listing-author">
             <CharacterAvatar name={author} seed={item.authorId ?? item.id} size="xs" />

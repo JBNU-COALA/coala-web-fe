@@ -25,12 +25,12 @@ describe('home feed API scope', () => {
   const board = (id: number) => ({ boardId: id, boardName: '자유', boardType: 'NORMAL' as const, description: '', isActive: true, createdAt: '', updatedAt: '' })
   const post = (id: number, date: string, views = 0): PostListItem => ({ postId: id, boardId: 1, userId: 1, title: `글 ${id}`, content: '', viewCount: views, createdAt: date, updatedAt: date })
 
-  it('sorts information by posting date with a valid source-date fallback and recruits before truncation', async () => {
+  it('sorts by upload date without substituting future publication dates and truncates recruits after sorting', async () => {
     vi.mocked(infoApi.getArticles).mockResolvedValue([
       { id: 1, createdAt: '2026-11-30', sourceDate: '2030-01-01' },
       { id: 2, createdAt: 'invalid', sourceDate: '2026-11-29' },
       { id: 3, createdAt: '2026-12-01', sourceDate: '2020-01-01' },
-      { id: 4, createdAt: null, sourceDate: '2025-01-01' },
+      { id: 4, createdAt: null, sourceDate: '2027-01-01' },
     ] as InfoArticle[])
     vi.mocked(recruitsApi.getRecruits).mockResolvedValue([
       { id: '1', createdAt: '2025-01-01' }, { id: '2', createdAt: '2026-11-30' },
@@ -39,7 +39,7 @@ describe('home feed API scope', () => {
     ] as RecruitItem[])
     const { result } = renderHook(useHomeFeed)
     await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.articles.map(row => row.id)).toEqual([3, 1, 2, 4])
+    expect(result.current.articles.map(row => row.id)).toEqual([3, 1, 4, 2])
     expect(result.current.recruits.map(row => row.id)).toEqual(['4', '10', '2', '3'])
   })
 

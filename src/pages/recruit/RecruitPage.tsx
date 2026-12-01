@@ -1,4 +1,5 @@
 import { LoadErrorState } from '@/components/ui/LoadErrorState'
+import { apiTimestamp } from '@/utils/dateTime'
 import { Icon } from '@/components/ui/Icon'
 import { LoginRequiredState } from '@/components/ui/LoginRequiredState'
 import { usePageTransition } from '@/hooks/usePageTransition'
@@ -167,8 +168,7 @@ export function RecruitPage({ onSelectRecruit, initialMode = 'list' }: RecruitPa
 
     return [...filtered].sort((a, b) => {
       if (sortMode === 'popular') return b.views + b.bookmarks - (a.views + a.bookmarks)
-      return new Date(b.createdAt.replace(/\./g, '-')).getTime()
-        - new Date(a.createdAt.replace(/\./g, '-')).getTime()
+      return apiTimestamp(b.createdAt) - apiTimestamp(a.createdAt) || b.id.localeCompare(a.id, 'en', { numeric: true })
     })
   }, [activeCategory, activeFilter, allRecruitItems, normalizedQuery, sortMode])
 

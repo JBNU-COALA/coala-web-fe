@@ -1,5 +1,4 @@
-import { formatKoreanDate } from '@/utils/dateTime'
-import { parseApiDate, KOREA_TIME_ZONE } from '@/utils/dateTime'
+import { apiTimestamp, formatKoreanDate } from '@/utils/dateTime'
 import { useEffect, useMemo, useState } from 'react'
 import { boardsApi, type BoardData } from '@/api/boards'
 import { postsApi, type PostListItem } from '@/api/posts'
@@ -31,9 +30,7 @@ function toAuthorTone(seed: number) {
 }
 
 function formatPostDateTime(value: string) {
-  const parsed = parseApiDate(value)
-  if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleString('ko-KR', { timeZone: KOREA_TIME_ZONE,
+  return formatKoreanDate(value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -99,7 +96,7 @@ export function QnaBoardPage({ onOpenPost, onWritePost }: QnaBoardPageProps) {
       : posts
 
     return [...searched].sort(
-      (a, b) => (sortMode === 'popular' ? (b.likeCount ?? 0) - (a.likeCount ?? 0) : 0) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      (a, b) => (sortMode === 'popular' ? (b.likeCount ?? 0) - (a.likeCount ?? 0) : 0) || apiTimestamp(b.createdAt) - apiTimestamp(a.createdAt) || b.postId - a.postId,
     )
   }, [normalizedQuery, posts, sortMode])
 
