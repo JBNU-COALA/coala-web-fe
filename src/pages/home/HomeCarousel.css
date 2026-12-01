@@ -194,29 +194,30 @@
   margin-inline: auto;
   color: #fff;
 }
-.home-carousel-dots, .home-carousel-buttons { display: flex; align-items: center; }
+.home-carousel-dots { display: flex; align-items: center; }
 .home-carousel-dots { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .home-carousel-dots::-webkit-scrollbar { display: none; }
-.home-carousel-buttons { flex-shrink: 0; gap: 2px; }
-.home-carousel-buttons > span { min-width: 30px; margin-right: 8px; color: #ffffffb8; font-size: 11px; font-variant-numeric: tabular-nums; }
-.home-carousel-controls button {
+.coala-app .home-carousel-controls button {
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
   color: #fff;
   background: transparent;
+  box-shadow: none;
   cursor: pointer;
 }
-.home-carousel-controls button:hover { background: #ffffff2e; }
+.coala-app .home-carousel-controls button:hover { background: #ffffff2e; }
 .home-carousel :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.home-carousel-dots button { position: relative; flex: 0 0 24px; width: 24px; }
+.coala-app .home-carousel-dots button { position: relative; flex: 0 0 24px; width: 24px; }
 .home-carousel-dots button span { width: 5px; height: 5px; border-radius: 50%; background: #ffffff70; transition: width 200ms ease; }
 .home-carousel-dots button[aria-current] span { width: 18px; border-radius: 4px; background: #fff; }
-.home-carousel-pause { font-size: 15px; font-weight: 700; }
 
 @media (max-width: 900px) {
   .home-carousel { --carousel-height: clamp(260px, 42vw, 360px); }
@@ -262,7 +263,6 @@
   inset: -40%; width: auto; height: auto; opacity: 1;
   background: radial-gradient(ellipse at 25% 35%, var(--slide-glow), transparent 48%), radial-gradient(ellipse at 78% 70%, var(--slide-deep), transparent 48%);
   filter: blur(35px);
-  animation: portal-gradient-flow 17s ease-in-out infinite alternate;
 }
 .home-carousel-slide:not(.home-carousel-slide--media)::after { display: none; }
 .home-carousel-slide--media { background: #222; }
@@ -272,16 +272,14 @@
 .home-carousel-description { color: #4f4f4f; }
 .home-carousel .home-carousel-inner { padding-block: 48px 32px; }
 .home-carousel-art { height: 280px; }
-.home-carousel-dots button span { background: #33333340; }
-.home-carousel-dots button[aria-current] span { background: #333333; }
-.home-carousel .home-carousel-controls { justify-content: center; bottom: 10px; }
+.home-carousel-dots button span { background: #ffffff80; }
+.home-carousel-dots button[aria-current] span { background: #fff; }
+.home-carousel .home-carousel-controls { justify-content: center; bottom: 12px; gap: 4px; width: max-content; max-width: calc(100% - 32px); padding: 2px 6px; border-radius: 24px; background: #202020b8; }
 .home-carousel:focus-visible { outline: 2px solid #333; outline-offset: -3px; }
-@keyframes portal-gradient-flow { from { transform: translate(-6%, -4%) rotate(-8deg) scale(1); } to { transform: translate(7%, 6%) rotate(10deg) scale(1.12); } }
 @media(max-width:900px) { .home-carousel { --carousel-height: 290px; } .home-carousel-art { height: 220px; } }
 @media(max-width:560px) { .home-carousel { --carousel-height: 250px; } .home-carousel-art { height: 140px; } .home-carousel .home-carousel-inner { padding-block: 26px 42px; } }
 @media(prefers-reduced-motion:reduce) { .home-carousel-slide, .home-carousel-copy { transition: none; } .home-carousel-slide:not(.home-carousel-slide--media)::before { animation: none; } }
 
-.home-carousel.is-paused .home-carousel-slide::before { animation-play-state: paused; }
 
 /* Introductory copy must remain readable at narrow widths. */
 .home-carousel-copy :is(h1, h2), .home-carousel-description { display: block; overflow: visible; }
@@ -304,13 +302,8 @@
 .home-carousel-dots button span {
   transition: width 360ms cubic-bezier(.22, 1, .36, 1), background-color 240ms ease, transform 240ms ease;
 }
-.home-carousel-dots button[aria-current] span { animation: carousel-marker-pulse 2.8s ease-in-out infinite; }
 .home-carousel-dots button:hover span { transform: scale(1.15); }
 .home-carousel-dots button:active { transform: scale(.92); }
-@keyframes carousel-marker-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 #33333300; }
-  50% { box-shadow: 0 0 0 3px #33333314; }
-}
 @media (prefers-reduced-motion: reduce) {
   .home-carousel-dots button, .home-carousel-dots button span { transition: none; }
   .home-carousel-dots button[aria-current] span { animation: none; }
@@ -347,5 +340,3 @@
 /* 배너 응답 전 자리 표시: 기본 문구 없이 높이만 유지한다. */
 .home-carousel--loading { min-height: var(--carousel-height); background: #f2f2f2; }
 .home-carousel--loading::after { content: none; }
-.home-carousel-controls .home-carousel-control { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 4px; border: 1px solid #ddd; border-radius: 8px; color: #333; background: #fffffff2; font-size: 11px; }
-.home-carousel-controls button:focus-visible { outline: 2px solid #287557; outline-offset: 2px; }

@@ -11,10 +11,6 @@ export function HomeCarousel() {
   const [banners, setBanners] = useState<SiteBanner[]>([])
   const [loaded, setLoaded] = useState(false)
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const activeIndex = banners.length ? index % banners.length : 0
 
@@ -31,19 +27,8 @@ export function HomeCarousel() {
       }
     }
     void loadBanners()
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = () => setReducedMotion(preference.matches)
-    preference.addEventListener('change', onChange)
-    return () => { active = false; preference.removeEventListener('change', onChange) }
+    return () => { active = false }
   }, [])
-
-  useEffect(() => {
-    if (!playing || hovered || focused || reducedMotion || banners.length < 2) return
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((current) => (current + 1) % banners.length)
-    }, 6500)
-    return () => window.clearInterval(timer)
-  }, [playing, hovered, focused, reducedMotion, banners.length])
 
   function move(direction: number) {
     setIndex((current) => (current + direction + banners.length) % banners.length)
@@ -54,16 +39,8 @@ export function HomeCarousel() {
   if (banners.length === 0) return null
 
   return (
-    <section className={`home-carousel${!playing || hovered || focused ? ' is-paused' : ''}`} aria-label="코알라 주요 소식" aria-roledescription="캐러셀" tabIndex={0}
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
-      }}
+    <section className="home-carousel" aria-label="코알라 주요 소식" aria-roledescription="캐러셀" tabIndex={0}
       onKeyDown={(event) => {
-        if (event.key === ' ' && event.target === event.currentTarget) {
-          event.preventDefault()
-          setPlaying((current) => !current)
-        }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault()
           move(event.key === 'ArrowLeft' ? -1 : 1)
@@ -125,7 +102,6 @@ export function HomeCarousel() {
             aria-current={i === activeIndex ? 'true' : undefined} onClick={() => setIndex(i)}><span /><small className="home-carousel-tooltip" aria-hidden="true">{banner.title}</small></button>)}
         </div>
         <button className="home-carousel-control" type="button" aria-label="다음 배너" onClick={() => move(1)}><Icon name="chevron-right" size={16} /></button>
-        {!reducedMotion && <button className="home-carousel-control home-carousel-playback" type="button" aria-label={playing ? '배너 자동 재생 정지' : '배너 자동 재생 시작'} onClick={() => setPlaying(current => !current)}>{playing ? '정지' : '재생'}</button>}
       </div>}
     </section>
   )
