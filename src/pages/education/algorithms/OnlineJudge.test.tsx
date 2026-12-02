@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuth } from '@/auth/AuthContext'
@@ -142,10 +142,12 @@ describe('algorithm practice', () => {
     await screen.findByRole('link', { name: '교집합 문제' })
     expect(screen.queryByRole('link', { name: '다른 단계 문제' })).toBeNull()
     expect(screen.queryByRole('link', { name: '다른 등급 문제' })).toBeNull()
-    fireEvent.change(screen.getByRole('combobox', { name: '알고리즘' }), { target: { value: 'bfs' } })
+    fireEvent.click(screen.getByRole('button', { name: /^알고리즘:/ }))
+    fireEvent.click(screen.getByRole('option', { name: '너비 우선 탐색' }))
     expect(screen.queryByRole('link', { name: '구조만 있는 문제' })).toBeNull()
     expect(screen.getByRole('link', { name: '다른 구조 문제' })).toBeTruthy()
-    fireEvent.change(screen.getByRole('combobox', { name: '자료구조' }), { target: { value: 'queue' } })
+    fireEvent.click(screen.getByRole('button', { name: /^자료구조:/ }))
+    fireEvent.click(screen.getByRole('option', { name: '큐' }))
     expect(screen.queryByRole('link', { name: '다른 구조 문제' })).toBeNull()
     expect(screen.getByRole('link', { name: '교집합 문제' })).toBeTruthy()
   })
@@ -165,14 +167,17 @@ describe('algorithm practice', () => {
     })
     open('/education/algorithms?track=arrays')
     await screen.findByRole('progressbar', { name: '3문제 중 1문제 해결' })
-    expect(screen.getByText('Basic 5')).toBeTruthy()
-    expect(screen.getByText('Intermediate 5')).toBeTruthy()
-    expect(screen.getByText('Advanced 5')).toBeTruthy()
+    for (const [name, tier] of [[problem.title, 'Basic'], ['다음 문제', 'Intermediate'], ['마지막 문제', 'Advanced']]) {
+      const problemLink = within(screen.getByRole('link', { name }))
+      expect(problemLink.getByText(tier)).toBeTruthy()
+      expect(problemLink.getByText('5')).toBeTruthy()
+    }
     expect(screen.getByRole('link', { name: '이어서 풀기' }).getAttribute('href')).toBe('/education/algorithms/problems/next')
     fireEvent.change(screen.getByRole('searchbox', { name: '문제 검색' }), { target: { value: '누적합' } })
     expect(screen.getByRole('link', { name: '다음 문제' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: '마지막 문제' })).toBeNull()
-    fireEvent.change(screen.getByRole('combobox', { name: '학습 주제' }), { target: { value: 'graphs' } })
+    fireEvent.click(screen.getByRole('button', { name: /^학습 주제:/ }))
+    fireEvent.click(screen.getByRole('option', { name: '그래프' }))
     expect(await screen.findByRole('link', { name: '정점 걷기' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: '다음 문제' })).toBeNull()
   })
