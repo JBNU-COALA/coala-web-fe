@@ -19,6 +19,17 @@ const data: ActivityData = { groups: [{ id: '3', name: 'Study group', canManage:
 afterEach(cleanup)
 beforeEach(() => vi.resetAllMocks())
 describe('activity loading and navigation', () => {
+  it('keeps loaded data and controls mounted when switching attendance layouts', async () => {
+    vi.mocked(loadActivityData).mockResolvedValue(data)
+    render(<MemoryRouter initialEntries={['/community/activity?day=2026-09-14']}><StudyActivityPage /></MemoryRouter>)
+    const calendarButton = await screen.findByRole('button', { name: '캘린더형' })
+    fireEvent.click(calendarButton)
+    expect(screen.getByRole('button', { name: 'Select next day' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '캘린더형' })).toBe(calendarButton)
+    fireEvent.click(screen.getByRole('button', { name: '카드형' }))
+    expect(screen.queryByRole('button', { name: 'Select next day' })).toBeNull()
+    expect(loadActivityData).toHaveBeenCalledTimes(1)
+  })
   it('waits for group data before initializing a new attendance form', async () => {
     let complete!: (value: ActivityData) => void
     vi.mocked(loadActivityEditorData).mockImplementation(() => new Promise((resolve) => { complete = resolve }))

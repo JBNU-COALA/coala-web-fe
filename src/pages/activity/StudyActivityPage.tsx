@@ -70,8 +70,8 @@ function ActivityContent({
   const start = mondayOf(validWeek ?? validDay ?? activityToday())
   const selectedDate = validDay ?? (validWeek ? start : activityToday())
   const layout = params.get('layout') === 'calendar' ? 'calendar' : 'card'
-  // Day selection within a calendar month reuses the already loaded date window.
-  const anchor = mode === 'list' ? (layout === 'calendar' ? `${selectedDate.slice(0, 7)}-01` : start) : ''
+  // Both layouts share the same month window, so toggling views keeps loaded data.
+  const anchor = mode === 'list' ? `${selectedDate.slice(0, 7)}-01` : ''
   const requestKey = `${user?.id}:${mode}:${recordId ?? ''}:${anchor}:${reload}`
   const data = result?.key === requestKey ? result.data : undefined
   const error = result?.key === requestKey ? result.error : undefined
@@ -283,7 +283,7 @@ function ActivityContent({
           {data.groupsError && <p className="study-error" role="alert">{data.groupsError}</p>}
           <ActivityControls groups={data.groups} start={start} end={end} selectedGroup={selectedGroup}
             layout={layout} onFilter={updateFilter} />
-          <div className={`study-view-transition study-view-transition--${layout}`}>
+          <div key={layout} className={`study-view-transition study-view-transition--${layout}`}>
           {layout === 'calendar' && (
             <>
               <ActivityCalendar

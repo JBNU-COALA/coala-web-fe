@@ -53,9 +53,10 @@ function ResearchSession({ userId }: { userId: number }) {
       <ol aria-label="연구 진행 단계">{['대기', '자료 검색', '출처 확인', '완료'].map((label, index) =>
         <li key={label} className={index === phase && (active || run?.status === 'succeeded') ? 'is-current' : index < phase ? 'is-done' : ''}
           aria-current={index === phase && (active || run?.status === 'succeeded') ? 'step' : undefined}>
-          <span aria-hidden="true">{index + 1}</span>{label}
+          <span aria-hidden="true">{index < phase ? '✓' : index + 1}</span>{label}
         </li>)}</ol>
-      <p role={run?.status === 'failed' ? 'alert' : 'status'}>{status}</p>
+      <div className="research-phase-track" aria-hidden="true"><span style={{ width: `${phase / 3 * 100}%` }} /></div>
+      <p role={run?.status === 'failed' ? 'alert' : 'status'}><span className="research-status-copy" key={status}>{status}</span></p>
       {active && (progress.searches > 0 || progress.details > 0) && <div className="research-counts">
         <span>자료 검색 {progress.searches}회</span><span>상세 확인 {progress.details}회</span>
       </div>}
@@ -107,12 +108,12 @@ export function ResearchAssistantPanel() {
     }
   }, [open])
   return <>
-    <button type="button" className="research-agent-trigger" aria-haspopup="dialog" onClick={() => { setStarted(true); setOpen(true) }}><Icon name="search" size={16} />에이전트</button>
+    <button type="button" className="research-agent-trigger" aria-label="에이전트" title="에이전트" aria-haspopup="dialog" onClick={() => { setStarted(true); setOpen(true) }}><img src="/research-robot.svg" alt="" width={24} height={24} /></button>
     <dialog ref={dialog} className="research-agent-dialog" aria-labelledby="research-assistant-heading"
       onCancel={event => { event.preventDefault(); setOpen(false) }}
       onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setOpen(false) } }}>
     <section className="research-assistant">
-    <header className="research-header"><span className="research-symbol"><Icon name="search" size={21} /></span>
+    <header className="research-header"><span className="research-symbol"><img src="/research-robot.svg" alt="" width={44} height={44} /></span>
       <div><h2 id="research-assistant-heading">연구 에이전트</h2><p>궁금한 주제를 질문하고 관련 연구와 출처를 살펴보세요.</p></div>
       <button type="button" className="research-dialog-close" aria-label="연구 에이전트 닫기" onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
     </header>

@@ -11,7 +11,9 @@ const organizations = [
   { name: '큐픽스', image: 'cupix.svg' },
   { name: 'HD현대', image: 'hd-hyundai.png' },
   { name: 'LT 메탈', image: 'lt-metal.svg' },
-  { name: '산은 캐피탈', image: 'kdb-capital.gif' },
+  { name: '산은 캐피탈', image: 'kdb-capital-color.gif' },
+  { name: 'DB저축은행', image: 'db-savings-bank.png' },
+  { name: 'SK쉴더스', image: 'sk-shieldus.png' },
 ]
 
 export function AlumniShowcase() {

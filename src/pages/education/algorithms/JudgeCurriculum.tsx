@@ -5,6 +5,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { Icon } from '@/components/ui/Icon'
 import { SelectControl } from '@/components/ui/SelectControl'
 import { usePagination } from '@/hooks/usePagination'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { judgeApi, type JudgeConcept, type JudgeProblemSummary } from '@/api/judge'
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
@@ -54,6 +55,7 @@ export function JudgeProblems() {
       && searchText.includes(keyword)
   }), [topicRows, tier, stage, algorithm, structure, keyword])
   const pagination = usePagination(rows, JSON.stringify([selected, tier, stage, algorithm, structure, keyword]), 20)
+  const revealRef = useScrollReveal(`${pagination.page}:${params.toString()}:${pagination.pageItems.map(({ problem }) => problem.id).join(',')}`, '.judge-problem-list > li')
   const solved = useMemo(() => topicRows.filter(({ problem }) => problem.solved).length, [topicRows])
   const filtered = keyword || tier || stage || algorithm || structure
   const next = !filtered && track && topicRows.find(({ problem }) => !problem.solved)?.problem
@@ -74,7 +76,7 @@ export function JudgeProblems() {
     updated.set('track', 'all')
     setParams(updated, { replace: true })
   }
-  return <section className="judge-catalog" aria-label="알고리즘 문제 목록">
+  return <section ref={revealRef} className="judge-catalog" aria-label="알고리즘 문제 목록">
     <div className="judge-banner"><img src="/coala-algorithms-wide.webp" alt="코알라 알고리즘" /></div>
     <header className="judge-catalog-heading">
       <h2>문제 목록</h2>
@@ -106,7 +108,7 @@ export function JudgeProblems() {
           <label htmlFor="judge-track-progress">{topicRows.length}문제 중 {solved}문제 해결</label>
           <progress id="judge-track-progress" max={Math.max(1, topicRows.length)} value={solved} />
         </div>}
-        {next && <Link className="education-text-link" to={`${base}/problems/${next.id}`}>{isLoggedIn && solved > 0 ? '이어서 풀기' : '학습 시작'}</Link>}
+        {next && isLoggedIn && solved > 0 && <Link className="education-text-link" to={`${base}/problems/${next.id}`}>이어서 풀기</Link>}
       </section>}
       <div className="judge-catalog-results" role="status"><p>문제 {rows.length.toLocaleString('ko-KR')}개</p>{rows.length > 0 && <span>{(pagination.page - 1) * 20 + 1}–{Math.min(pagination.page * 20, rows.length)}번째 문제</span>}</div>
       {rows.length > 0 && <>

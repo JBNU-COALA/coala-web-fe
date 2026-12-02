@@ -1,0 +1,27 @@
+.ctf-course-document.education-text-link { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 9px 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 12px; text-decoration: none; }
+.ctf-course-document:hover { background: #f5f5f5; }
+.ctf-weeks { display: grid; gap: 10px; }
+.ctf-weeks .ctf-week { border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; overflow: hidden; }
+.ctf-weeks .ctf-week summary, .ctf-weeks .ctf-week[open] summary { padding: 16px; }
+.ctf-weeks .ctf-week summary:hover { background: #fafafa; }
+.ctf-weeks .ctf-week-number { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; background: #f3f3f3; color: #555; font-size: 12px; }
+.ctf-weeks .ctf-week[open] .ctf-week-number { background: #262626; color: #fff; }
+.ctf-weeks .ctf-week-content, .ctf-weeks .ctf-week[open] .ctf-week-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 4px 16px 18px; }
+.ctf-learning-block { min-width: 0; padding: 16px; border-radius: 9px; background: #fafafa; }
+.ctf-learning-block h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ctf-learning-block h3 svg { flex-shrink: 0; }
+.ctf-learning-block ul { margin-bottom: 0; line-height: 1.8; font-size: 13px; }
+.ctf-tool-badges { display: flex; flex-wrap: wrap; gap: 7px; }
+.ctf-tool-badges > span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #e5e5e5; border-radius: 6px; background: #fff; font-size: 12px; }
+.ctf-tool-badges img { object-fit: contain; }
+.ctf-learning-block .ctf-curriculum-challenges { padding: 0; }
+.ctf-learning-block .ctf-curriculum-challenges li { align-items: center; border-bottom: 1px solid #e8e8e8; padding: 8px 0; }
+.ctf-learning-block .ctf-curriculum-challenges li:last-child { border-bottom: 0; }
+.ctf-curriculum-challenges a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.ctf-curriculum-challenges a:hover { color: #777; }
+.ctf-week-content .ctf-homework { margin: 0; }
+.ctf-homework p { margin: 0; font-size: 13px; line-height: 1.8; }
+.ctf-week[open] .ctf-learning-block { animation: curriculum-enter 220ms ease-out; }
+@keyframes curriculum-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .ctf-weeks .ctf-week-content, .ctf-weeks .ctf-week[open] .ctf-week-content { grid-template-columns: minmax(0, 1fr); padding: 0 12px 12px; gap: 10px; } .ctf-learning-block { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { .ctf-week[open] .ctf-learning-block { animation: none; } }

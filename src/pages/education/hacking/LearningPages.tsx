@@ -15,6 +15,9 @@ import { CourseLinks } from '../CoursePages'
 import { isSameUserId } from '@/auth/userIdentity'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { SearchField } from '@/components/ui/SearchField'
+import './curriculum.css'
+
+const toolLogos: Record<string, string> = { python: 'python', git: 'git', docker: 'docker', javascript: 'javascript', java: 'java', mysql: 'mysql', postgresql: 'postgresql', nginx: 'nginx', kubernetes: 'kubernetes' }
 
 export function CurriculumPage({ api, session }: CtfWorkspace) {
   const [revision, setRevision] = useState(0)
@@ -30,15 +33,15 @@ export function CurriculumPage({ api, session }: CtfWorkspace) {
     <div className="ctf-view-heading"><h2>커리큘럼</h2>{track && <span>{track.weeks.length}주</span>}</div>
     <CtfResourceState loading={resource.loading || courses.loading || challenges.loading} error={resource.error ?? courses.error ?? challenges.error} retry={() => setRevision((value) => value + 1)} />
     {resource.data && <>
-      <FilterTabs className="ctf-track-options" ariaLabel="커리큘럼 트랙" value={track?.slug ?? ''} options={tracks.map((item) => ({ id: item.slug, label: item.title, icon: 'book' as const }))} onChange={(slug) => setParams({ track: slug }, { replace: true })} />
-      {track && <Link className="education-text-link" to={`/education/courses/${encodeURIComponent(track.id)}`}>과정 문서 · 학습 기록</Link>}
+      <FilterTabs className="ctf-track-options" ariaLabel="커리큘럼 트랙" value={track?.slug ?? ''} options={tracks.map((item) => ({ id: item.slug, label: item.title, icon: 'file-color' as const }))} onChange={(slug) => setParams({ track: slug }, { replace: true })} />
+      {track && <Link className="education-text-link ctf-course-document" to={`/education/courses/${encodeURIComponent(track.id)}`}><Icon name="file-color" size={20} />과정 문서 · 학습 기록<Icon name="chevron-right" size={14} /></Link>}
       {track ? <div className="ctf-weeks">{track.weeks.map((week, index) => <details className="ctf-week" key={`${track.slug}:${week.id}`} open={index === 0 ? true : undefined}>
         <summary><span className="ctf-week-number">{String(index + 1).padStart(2, '0')}</span><strong>{week.title}</strong><span>{week.challenges.length ? (session ? `${week.done.length} / ${week.challenges.length} 해결` : `${week.challenges.length}문제`) : '이론 학습'}</span><Icon name="chevron-down" size={14} /></summary>
         <div className="ctf-week-content">
-          {week.goals.length > 0 && <><h3>학습 목표</h3><ul>{week.goals.map((goal) => <li key={goal}>{goal}</li>)}</ul></>}
-          {week.tools.length > 0 && <p><strong>도구</strong> {week.tools.join(' · ')}</p>}
-          {week.challenges.length > 0 && <><h3>실습 문제</h3><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}>{challengeById.get(id)?.title ?? id}</Link>{session && <span>{week.done.includes(id) ? 'Solved' : '미해결'}</span>}</li>)}</ul></>}
-          {week.homework && <div className="ctf-homework"><h3>과제</h3><p>{week.homework}</p></div>}
+          {week.goals.length > 0 && <section className="ctf-learning-block"><h3><Icon name="award-color" size={21} />학습 목표</h3><ul>{week.goals.map((goal) => <li key={goal}>{goal}</li>)}</ul></section>}
+          {week.tools.length > 0 && <section className="ctf-learning-block"><h3><Icon name="monitor-color" size={21} />도구</h3><div className="ctf-tool-badges">{week.tools.map((tool) => <span key={tool}>{toolLogos[tool.toLowerCase()] && <img src={`/tech-logos/${toolLogos[tool.toLowerCase()]}.svg`} alt="" width={18} height={18} />}{tool}</span>)}</div></section>}
+          {week.challenges.length > 0 && <section className="ctf-learning-block"><h3><Icon name="server-color" size={21} />실습 문제</h3><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}>{challengeById.get(id)?.title ?? id}<Icon name="chevron-right" size={14} /></Link>{session && <span>{week.done.includes(id) ? 'Solved' : '미해결'}</span>}</li>)}</ul></section>}
+          {week.homework && <div className="ctf-homework ctf-learning-block"><h3><Icon name="pencil-color" size={21} />과제</h3><p>{week.homework}</p></div>}
         </div>
       </details>)}</div> : <EducationEmptyState title="등록된 커리큘럼이 없습니다." />}
     </>}

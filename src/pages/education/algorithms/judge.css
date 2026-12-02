@@ -165,8 +165,8 @@
 .judge-progress progress { width: 108px; accent-color: #277343; }
 .judge-problem-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid #e5e5e5; }
 .judge-problem-link { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 10px; border-bottom: 1px solid #e5e5e5; color: #222; text-decoration: none; font-size: 13px; }
-.judge-problem-link:hover { background: #f6f9f7; }
-.judge-problem-link:hover strong { text-decoration: underline; }
+.judge-problem-link:hover { background: #f5f5f5; text-decoration: none; }
+.judge-problem-link:hover strong { text-decoration: none; }
 .judge-level { width: max-content; border-radius: 5px; padding: 4px 7px; background: #edf2ef; color: #2c513d; font-weight: 600; white-space: nowrap; }
 .judge-problem-label { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .judge-problem-label small, .judge-unsolved { color: #606660; font-size: 12px; }

@@ -20,7 +20,7 @@ export function CourseList({ subjectId: fixed }: { subjectId?: string }) {
   const resource = useCtfResource(load, revision)
   return <><div className="education-list-heading"><h2>교육 과정</h2></div>
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
-    {resource.data && (resource.data.length ? <CourseLinks courses={resource.data} /> : <EducationEmptyState title="등록된 과정이 없습니다." />)}
+    {resource.data && (resource.data.length ? <CourseLinks courses={resource.data} /> : <EducationEmptyState title="등록된 과정이 없습니다." image="/admin-icons/posts.png" />)}
   </>
 }
 export function CourseLinks({ courses }: { courses: EducationCourse[] }) {

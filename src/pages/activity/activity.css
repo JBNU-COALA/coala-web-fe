@@ -947,6 +947,7 @@ a.study-person-name:hover {
 .coala-app .study-editor .attendance-choice input:checked + span { background: #eee; border-color: #aaa; color: #222; box-shadow: none; font-weight: 600; }
 .coala-app .study-editor .study-attendance-list li.is-removable { grid-template-columns: 32px minmax(0,1fr) 228px 28px; min-height: 52px; padding: 10px 0; align-items: center; }
 .coala-app .study-editor .participant-remove { width: 28px; height: 32px; min-height: 32px; font-size: 18px; }
+.study-view-transition { animation: attendance-enter 240ms ease-out both; }
 .study-results-transition, .participant-results, .study-editor-attendance, .study-editor .study-attendance-list li { animation: attendance-enter 180ms ease-out both; }
 @keyframes attendance-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 700px) {
@@ -956,7 +957,7 @@ a.study-person-name:hover {
   .coala-app .study-editor .attendance-choice span { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .study-results-transition, .participant-results, .study-editor-attendance, .study-editor .study-attendance-list li { animation: none; }
+  .study-view-transition, .study-results-transition, .participant-results, .study-editor-attendance, .study-editor .study-attendance-list li { animation: none; }
 }
 
 .coala-app .study-editor .study-editor-fields { gap: 24px 16px; }

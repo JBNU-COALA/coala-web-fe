@@ -32,6 +32,7 @@
 .education-subject:hover .education-subject-footer svg { transform: translateX(3px); }
 .education-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 260px; padding: 56px 20px; text-align: center; color: #737373; }
 .education-empty-symbol { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 20px; border-radius: 8px; color: #8c8c8c; background: #f5f5f5; }
+.education-empty > img { margin-bottom: 16px; }
 .education-empty h3 { margin: 0; color: #525252; font-size: 15px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .education-empty p { max-width: 360px; margin: 8px 0 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .education-empty-action { margin-top: 22px; }
