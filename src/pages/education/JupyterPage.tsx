@@ -5,9 +5,9 @@ import { featureError } from '@/api/featureError'
 import { notebookHref, notifyNotebookChanged, useNotebookSession, type NotebookSession } from '@/api/notebook'
 import { useAuth } from '@/auth/AuthContext'
 import { useApiResource } from '@/hooks/useApiResource'
-import { Icon } from '@/components/ui/Icon'
 import { NotebookStopControl } from '@/components/widgets/NotebookStopControl'
 import { NotebookGpuPanel } from './NotebookGpuPanel'
+import './jupyter-workspace.css'
 
 type JupyterStatus = { available: boolean }
 async function getJupyterStatus(signal: AbortSignal) {
@@ -68,9 +68,11 @@ export function JupyterPage() {
   else if (status.error) description = status.error
   else if (!available) description = 'Jupyter 서버 연결이 완료되면 실행할 수 있습니다.'
 
-  return <><section className="education-empty" aria-labelledby="jupyter-workspace-heading">
-    <span className="education-empty-symbol"><Icon name="file" size={24} /></span>
+  return <><section className={`education-empty jupyter-workspace${connecting ? ' is-connecting' : ''}`} aria-labelledby="jupyter-workspace-heading">
+    <div className="jupyter-brand"><img src="/coala-jupyter.png" alt="" /><span>COALA <span>×</span> Jupyter</span></div>
+    <span className="jupyter-eyebrow">나만의 코딩 워크스페이스</span>
     <h2 id="jupyter-workspace-heading">내 실습 노트북</h2>
+    <p className="jupyter-intro">아이디어를 코드로, 코드에서 새로운 발견으로.</p>
     <p id="jupyter-workspace-status" role={status.error ? 'alert' : 'status'}>{description}</p>
     {new URLSearchParams(location.search).get('session') === 'expired' && !href
       && <p>이전 노트북이 종료됐습니다. 실행 버튼을 눌러 다시 열 수 있습니다.</p>}
@@ -92,5 +94,6 @@ export function JupyterPage() {
       }} />}
     </div>
     {launchError && <p className="education-message" role="alert">{launchError}</p>}
+    <div className="jupyter-features"><span><strong>01</strong>브라우저에서 바로 실습</span><span><strong>02</strong>내 계정의 개인 공간</span><span><strong>03</strong>JupyterLab 작업 환경</span></div>
   </section>{isLoggedIn && user?.verified && <NotebookGpuPanel key={user.id} href={href} />}</>
 }

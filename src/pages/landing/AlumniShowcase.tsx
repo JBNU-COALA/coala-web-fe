@@ -10,6 +10,8 @@ const organizations = [
   { name: 'ENERZAi', image: 'enerzai.png' },
   { name: '큐픽스', image: 'cupix.svg' },
   { name: 'HD현대', image: 'hd-hyundai.png' },
+  { name: 'LT 메탈', image: 'lt-metal.svg' },
+  { name: '산은 캐피탈', image: 'kdb-capital.gif' },
 ]
 
 export function AlumniShowcase() {

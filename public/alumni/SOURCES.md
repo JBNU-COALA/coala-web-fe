@@ -14,3 +14,6 @@ Affiliations supplied by the user. Logos identify organizations, not sponsorship
 - Cupix: https://cdn.prod.website-files.com/60a1d24dc3ad906020ec0b79/69f1b98b21a2a6f79a40fbde_logo.svg (official cupix.com header)
 
 Retrieved 2026-11-24. Some assets use press/aviation sources where direct homepage retrieval was unavailable.
+
+- LT Metal: https://ltmetal.co.kr/wp-content/uploads/2026/09/logo-kr.svg
+- KDB Capital: https://www.kdbc.co.kr/images/footer-logo.gif

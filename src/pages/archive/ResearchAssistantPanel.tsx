@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import '@uiw/react-markdown-preview/markdown.css'
@@ -47,7 +48,8 @@ function ResearchSession({ userId }: { userId: number }) {
         </div>
       </div>
     </form>
-    {(run || active || submitting) && <div className="research-progress">
+    {(run || active || submitting) && <div className={`research-progress${active || submitting ? ' is-working' : ''}`}>
+      {(active || submitting) && <div className="research-search-motion" aria-hidden="true"><Icon name="search" size={18} /><span /><span /><span /></div>}
       <ol aria-label="연구 진행 단계">{['대기', '자료 검색', '출처 확인', '완료'].map((label, index) =>
         <li key={label} className={index === phase && (active || run?.status === 'succeeded') ? 'is-current' : index < phase ? 'is-done' : ''}
           aria-current={index === phase && (active || run?.status === 'succeeded') ? 'step' : undefined}>
@@ -84,11 +86,39 @@ function ResearchSession({ userId }: { userId: number }) {
 export function ResearchAssistantPanel() {
   const { user, isLoggedIn } = useAuth()
   const location = useLocation()
-  return <section className="research-assistant" aria-labelledby="research-assistant-heading">
+  const [open, setOpen] = useState(false)
+  const [started, setStarted] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    if (open) {
+      delete node.dataset.closing
+      if (!node.open) node.showModal()
+      const previous = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      return () => { document.body.style.overflow = previous }
+    }
+    if (node.open) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { node.close(); return }
+      node.dataset.closing = 'true'
+      const timer = window.setTimeout(() => { node.close(); delete node.dataset.closing }, 180)
+      return () => window.clearTimeout(timer)
+    }
+  }, [open])
+  return <>
+    <button type="button" className="research-agent-trigger" aria-haspopup="dialog" onClick={() => { setStarted(true); setOpen(true) }}><Icon name="search" size={16} />에이전트</button>
+    <dialog ref={dialog} className="research-agent-dialog" aria-labelledby="research-assistant-heading"
+      onCancel={event => { event.preventDefault(); setOpen(false) }}
+      onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setOpen(false) } }}>
+    <section className="research-assistant">
     <header className="research-header"><span className="research-symbol"><Icon name="search" size={21} /></span>
-      <div><h2 id="research-assistant-heading">연구 도우미</h2><p>궁금한 주제를 질문하고 관련 연구와 출처를 살펴보세요.</p></div>
+      <div><h2 id="research-assistant-heading">연구 에이전트</h2><p>궁금한 주제를 질문하고 관련 연구와 출처를 살펴보세요.</p></div>
+      <button type="button" className="research-dialog-close" aria-label="연구 에이전트 닫기" onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
     </header>
-    {isLoggedIn && user ? <ResearchSession key={user.id} userId={user.id} />
-      : <p className="research-login"><Link to="/login" state={{ from: location }}>로그인</Link>하면 연구 도우미를 이용할 수 있습니다.</p>}
-  </section>
+    {started && (isLoggedIn && user ? <ResearchSession key={user.id} userId={user.id} />
+      : <p className="research-login"><Link to="/login" state={{ from: location }}>로그인</Link>하면 연구 도우미를 이용할 수 있습니다.</p>
+    )}
+    </section></dialog>
+  </>
 }

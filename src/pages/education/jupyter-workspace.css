@@ -1,0 +1,17 @@
+.education-empty.jupyter-workspace { position: relative; min-height: 420px; margin: 24px auto; padding: 44px 28px 28px; border: 1px solid #e8e8e8; border-radius: 20px; background: radial-gradient(ellipse at 50% 0, #f3f3f3, #fff 65%); color: #666; overflow: hidden; }
+.jupyter-brand { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 30px; color: #333; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+.jupyter-brand img { width: 120px; height: 120px; object-fit: contain; }
+.jupyter-brand > span > span { margin-inline: 7px; color: #aaa; font-weight: 400; }
+.jupyter-eyebrow { font-size: 11px; letter-spacing: .08em; color: #888; }
+.jupyter-workspace h2 { margin: 10px 0 0; color: #262626; font-size: 28px; letter-spacing: -.045em; }
+.education-empty.jupyter-workspace .jupyter-intro { max-width: none; margin-top: 12px; color: #555; font-size: 14px; }
+.education-empty.jupyter-workspace #jupyter-workspace-status { max-width: 420px; font-size: 12px; color: #888; }
+.jupyter-workspace .jupyter-page-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.jupyter-workspace .education-button { min-height: 40px; padding-inline: 20px; border-radius: 10px; }
+.jupyter-features { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 660px; gap: 16px; margin-top: 40px; padding-top: 22px; border-top: 1px solid #e8e8e8; }
+.jupyter-features > span { display: flex; align-items: center; justify-content: center; gap: 8px; color: #777; font-size: 11px; }
+.jupyter-features strong { color: #aaa; font-size: 10px; font-weight: 500; }
+.jupyter-workspace.is-connecting .jupyter-brand img { animation: jupyter-breathe 1.6s ease-in-out infinite; }
+@keyframes jupyter-breathe { 50% { opacity: .5; transform: translateY(-4px); } }
+@media (max-width: 600px) { .education-empty.jupyter-workspace { margin-top: 12px; padding: 30px 18px 24px; } .jupyter-workspace h2 { font-size: 24px; } .jupyter-features { grid-template-columns: 1fr; gap: 14px; margin-top: 30px; } }
+@media (prefers-reduced-motion: reduce) { .jupyter-workspace.is-connecting .jupyter-brand img { animation: none; } }

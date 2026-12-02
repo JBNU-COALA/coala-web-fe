@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { judgeApi } from '@/api/judge'
@@ -43,6 +43,7 @@ function searchParams() {
 }
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn()
   vi.mocked(useAuth).mockReturnValue({ isLoggedIn: true } as ReturnType<typeof useAuth>)
   vi.mocked(judgeApi.problems).mockReset().mockResolvedValue(catalog)
 })
@@ -54,10 +55,10 @@ describe('problem catalog filters', () => {
     await screen.findByRole('link', { name: '이동 구간' })
     expect(screen.queryByRole('link', { name: '구간의 합' })).toBeNull()
     expect((screen.getByRole('searchbox', { name: '문제 검색' }) as HTMLInputElement).value).toBe('이동')
-    expect((screen.getByRole('combobox', { name: '등급' }) as HTMLSelectElement).value).toBe('BASIC')
-    expect((screen.getByRole('combobox', { name: '레벨' }) as HTMLSelectElement).value).toBe('1')
-    expect((screen.getByRole('combobox', { name: '알고리즘' }) as HTMLSelectElement).value).toBe('prefix')
-    expect((screen.getByRole('combobox', { name: '자료구조' }) as HTMLSelectElement).value).toBe('array')
+    expect(screen.getByRole('button', { name: '등급: Basic' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '레벨: 1' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '알고리즘: 누적합' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '자료구조: 배열' })).toBeTruthy()
     fireEvent.change(screen.getByRole('searchbox', { name: '문제 검색' }), { target: { value: '구간' } })
     expect(screen.getByRole('link', { name: '구간의 합' })).toBeTruthy()
     expect(searchParams().get('q')).toBe('구간')
@@ -87,13 +88,15 @@ describe('problem catalog filters', () => {
   it('clears topic-specific concepts and search while retaining difficulty when switching topics', async () => {
     open('?track=arrays&tier=BASIC&stage=1&algorithm=prefix&structure=array&q=이동')
     await screen.findByRole('link', { name: '이동 구간' })
-    fireEvent.change(screen.getByRole('combobox', { name: '학습 주제' }), { target: { value: 'graphs' } })
+    fireEvent.click(screen.getByRole('button', { name: /^학습 주제:/ }))
+    fireEvent.click(screen.getByRole('option', { name: catalog.tracks![1].title }))
     expect(Object.fromEntries(searchParams())).toEqual({ track: 'graphs', tier: 'BASIC', stage: '1' })
     expect(screen.getByRole('link', { name: '정점 걷기' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: '먼 길 찾기' })).toBeNull()
     expect(screen.queryByRole('option', { name: '누적합' })).toBeNull()
-    expect(within(screen.getByRole('combobox', { name: '자료구조' })).queryByRole('option', { name: '배열' })).toBeNull()
-    expect((screen.getByRole('combobox', { name: '자료구조' }) as HTMLSelectElement).options).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: '자료구조: 전체 자료구조' }))
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    expect(screen.getByRole('option', { name: '큐' })).toBeTruthy()
   })
 
   it('offers a way back to all problems after an empty search and preserves topic progress', async () => {

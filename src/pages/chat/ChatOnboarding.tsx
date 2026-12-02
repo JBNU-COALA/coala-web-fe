@@ -79,7 +79,7 @@ export function ChatOnboarding({ open, onClose }: ChatOnboardingProps) {
         if (Math.abs(dx) > SWIPE_THRESHOLD) go(index + (dx < 0 ? 1 : -1))
         touchStart.current = null
       }}>
-      <button type="button" className="chat-onboard-skip" onClick={finish}>건너뛰기</button>
+      <button type="button" className="chat-onboard-skip" onClick={finish}>Skip</button>
       <div key={index} className={`chat-onboard-stage is-${direction}`}>
         {step.scene}
         <div className="chat-onboard-copy">

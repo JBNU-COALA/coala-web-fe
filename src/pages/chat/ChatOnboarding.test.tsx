@@ -47,7 +47,7 @@ describe('ChatOnboarding', () => {
     expect(screen.getByText('2 / 5')).toBeTruthy()
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowLeft' })
     expect(screen.getByText('1 / 5')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(closed).toBe(1)
   })
 })

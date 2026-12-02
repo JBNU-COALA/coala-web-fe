@@ -117,9 +117,8 @@ export function ArchivePage() {
   const startCreateForDate = (date: string) => navigate(routes.archive.new('labs') + '?date=' + date)
   return (
     <PageFrame title={activeTab.label} tone="archive" className="coala-content--archive" bodyClassName={`archive-content archive-content--${activeCategory}`}>
-      {activeCategory === 'labs' && <ResearchAssistantPanel />}
       <ListingControls search={<SearchField className="archive-search" value={query} onChange={setQuery}
-            placeholder={activeCategory === 'labs' ? '논문, 세미나, 연구실 검색' : '스킬, 에이전트, 저장소 검색'} />} actions={<><button type="button" className="write-post-button" onClick={startCreate}>
+            placeholder={activeCategory === 'labs' ? '논문, 세미나, 연구실 검색' : '스킬, 에이전트, 저장소 검색'} />} actions={<>{activeCategory === 'labs' && <ResearchAssistantPanel />}<button type="button" className="write-post-button" onClick={startCreate}>
             <Icon name="pencil-color" size={16} />{actionLabel}
           </button></>} label="자료 분류 및 검색">
 

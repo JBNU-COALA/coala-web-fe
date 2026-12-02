@@ -12,6 +12,8 @@ vi.mock('@/api/research', async importOriginal => ({
 }))
 
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
   sessionStorage.clear()
   auth.isLoggedIn = true
   auth.user = { id: 1 }
@@ -19,7 +21,23 @@ beforeEach(() => {
   vi.mocked(researchApi.get).mockReset()
   vi.mocked(researchApi.events).mockReset().mockResolvedValue({ events: [], nextAfter: 0 })
 })
-const renderPanel = () => render(<MemoryRouter initialEntries={['/archive/labs']}><ResearchAssistantPanel /></MemoryRouter>)
+const renderPanel = () => {
+  const view = render(<MemoryRouter initialEntries={['/archive/labs']}><ResearchAssistantPanel /></MemoryRouter>)
+  fireEvent.click(screen.getByRole('button', { name: '에이전트' }))
+  return view
+}
+
+it('opens from the toolbar and preserves the question after closing the modal', async () => {
+  render(<MemoryRouter><ResearchAssistantPanel /></MemoryRouter>)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(researchApi.get).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: '에이전트' }))
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '보관할 질문' } })
+  fireEvent.click(screen.getByRole('button', { name: '연구 에이전트 닫기' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  fireEvent.click(screen.getByRole('button', { name: '에이전트' }))
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('보관할 질문')
+})
 
 it('keeps the archive usable and offers login without making anonymous requests', () => {
   auth.isLoggedIn = false

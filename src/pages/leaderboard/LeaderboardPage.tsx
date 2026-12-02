@@ -51,7 +51,6 @@ function MemberCard({
         </div>
       </header>
 
-      <p className="activity-member-focus">{member.focus}</p>
       <div className="activity-profile-meta">
         <span>{member.role}</span>
         <span>{member.grade}</span>
@@ -62,7 +61,6 @@ function MemberCard({
       </div>
 
       <footer className="activity-directory-card-footer">
-        <span><Icon name="link" size={14} /> @{member.githubHandle}</span>
         <span><Icon name="network" size={14} /> 프로젝트 {member.sharedRepos.length}</span>
         <span><Icon name="chart" size={14} /> 수상 {member.awards.length}</span>
         <Icon name="chevron-right" size={15} />
