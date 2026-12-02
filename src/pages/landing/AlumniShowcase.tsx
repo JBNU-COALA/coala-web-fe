@@ -14,6 +14,7 @@ const organizations = [
   { name: '산은 캐피탈', image: 'kdb-capital-color.gif' },
   { name: 'DB저축은행', image: 'db-savings-bank.png' },
   { name: 'SK쉴더스', image: 'sk-shieldus.png' },
+  { name: 'KT', image: 'kt.svg' },
 ]
 
 export function AlumniShowcase() {

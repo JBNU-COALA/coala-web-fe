@@ -19,3 +19,4 @@ Retrieved 2026-11-24. Some assets use press/aviation sources where direct homepa
 - KDB Capital: https://www.kdbc.co.kr/images/h1-ci-kdb.gif (official color logo; replaced footer variant)
 - DB Savings Bank: https://www.idbsb.com/assets/images/ux/fig_header_logo.png (official website header, original colors)
 - SK shieldus: https://opening-attachments.greetinghr.com/2024-03-05/7913860e-e094-478d-ada0-fc0044a2a388/sk_shieldus_comm_rgb_kr.png (official recruitment site https://www.skshieldusapply.com/, original colors)
+- KT: https://corp.kt.com/images/kt/design/img_ci.svg (official CI; original logo paths and colors extracted from the presentation panel)
