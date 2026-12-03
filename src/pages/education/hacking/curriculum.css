@@ -47,6 +47,7 @@
 .ctf-roadmap-content .ctf-curriculum-challenges li { align-items: center; padding: 5px 0; font-size: 12px; }
 .ctf-roadmap-homework p { margin: 0; color: #525252; font-size: 12px; line-height: 1.7; }
 .ctf-security-programs { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e5e5; }
+.ctf-security-programs + .ctf-section-title { margin-top: 36px; }
 .ctf-security-programs header h2 { margin: 0; font-size: 18px; }
 .ctf-security-programs header p { margin: 6px 0 16px; color: #777; font-size: 12px; }
 .ctf-program-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
