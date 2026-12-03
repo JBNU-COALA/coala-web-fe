@@ -43,6 +43,7 @@ export type IconName =
   | 'heart'
   | 'help-circle'
   | 'image'
+  | 'image-color'
   | 'layout'
   | 'link'
   | 'list'
@@ -67,6 +68,8 @@ type IconProps = {
 
 const iconShape = (name: IconName) => {
   switch (name) {
+    case 'image-color':
+      return <g stroke="none"><rect x="2" y="3" width="20" height="18" rx="4" fill="#dce9fb" /><circle cx="8" cy="8" r="2" fill="#efbd5c" /><path d="m3 17 5-5 4 4 4-7 5 8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="#638bce" /><path d="m12 16 4-7 5 8v1a2 2 0 0 1-2 2h-3Z" fill="#91b4df" /></g>
     case 'copy-color':
       return <g stroke="none"><rect x="3" y="3" width="13" height="16" rx="2" fill="#b4c7ed" /><rect x="8" y="7" width="13" height="16" rx="2" fill="#5f85cc" /><path d="M11 12h7M11 16h7M11 19h4" stroke="#fff" strokeWidth="1.5" /></g>
     case 'link-color':

@@ -55,7 +55,7 @@ export function ChatImagePicker({ files, onChange, onBusy, onError, disabled = f
     <input ref={input} hidden aria-label={label} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={max > 1} disabled={disabled || uploading || files.length >= max} onChange={e => { void upload(Array.from(e.target.files || [])); e.target.value = '' }} />
     {!!files.length && <ul className="chat-image-previews">{files.map(file => <li key={file.attachmentId}><PrivateChatImage file={file} /><button type="button" disabled={disabled || uploading} aria-label={`${file.originalName} 첨부 취소`} onClick={() => onChange(files.filter(f => f.attachmentId !== file.attachmentId))}><Icon name="close" size={12} /></button></li>)}</ul>}
     <button type="button" className="chat-image-add" aria-label={uploading ? '이미지 업로드 중' : `${label} 버튼`} title={uploading ? '이미지 업로드 중' : label} disabled={disabled || uploading || files.length >= max} onClick={() => input.current?.click()}>
-      {uploading ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name={max === 1 ? 'plus' : 'image'} size={22} />}
+      {uploading ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name={max === 1 ? 'plus' : 'image-color'} size={18} />}
       {max === 1 && <span>{uploading ? '업로드 중…' : '이미지 추가'}</span>}
     </button>
   </div>

@@ -265,3 +265,5 @@
 .chat-image-previews .chat-private-image { height:64px; }
 .coala-app .chat-page .chat-image-previews button { position:absolute; right:2px; top:2px; display:grid; place-items:center; width:24px; height:24px; min-height:24px; padding:0; border:0; border-radius:50%; background:#ffffffed; color:#454b53; }
 .chat-image-picker--group .chat-image-previews { margin:0; }
+
+.coala-app .chat-compose .chat-send, .coala-app .chat-compose .chat-image-add { width:32px; height:32px; min-width:32px; min-height:32px; padding:0; border-radius:9px; }

@@ -193,7 +193,17 @@ function Conversation({ room }: { room: ChatRoom }) {
       const status = axios.isAxiosError(failure) ? failure.response?.status : undefined
       if (status && [400, 403, 404, 409, 422, 429].includes(status)) {
         setPending(null)
-        setError(status === 409 ? '같은 요청 ID의 메시지가 이미 존재합니다. 대화를 새로고침해 확인해 주세요.' : '전송이 거절되었습니다. 내용과 참여 권한을 확인하거나 잠시 후 다시 시도해 주세요.')
+        const data = axios.isAxiosError(failure) ? failure.response?.data : undefined
+        const reasons: Record<number, string> = {
+          400: '메시지 또는 첨부 이미지가 유효하지 않습니다. 이미지를 다시 첨부해 주세요.',
+          403: '메시지 전송 권한이 없습니다. 채팅방 참여 상태를 확인해 주세요.',
+          404: '채팅방 또는 첨부 이미지를 찾을 수 없습니다.',
+          409: '같은 요청 ID의 메시지가 이미 존재합니다. 대화를 새로고침해 확인해 주세요.',
+          422: '메시지 내용을 확인해 주세요.',
+          429: '메시지를 너무 빠르게 보냈습니다. 잠시 후 다시 시도해 주세요.',
+        }
+        const message = typeof data?.message === 'string' && data.message.trim() ? data.message : reasons[status]
+        setError(`${message} (HTTP ${status}${typeof data?.errorCode === 'string' ? ` · ${data.errorCode}` : ''})`)
       } else setError('전송을 확인하지 못했습니다. 재시도하면 같은 메시지로 확인합니다.')
     }
     finally { setBusy(false) }
@@ -240,7 +250,7 @@ function Conversation({ room }: { room: ChatRoom }) {
       <span className="chat-typing-dots" aria-hidden="true"><span /><span /><span /></span>
       <span>{typingLabel}</span>
     </div>}
-    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onBlur={() => store.stopTyping(room.id)} onChange={e => { setDraft(e.target.value); store.setTyping(room.id, Boolean(e.target.value.trim())) }} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div className="chat-compose-actions"><ChatImagePicker files={files} onChange={setFiles} onBusy={setUploading} onError={setError} disabled={busy || Boolean(pending)} /><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || uploading || (!pending && !draft.trim() && !files.length)}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
+    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onBlur={() => store.stopTyping(room.id)} onChange={e => { setDraft(e.target.value); store.setTyping(room.id, Boolean(e.target.value.trim())) }} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div className="chat-compose-actions"><ChatImagePicker files={files} onChange={setFiles} onBusy={setUploading} onError={setError} disabled={busy || Boolean(pending)} /><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || uploading || (!pending && !draft.trim() && !files.length)}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={18} />}</button></div></form>
     {invite && <MemberPicker room={room} onClose={() => setInvite(false)} onDone={() => { setInvite(false); void store.refresh() }} />}
   </section>
 }

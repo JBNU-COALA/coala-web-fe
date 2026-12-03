@@ -233,3 +233,12 @@ it('rejects unsupported image types without uploading them', () => {
   expect(screen.getByRole('alert').textContent).toContain('PNG, JPEG')
   expect(chatApi.uploadImage).not.toHaveBeenCalled()
 })
+
+it('shows the server rejection reason and preserves the message draft', async () => {
+  vi.mocked(chatApi.send).mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { message: '유효하지 않은 첨부파일입니다.', errorCode: 'INVALID_ATTACHMENT' } } })
+  render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('메시지'), { target: { value: '사진 확인' } })
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  expect(await screen.findByText('유효하지 않은 첨부파일입니다. (HTTP 400 · INVALID_ATTACHMENT)')).toBeTruthy()
+  expect((screen.getByLabelText('메시지') as HTMLTextAreaElement).value).toBe('사진 확인')
+})
