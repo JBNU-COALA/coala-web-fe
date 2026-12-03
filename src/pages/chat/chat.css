@@ -243,7 +243,7 @@
 .chat-private-image-placeholder { display:inline-grid; place-items:center; min-height:64px; max-width:220px; padding:8px; background:#eef1f4; color:#697280; font-size:11px; border-radius:8px; }
 .chat-private-image-placeholder.is-avatar { min-height:0; padding:2px; width:100%; height:100%; font-size:8px; text-align:center; }
 .chat-compose > .chat-image-picker { display:block; margin:0 0 6px; }
-.chat-image-picker input[type=file] { display:block; max-width:100%; margin:5px 0; font-size:12px; }
+.chat-image-picker input[type=file][hidden] { display:none; }
 .chat-image-select { font-size:12px; color:#586272; }
 .chat-image-previews { display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:8px 0; list-style:none; }
 .chat-image-previews li { display:flex; flex-direction:column; gap:4px; width:72px; }
@@ -251,3 +251,17 @@
 .chat-image-previews button { font-size:11px; padding:3px 6px; }
 .chat-group-image-settings { padding-top:10px; border-top:1px solid #e4e8ed; margin-top:8px; }
 @media(max-width:600px) { .chat-private-image { max-width:210px; } }
+
+.coala-app .chat-compose > .chat-compose-actions { position:relative; align-items:flex-end; justify-content:space-between; }
+.chat-compose-actions > .chat-image-picker { min-width:0; flex:1; }
+.coala-app .chat-page .chat-image-add { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; min-height:40px; padding:0; border:0; border-radius:10px; background:transparent; color:#747b86; cursor:pointer; transition:background 150ms,color 150ms; }
+.coala-app .chat-page .chat-image-add:hover:not(:disabled) { background:#f0f2f5; color:#303944; }
+.coala-app .chat-page .chat-image-add:focus-visible { outline:2px solid #737373; outline-offset:2px; }
+.coala-app .chat-page .chat-image-add:disabled { opacity:.4; cursor:not-allowed; }
+.coala-app .chat-page .chat-image-picker--group { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0 12px; }
+.coala-app .chat-page .chat-image-picker--group .chat-image-add { flex-direction:column; gap:6px; width:88px; height:88px; border:1px dashed #ccc; border-radius:10px; background:#fafafa; font-size:11px; }
+.chat-image-previews { margin:0 0 8px; }
+.chat-image-previews li { position:relative; width:72px; height:64px; }
+.chat-image-previews .chat-private-image { height:64px; }
+.coala-app .chat-page .chat-image-previews button { position:absolute; right:2px; top:2px; display:grid; place-items:center; width:24px; height:24px; min-height:24px; padding:0; border:0; border-radius:50%; background:#ffffffed; color:#454b53; }
+.chat-image-picker--group .chat-image-previews { margin:0; }
