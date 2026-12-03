@@ -77,7 +77,7 @@ export function JudgeProblems() {
     setParams(updated, { replace: true })
   }
   return <section ref={revealRef} className="judge-catalog" aria-label="알고리즘 문제 목록">
-    <div className="judge-banner"><img src="/coala-algorithms-wide.webp" alt="코알라 알고리즘" /></div>
+    <div className="judge-banner"><picture><source media="(max-width: 640px)" srcSet="/coala-algorithms.webp" /><img src="/coala-algorithms-wide.webp" alt="코알라 알고리즘" width={1774} height={507} /></picture></div>
     <header className="judge-catalog-heading">
       <h2>문제 목록</h2>
       {resource.data && <span>전체 {catalog.problems.length.toLocaleString('ko-KR')}문제</span>}

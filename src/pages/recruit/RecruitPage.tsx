@@ -106,7 +106,7 @@ function RecruitList({
           <strong>{emptyText}</strong>
           {emptyDescription ? <p>{emptyDescription}</p> : null}
           {emptyActionLabel && onEmptyAction ? (
-            <button type="button" onClick={onEmptyAction}>{emptyActionLabel}</button>
+            <button type="button" onClick={onEmptyAction}>{emptyActionLabel === '공고 등록' && <Icon name="pencil-color" size={16} />}{emptyActionLabel}</button>
           ) : null}
         </li>
       ) : null}

@@ -255,3 +255,7 @@
 .coala-app .coala-content--recruit.recruit-detail-page .recruit-edit-page .recruit-detail-back { order: 0; }
 .coala-app .coala-content--recruit .recruit-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid #eceef0; }
 .coala-app .coala-content--recruit .recruit-edit-actions > button { height: 34px; min-height: 34px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+/* 등록 버튼의 연필 아이콘을 글자 왼쪽에 나란히 둔다. */
+.coala-app .recruit-qa-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.coala-app .recruit-qa-submit svg { flex-shrink: 0; }

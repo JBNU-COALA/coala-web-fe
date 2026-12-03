@@ -499,6 +499,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
               className="write-post-button"
               disabled={submittingReplyId !== null || !replyValue.trim()}
             >
+              <Icon name="pencil-color" size={16} />
               답글 등록
             </button>
             <button type="button" className="ghost-button" onClick={() => setActiveReplyId(null)}>취소</button>
@@ -634,6 +635,7 @@ function PostDetailSession({ postId, onBack, onEdit }: PostDetailPageProps) {
                   className="write-post-button"
                   disabled={isSubmittingComment || !newComment.trim()}
                 >
+                  <Icon name="pencil-color" size={16} />
                   등록
                 </button>
               </form>

@@ -133,7 +133,7 @@
 .coala-app .recruit-card-empty .recruit-empty-icon { background: #f5f5f5; color: #737373; }
 .coala-app .recruit-card-empty strong { color: #262626; font-weight: 600; }
 .coala-app .recruit-card-empty p { color: #8a8a8a; font-weight: 400; }
-.coala-app .recruit-card-empty button { background: #171717; color: #fff; border: 1px solid #171717; min-height: 34px; padding: 7px 14px; border-radius: 6px; font-weight: 500; }
+.coala-app .recruit-card-empty button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #171717; color: #fff; border: 1px solid #171717; min-height: 34px; padding: 7px 14px; border-radius: 6px; font-weight: 500; }
 .coala-app .recruit-card-empty button:hover { background: #333; color: #fff; border-color: #333; }
 @media (max-width: 680px) {
   .coala-app .post-detail .post-body { padding-left: 0; }

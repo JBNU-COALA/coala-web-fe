@@ -135,7 +135,7 @@ function AuthenticatedInquiries({ kind }: { kind: InquiryKind }) {
         <div className="service-inquiries-form-actions">
         <button type="button" onClick={() => setWriting(false)}>취소</button>
         <button type="submit" className="service-inquiries-primary" disabled={saving || loading || !draft.title.trim() || !draft.content.trim()}>
-          {saving ? '등록 중...' : '문의 등록'}
+          <Icon name="pencil-color" size={16} />{saving ? '등록 중...' : '문의 등록'}
         </button>
         </div>
       </fieldset>

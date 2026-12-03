@@ -92,9 +92,9 @@
 .judge-view-heading { display: flex; align-items: center; min-height: 32px; margin-bottom: 12px; }
 .judge-view-heading h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
 .judge-banner { overflow: hidden; margin-bottom: 16px; border-radius: 10px; background: #8fdcbc; animation: judge-banner-in 320ms ease-out both; }
-/* 해킹 CTF 배너와 같은 칸 크기(원본 1672:941 비율, 최대 높이 320px). 그림은 칸을 꽉 채우도록 확대하고
-   제목과 코알라가 있는 가운데를 기준으로 맞춘다. 모바일은 원본(2:1)을 쓴다. */
-.judge-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1672 / 941; max-height: 320px; object-fit: cover; object-position: center 22%; }
+/* PC는 가로형 원본(1774:507)을 비율 그대로 보여 줘 잘리지 않게 하고, 모바일은 2:1 원본으로 바꾼다. */
+.judge-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1774 / 507; object-fit: contain; }
+@media (max-width: 640px) { .judge-banner { margin-bottom: 12px; border-radius: 8px; } .judge-banner img { aspect-ratio: 2 / 1; } }
 @keyframes judge-banner-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .judge-banner { animation: none; } }
 

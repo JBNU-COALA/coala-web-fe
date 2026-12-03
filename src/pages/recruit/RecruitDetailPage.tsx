@@ -235,7 +235,7 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
                 />
                 <div className="recruit-qa-form-footer">
                   <button type="submit" className="recruit-qa-submit" disabled={!comment.trim() || commenting}>
-                    {commenting ? '등록 중...' : '질문 등록'}
+                    <Icon name="pencil-color" size={16} />{commenting ? '등록 중...' : '질문 등록'}
                   </button>
                 </div>
               </form>
