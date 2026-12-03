@@ -235,3 +235,19 @@
 .coala-app .chat-page .chat-help:hover { background: #f1f2f4; color: #1f2328; }
 .coala-app .chat-page .chat-help:active { transform: scale(.9); }
 .coala-app .chat-page .chat-help:focus-visible { outline: 2px solid #737373; outline-offset: 1px; }
+
+.chat-avatar > img { width:100%; height:100%; object-fit:cover; }
+.chat-private-image { display:block; max-width:260px; overflow:hidden; border-radius:9px; }
+.chat-private-image img { display:block; max-width:100%; max-height:300px; width:auto; object-fit:contain; }
+.chat-message-images { display:grid; gap:6px; margin-top:4px; }
+.chat-private-image-placeholder { display:inline-grid; place-items:center; min-height:64px; max-width:220px; padding:8px; background:#eef1f4; color:#697280; font-size:11px; border-radius:8px; }
+.chat-private-image-placeholder.is-avatar { min-height:0; padding:2px; width:100%; height:100%; font-size:8px; text-align:center; }
+.chat-compose > .chat-image-picker { display:block; margin:0 0 6px; }
+.chat-image-picker input[type=file] { display:block; max-width:100%; margin:5px 0; font-size:12px; }
+.chat-image-select { font-size:12px; color:#586272; }
+.chat-image-previews { display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:8px 0; list-style:none; }
+.chat-image-previews li { display:flex; flex-direction:column; gap:4px; width:72px; }
+.chat-image-previews .chat-private-image img { width:72px; height:64px; object-fit:cover; }
+.chat-image-previews button { font-size:11px; padding:3px 6px; }
+.chat-group-image-settings { padding-top:10px; border-top:1px solid #e4e8ed; margin-top:8px; }
+@media(max-width:600px) { .chat-private-image { max-width:210px; } }

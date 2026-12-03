@@ -4,18 +4,19 @@ import { ChatListSkeleton, ChatMessagesSkeleton } from './ChatSkeleton'
 import { ChatOnboarding } from './ChatOnboarding'
 import { useChatOnboarding } from './useChatOnboarding'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { chatApi, roomTitle, type ChatRoom } from '@/api/chat'
+import { chatApi, roomTitle, type ChatRoom, type ChatImage } from '@/api/chat'
 import { usersApi, type ActivityMember } from '@/api/users'
 import { useAuth } from '@/auth/AuthContext'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { Icon } from '@/components/ui/Icon'
 import { useChat } from '@/chat/ChatContext'
+import { ChatImagePicker, GroupImageSettings, PrivateChatImage } from './ChatImages'
 import './chat.css'
 
 function RoomAvatar({ room, userId }: { room: ChatRoom; userId: number }) {
   const other = room.members.find(member => member.userId !== userId)
   return room.kind === 'GROUP'
-    ? <span className="chat-avatar chat-avatar--group"><Icon name="users-color" size={22} /></span>
+    ? <span className="chat-avatar chat-avatar--group">{room.image ? <PrivateChatImage key={room.image.attachmentId} file={room.image} avatar /> : <Icon name="users-color" size={22} />}</span>
     : <CharacterAvatar className="chat-avatar" name={other?.nickname || other?.name || '회원'} seed={other?.userId || room.id} size="sm" />
 }
 function RoomPresence({ room, onlineIds }: { room: ChatRoom; onlineIds: number[] }) {
@@ -43,6 +44,8 @@ function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () 
   const [selected, setSelected] = useState<number[]>([])
   const [group, setGroup] = useState(Boolean(room))
   const [name, setName] = useState('')
+  const [groupImages, setGroupImages] = useState<ChatImage[]>([])
+  const [uploading, setUploading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -56,10 +59,10 @@ function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () 
   const capacity = room ? 100 - room.members.length : group ? 99 : 1
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (busy || !selected.length || selected.length > capacity) return
+    if (busy || uploading || !selected.length || selected.length > capacity) return
     setBusy(true); setError('')
     try {
-      const result = room ? await chatApi.invite(room.id, selected) : group ? await chatApi.group(name.trim(), selected) : await chatApi.direct(selected[0])
+      const result = room ? await chatApi.invite(room.id, selected) : group ? await chatApi.group(name.trim(), selected, groupImages[0]?.attachmentId) : await chatApi.direct(selected[0])
       onDone(result)
     } catch { setError('요청을 완료하지 못했습니다. 참여 인원과 권한을 확인해 주세요.') }
     finally { setBusy(false) }
@@ -69,13 +72,14 @@ function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () 
       <header><h2 id="chat-picker-title">{room ? '멤버 초대' : '새 대화'}</h2><button type="button" onClick={onClose} aria-label="닫기"><Icon name="close" /></button></header>
       {!room && <div className="chat-tabs"><button type="button" aria-pressed={!group} onClick={() => { setGroup(false); setSelected([]) }}>개인 채팅</button><button type="button" aria-pressed={group} onClick={() => { setGroup(true); setSelected([]) }}>그룹 채팅</button></div>}
       {group && !room && <label>그룹 이름<input value={name} onChange={e => setName(e.target.value)} maxLength={100} required placeholder="예: 알고리즘 스터디" /></label>}
+      {group && !room && <ChatImagePicker files={groupImages} onChange={setGroupImages} onBusy={setUploading} onError={setError} disabled={busy} max={1} label="그룹 이미지 선택" />}
       <label>회원 검색<input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="이름으로 검색" /></label>
       <div key={group ? 'group' : 'direct'} className="chat-picker-list">
         {loading ? <ChatListSkeleton label="회원을 불러오는 중입니다." count={4} /> : members.filter(member => Number(member.id) !== user?.id && !room?.members.some(m => m.userId === Number(member.id)) && member.name.toLowerCase().includes(query.toLowerCase())).map(member => <label key={member.id}><input type="checkbox" checked={selected.includes(Number(member.id))} disabled={!selected.includes(Number(member.id)) && selected.length >= capacity} onChange={e => setSelected(ids => e.target.checked ? [...ids, Number(member.id)] : ids.filter(id => id !== Number(member.id)))} /><CharacterAvatar name={member.name} seed={member.id} src={member.customization?.profileImageUrl || undefined} size="sm" className="chat-picker-avatar" /><span>{member.name}<small>{member.lab}</small></span></label>)}
         {!loading && members.length === 0 && <p>표시할 회원이 없습니다.</p>}
       </div>
       {error && <p role="alert" className="chat-error">{error}</p>}
-      <button className="chat-primary" disabled={busy || !selected.length || (group && !room && !name.trim())}>{busy ? '처리 중…' : room ? '초대하기' : '대화 시작'}</button>
+      <button className="chat-primary" disabled={busy || uploading || !selected.length || (group && !room && !name.trim())}>{busy ? '처리 중…' : room ? '초대하기' : '대화 시작'}</button>
     </form>
   </dialog>
 }
@@ -89,7 +93,9 @@ function Conversation({ room }: { room: ChatRoom }) {
     : `${typists.map(member => member.nickname || member.name).join(', ')} 입력 중`
   useEffect(() => () => store.stopTyping(room.id), [store, room.id])
   const [draft, setDraft] = useState(() => store.composers.get(room.id)?.draft || '')
-  const [pending, setPending] = useState<{ id: string; content: string } | null>(() => store.composers.get(room.id)?.pending || null)
+  const [files, setFiles] = useState<ChatImage[]>(() => store.composers.get(room.id)?.files || [])
+  const [uploading, setUploading] = useState(false)
+  const [pending, setPending] = useState<{ id: string; content: string; attachmentIds?: number[] } | null>(() => store.composers.get(room.id)?.pending || null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [invite, setInvite] = useState(false)
@@ -139,7 +145,7 @@ function Conversation({ room }: { room: ChatRoom }) {
   useEffect(() => {
     if (initialSequence.current === undefined && messages[room.id]) initialSequence.current = items.at(-1)?.sequence ?? 0
   }, [items, messages, room.id])
-  useEffect(() => { store.composers.set(room.id, { draft, pending }) }, [store, room.id, draft, pending])
+  useEffect(() => { store.composers.set(room.id, { draft, pending, files }) }, [store, room.id, draft, pending, files])
   const lastReadMessage = [...items].reverse().find(message => message.senderId === user!.id && room.members.every(member => member.userId === user!.id || member.lastReadSequence >= message.sequence))
   useEffect(() => {
     if (!messages[room.id]) return
@@ -173,14 +179,15 @@ function Conversation({ room }: { room: ChatRoom }) {
   }, [lastSequence, room.id, room.lastReadSequence, store])
   const send = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (busy || (!pending && !draft.trim())) return
+    if (busy || uploading || (!pending && !draft.trim() && !files.length)) return
     store.stopTyping(room.id)
-    const request = pending || { id: crypto.randomUUID(), content: draft }
+    const request = pending || { id: crypto.randomUUID(), content: draft, attachmentIds: files.map(file => file.attachmentId) }
     composer.current?.focus({ preventScroll: true })
     setPending(request); setBusy(true); setError('')
     try {
-      await chatApi.send(room.id, request.id, request.content)
-      setPending(null); setDraft(''); pinned.current = true
+      await chatApi.send(room.id, request.id, request.content, request.attachmentIds || [])
+      store.composers.set(room.id, { draft: '', pending: null, files: [] })
+      setPending(null); setDraft(''); setFiles([]); pinned.current = true
       await store.refresh()
     } catch (failure) {
       const status = axios.isAxiosError(failure) ? failure.response?.status : undefined
@@ -202,7 +209,7 @@ function Conversation({ room }: { room: ChatRoom }) {
   }
   return <section className="chat-conversation" aria-label="대화">
     <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>{room.kind === 'GROUP' && <button aria-label="그룹 관리" aria-expanded={details} onClick={() => setDetails(!details)}><Icon name="settings" /></button>}</header>
-    {details && room.kind === 'GROUP' && <div className="chat-members"><div>{room.ownerId === user!.id && <button disabled={room.members.length >= 100} onClick={() => setInvite(true)}>멤버 초대</button>}<button onClick={() => setLeaving(true)}>그룹 나가기</button></div></div>}
+    {details && room.kind === 'GROUP' && <div className="chat-members"><div>{room.ownerId === user!.id && <button disabled={room.members.length >= 100} onClick={() => setInvite(true)}>멤버 초대</button>}<button onClick={() => setLeaving(true)}>그룹 나가기</button></div>{room.ownerId === user!.id && <GroupImageSettings room={room} />}</div>}
     {leaving && <div className="chat-leave" role="alert"><p>그룹을 나가면 대화를 더 이상 볼 수 없습니다. 나가시겠어요?</p><button disabled={busy} onClick={async () => { setBusy(true); try { await chatApi.leave(room.id); store.select(null); await store.refresh() } catch { setError('그룹을 나가지 못했습니다. 다시 시도해 주세요.') } finally { setBusy(false) } }}>나가기</button><button onClick={() => setLeaving(false)}>취소</button></div>}
     <div className="chat-messages" ref={viewport} onWheel={() => { scrollingToLatest.current = false }} onTouchStart={() => { scrollingToLatest.current = false }} onScroll={() => { const node = viewport.current; if (node) { const atBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 60; if (scrollingToLatest.current && !atBottom) return; scrollingToLatest.current = false; pinned.current = atBottom; setAwayFromBottom(!pinned.current); if (pinned.current) setNewMessageCount(0) } }}>
       {older[room.id] && <button className="chat-history" disabled={historyBusy} onClick={() => void loadOlder()}>{historyBusy ? '불러오는 중…' : '이전 메시지 보기'}</button>}
@@ -220,7 +227,7 @@ function Conversation({ room }: { room: ChatRoom }) {
             {!mine && <CharacterAvatar name={senderName} seed={message.senderId} size="sm" className="chat-sender-avatar" />}
             <div className="chat-message-content">
               {!mine && <small className="chat-sender-name">{senderName}</small>}
-              <div className="chat-message-line"><div className="chat-bubble">{message.content}</div><div className="chat-message-meta">{mine && (unread > 0 || message.sequence === lastReadMessage?.sequence) && <span aria-label={unread ? `${unread}명 안 읽음` : '모두 읽음'}>{unread || '읽음'}</span>}<time dateTime={message.sentAt}>{messageTime(message.sentAt)}</time></div></div>
+              <div className="chat-message-line"><div className="chat-bubble">{message.content && <span>{message.content}</span>}{!!message.attachments?.length && <div className="chat-message-images">{message.attachments.map(file => <PrivateChatImage key={file.attachmentId} file={file} onLoad={() => { if (pinned.current) scrollToLatest() }} />)}</div>}</div><div className="chat-message-meta">{mine && (unread > 0 || message.sequence === lastReadMessage?.sequence) && <span aria-label={unread ? `${unread}명 안 읽음` : '모두 읽음'}>{unread || '읽음'}</span>}<time dateTime={message.sentAt}>{messageTime(message.sentAt)}</time></div></div>
             </div>
           </li>
         </Fragment>
@@ -233,7 +240,7 @@ function Conversation({ room }: { room: ChatRoom }) {
       <span className="chat-typing-dots" aria-hidden="true"><span /><span /><span /></span>
       <span>{typingLabel}</span>
     </div>}
-    <form className="chat-compose" onSubmit={send}><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onBlur={() => store.stopTyping(room.id)} onChange={e => { setDraft(e.target.value); store.setTyping(room.id, Boolean(e.target.value.trim())) }} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || (!pending && !draft.trim())}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
+    <form className="chat-compose" onSubmit={send}><ChatImagePicker files={files} onChange={setFiles} onBusy={setUploading} onError={setError} disabled={busy || Boolean(pending)} /><label className="chat-sr-only" htmlFor="chat-message">메시지</label><textarea ref={composer} onFocus={() => scrollToLatest()} id="chat-message" value={pending ? pending.content : draft} readOnly={Boolean(pending)} onBlur={() => store.stopTyping(room.id)} onChange={e => { setDraft(e.target.value); store.setTyping(room.id, Boolean(e.target.value.trim())) }} maxLength={4000} placeholder="메시지를 입력하세요" rows={2} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} /><div><button className="chat-primary chat-send" aria-label={busy ? '전송 중' : pending ? '다시 전송' : '보내기'} title={pending ? '다시 전송' : '보내기'} disabled={busy || uploading || (!pending && !draft.trim() && !files.length)}>{busy ? <span className="chat-send-spinner" aria-hidden="true" /> : <Icon name="send" size={19} />}</button></div></form>
     {invite && <MemberPicker room={room} onClose={() => setInvite(false)} onDone={() => { setInvite(false); void store.refresh() }} />}
   </section>
 }
@@ -286,7 +293,7 @@ export function ChatPage() {
         <div key={`${filter}:${unreadOnly}`} className="chat-room-list">
           {loading ? <ChatListSkeleton label="채팅방을 불러오는 중입니다." /> : visibleRooms.map(item => <button className={`chat-room${item.id === active ? ' is-active' : ''}`} key={item.id} onClick={() => store.select(item.id)} aria-current={item.id === active ? 'true' : undefined}>
             <RoomAvatar room={item} userId={user!.id} />
-            <span className="chat-room-copy"><strong>{roomTitle(item, user!.id)}{item.kind === 'GROUP' && <em>{item.members.length}</em>}</strong><span>{item.lastMessage?.content || '대화를 시작해 보세요'}</span></span>
+            <span className="chat-room-copy"><strong>{roomTitle(item, user!.id)}{item.kind === 'GROUP' && <em>{item.members.length}</em>}</strong><span>{item.lastMessage?.content || (item.lastMessage?.attachments?.length ? '사진' : '대화를 시작해 보세요')}</span></span>
             <span className="chat-room-meta">{item.lastMessage && <time dateTime={item.lastMessage.sentAt}>{roomTime(item.lastMessage.sentAt)}</time>}{item.unreadCount > 0 && <span className="chat-unread" aria-label={`안 읽은 메시지 ${item.unreadCount}개`}>{item.unreadCount > 99 ? '99+' : item.unreadCount}</span>}</span>
           </button>)}
           {!loading && !visibleRooms.length && <div className="chat-empty"><Icon name="message-color" size={28} /><p>{rooms.length ? '검색 결과가 없습니다.' : '아직 대화가 없습니다.'}</p><small>{rooms.length ? '다른 이름이나 채팅 종류로 찾아보세요.' : '상단의 + 버튼으로 대화를 시작하세요.'}</small></div>}
