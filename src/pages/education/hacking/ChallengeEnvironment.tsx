@@ -47,7 +47,7 @@ export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace &
   // 실습환경이 필요 없는 문제는 안내 카드 없이 본문만 넓게 보여준다.
   if (!challenge.instance.required) return null
   return <aside className="ctf-environment" aria-labelledby="ctf-environment-title">
-    <div className="ctf-environment-heading"><h3 id="ctf-environment-title"><Icon name="server" size={18} />실습환경</h3><span className={`ctf-environment-badge${own ? ' is-running' : ''}`} role="status">{status}</span></div>
+    <div className="ctf-environment-heading"><h3 id="ctf-environment-title"><Icon name="server-color" size={18} />실습환경</h3><span className={`ctf-environment-badge${own ? ' is-running' : ''}`} role="status">{status}</span></div>
       <p className="ctf-environment-problem">{challenge.title}</p>
       <p className="ctf-environment-copy">서버 접속이 필요한 문제입니다. 아래에서 이 문제의 실습환경을 생성하세요.</p>
       <dl className="ctf-environment-spec"><div><dt>이용 시간</dt><dd>{challenge.instance.ttl_minutes ?? 30}분</dd></div><div><dt>동시 실행</dt><dd>계정당 1개</dd></div></dl>
@@ -60,7 +60,7 @@ export function ChallengeEnvironment({ api, session, challenge }: CtfWorkspace &
         : resource.error ? <button className="education-button ctf-environment-action" onClick={() => setRevision((value) => value + 1)}>상태 다시 확인</button>
           : other ? <button className="education-button is-primary ctf-environment-action" disabled={!!busy || resource.loading} onClick={() => setReplaceId(other.challenge_id)}>기존 환경 종료 후 이 문제 시작</button>
             : own ? null
-              : <button className="education-button is-primary ctf-environment-action" disabled={!!busy || resource.loading} onClick={() => void control('launch')}><Icon name="play" size={16} />{busy === 'launch' || busy === 'switch' ? '실습환경 준비 중…' : resource.loading ? '환경 확인 중…' : '실습환경 시작'}</button>}
+              : <button className="education-button is-primary ctf-environment-action" disabled={!!busy || resource.loading} onClick={() => void control('launch')}><Icon name="play-color" size={16} />{busy === 'launch' || busy === 'switch' ? '실습환경 준비 중…' : resource.loading ? '환경 확인 중…' : '실습환경 시작'}</button>}
       {!own && <p className="ctf-environment-footnote">시간이 지나면 자동 종료됩니다. 종료 시 실습 내용은 초기화됩니다.</p>}
     <Link className="ctf-environment-manage" to={routes.education.hacking.instances}>내 실습환경 <Icon name="chevron-right" size={14} /></Link>
     <ConfirmDialog open={confirmStop} title="실습환경을 종료할까요?" description="실습 내용이 초기화됩니다. 다시 시작하면 새 환경이 만들어집니다." confirmLabel="환경 종료" cancelLabel="계속 실습하기" onConfirm={() => { setConfirmStop(false); void control('stop') }} onCancel={() => setConfirmStop(false)} />

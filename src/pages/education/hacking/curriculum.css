@@ -25,3 +25,43 @@
 @keyframes curriculum-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { .ctf-weeks .ctf-week-content, .ctf-weeks .ctf-week[open] .ctf-week-content { grid-template-columns: minmax(0, 1fr); padding: 0 12px 12px; gap: 10px; } .ctf-learning-block { padding: 12px; } }
 @media (prefers-reduced-motion: reduce) { .ctf-week[open] .ctf-learning-block { animation: none; } }
+
+/* Curriculum map: track → weekly topic → learning and practice. */
+.ctf-roadmap { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.ctf-roadmap-track { padding: 24px 16px; border-radius: 10px; background: #262626; color: #fff; }
+.ctf-roadmap-track > span { font-size: 9px; letter-spacing: .12em; color: #bbb; }
+.ctf-roadmap-track h3 { margin: 12px 0; font-size: 17px; line-height: 1.6; word-break: keep-all; }
+.ctf-roadmap-track p { font-size: 11px; color: #ccc; }
+.ctf-roadmap-weeks { min-width: 0; }
+.ctf-roadmap-row { display: grid; grid-template-columns: minmax(130px, .65fr) minmax(0, 2fr); gap: 20px; padding-bottom: 12px; }
+.ctf-roadmap-row + .ctf-roadmap-row { padding-top: 12px; border-top: 1px solid #e5e5e5; }
+.ctf-roadmap-week { display: flex; flex-direction: column; justify-content: center; padding: 18px; border-radius: 8px; background: #f3f3f3; }
+.ctf-roadmap-week > span { color: #888; font-size: 10px; letter-spacing: .06em; }
+.ctf-roadmap-week h3 { margin: 10px 0; color: #262626; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.ctf-roadmap-week small { color: #737373; font-size: 11px; }
+.ctf-roadmap-content { min-width: 0; display: grid; gap: 16px; padding: 12px 0; }
+.ctf-roadmap-content h4 { margin: 0 0 8px; color: #737373; font-size: 11px; font-weight: 600; }
+.ctf-roadmap-goals { margin: 0; padding-left: 16px; color: #404040; font-size: 13px; line-height: 1.8; word-break: keep-all; }
+.ctf-roadmap-goals li::marker { color: #9a9a9a; }
+.ctf-roadmap-content .ctf-curriculum-challenges { list-style: none; padding: 0; margin: 0; }
+.ctf-roadmap-content .ctf-curriculum-challenges li { align-items: center; padding: 5px 0; font-size: 12px; }
+.ctf-roadmap-homework p { margin: 0; color: #525252; font-size: 12px; line-height: 1.7; }
+.ctf-security-programs { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e5e5; }
+.ctf-security-programs header h2 { margin: 0; font-size: 18px; }
+.ctf-security-programs header p { margin: 6px 0 16px; color: #777; font-size: 12px; }
+.ctf-program-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ctf-program-grid > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 8px; padding: 18px; border: 1px solid #e5e5e5; border-radius: 10px; color: #262626; text-decoration: none; transition: border-color 180ms, transform 180ms; }
+.ctf-program-grid > a:hover { border-color: #a3a3a3; transform: translateY(-2px); }
+.ctf-program-logo { grid-column: 1 / -1; display: flex; align-items: center; height: 52px; }
+.ctf-program-logo img { max-width: 100%; max-height: 48px; width: auto; object-fit: contain; }
+.ctf-program-grid strong { display: block; font-size: 13px; }
+.ctf-program-grid div > span { display: block; margin-top: 4px; font-size: 10px; color: #888; }
+@media (max-width: 760px) {
+  .ctf-roadmap { grid-template-columns: minmax(0, 1fr); }
+  .ctf-roadmap-track { padding: 16px; }
+  .ctf-roadmap-track h3 { margin: 6px 0; }
+  .ctf-roadmap-track p { margin-bottom: 0; }
+  .ctf-program-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) { .ctf-roadmap-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ctf-roadmap-content { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { .ctf-program-grid > a { transition: none; } }

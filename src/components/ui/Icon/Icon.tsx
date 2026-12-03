@@ -52,6 +52,7 @@ export type IconName =
   | 'palette'
   | 'plus'
   | 'play'
+  | 'play-color'
   | 'search'
   | 'settings'
   | 'user'
@@ -260,6 +261,8 @@ const iconShape = (name: IconName) => {
           <path d="M7.2 16l3.2-3 2.2 1.9 2.9-2.8 2 1.9" />
         </>
       )
+    case 'play-color':
+      return <g stroke="none"><circle cx="12" cy="12" r="10" fill="#4f7ed8" /><path d="m10 7 7 5-7 5Z" fill="#fff" /></g>
     case 'play':
       return (
         <>

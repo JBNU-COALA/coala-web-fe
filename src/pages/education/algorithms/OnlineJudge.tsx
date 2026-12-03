@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { Icon } from '@/components/ui/Icon'
@@ -19,7 +19,7 @@ import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmis
 import { SelectControl, type SelectControlOption } from '@/components/ui/SelectControl'
 import { useJudgeProgress } from './useJudgeProgress'
 import { JudgeProblems } from './JudgeCurriculum'
-import { getDifficulty, levelLabel, trackLink } from './curriculumDifficulty'
+import { getDifficulty, levelLabel, tiers, trackLink } from './curriculumDifficulty'
 import './judge.css'
 
 const base = '/education/algorithms'
@@ -33,7 +33,7 @@ export function AlgorithmsPage() {
   return <div className="judge-page">
     <Routes><Route index element={<Navigate to={`problems${search}`} replace />} /><Route path="problems" element={<JudgeProblems key={user?.id ?? 'guest'} />} /><Route path="problems/:id" element={<Problem />} />
       <Route path="submissions" element={<RequireAuth><SubmissionHistory key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="submissions/:submissionId" element={<RequireAuth><SubmissionDetail key={user?.id ?? 'guest'} /></RequireAuth>} /><Route path="courses" element={<CourseList subjectId="algorithms" />} /></Routes>
-    <footer className="judge-attribution">채점 엔진 DMOJ <a href="/api/education/algorithms/source.tar.gz">오픈소스 및 수정 소스 다운로드</a></footer>
+    <footer className="judge-attribution"><a href="/api/education/algorithms/source.tar.gz" aria-label="DMOJ 오픈소스 및 수정 소스 다운로드"><Icon name="github" size={16} /><span>Open Source <span aria-hidden="true">·</span> DMOJ</span><Icon name="chevron-right" size={13} /></a></footer>
   </div>
 }
 
@@ -47,6 +47,7 @@ const starters = { javascript: '// 표준 입력을 읽고 정답을 출력하�
 function ProblemSolve({ id }: { id: string }) {
   const { isLoggedIn, user } = useAuth()
   const [expanded, setExpanded] = useState(false)
+  const [closing, setClosing] = useState(false)
   const [codeWidth, setCodeWidth] = useState(62)
   const [readingWidth, setReadingWidth] = useState(32)
   const [inputHeight, setInputHeight] = useState(50)
@@ -66,7 +67,16 @@ function ProblemSolve({ id }: { id: string }) {
     }
     if (node.open) node.close()
   }, [expanded])
-  const closeExpanded = () => { setExpanded(false); expandButton.current?.focus() }
+  useEffect(() => {
+    if (!closing) return
+    const timer = window.setTimeout(() => {
+      setExpanded(false)
+      setClosing(false)
+      expandButton.current?.focus()
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180)
+    return () => window.clearTimeout(timer)
+  }, [closing])
+  const closeExpanded = () => setClosing(true)
   const [revision, setRevision] = useState(0)
   const load = useCallback((signal: AbortSignal) => judgeApi.problem(id, signal), [id])
   const resource = useCtfResource(load, revision)
@@ -86,6 +96,7 @@ function ProblemSolve({ id }: { id: string }) {
   const locked = busy || grading || runBusy || running
   const input = customInput ?? resource.data?.samples[0]?.input ?? ''
   const learning = resource.data?.learning
+  const difficulty = learning ? getDifficulty(learning) : null
   const supported = resource.data?.languages.includes(language) ?? false
   const submit = async () => {
     if (locked || !supported || !isLoggedIn || !user?.verified) return
@@ -108,7 +119,7 @@ function ProblemSolve({ id }: { id: string }) {
   const clearRun = () => { setRunResult(null); setRunError(null) }
   const problemDetails = resource.data && <>
       <h2 className="judge-problem-title">{resource.data.title}</h2>
-      {learning && <p className="judge-learning-goal"><span className="judge-level">{levelLabel(getDifficulty(learning))}</span> {learning.goal}</p>}
+      {learning && <p className="judge-learning-goal"><span className="judge-level">{difficulty ? <><span>{tiers[difficulty.tier]}</span><strong>{difficulty.stage}</strong></> : levelLabel(null)}</span> {learning.goal}</p>}
       {(['ALGORITHM', 'DATA_STRUCTURE'] as const).map((kind) => {
         const items = resource.data?.concepts?.filter((c) => c.kind === kind) ?? []
         return items.length > 0 && <p key={kind} className="judge-learning-goal"><strong>{kind === 'ALGORITHM' ? '알고리즘' : '자료구조'}</strong>{items.map((c) => <span className="judge-concept" key={c.id}>{c.title}</span>)}</p>
@@ -125,10 +136,10 @@ function ProblemSolve({ id }: { id: string }) {
         <JudgeSample title={`예제 입력 ${i + 1}`} value={sample.input} />
         <JudgeSample title={`예제 출력 ${i + 1}`} value={sample.output} />
       </div>)}
-      {learning?.hint && <details className="judge-learning"><summary>도움말 보기</summary><p>{learning.hint}</p></details>}
-      {learning?.explanation && <details className="judge-learning"><summary>풀이 해설 보기</summary>
+      {learning?.hint && <LearningDisclosure title="도움말 보기"><p>{learning.hint}</p></LearningDisclosure>}
+      {learning?.explanation && <LearningDisclosure title="풀이 해설 보기">
         <div className="education-document" data-color-mode="light"><MDEditor.Markdown source={prepareMarkdownForDisplay(learning.explanation)} skipHtml /></div>
-      </details>}
+      </LearningDisclosure>}
   </>
   const solveWorkspace = <>
       <section className="judge-submit"><h3>코드 작성 및 실행</h3>
@@ -181,10 +192,10 @@ function ProblemSolve({ id }: { id: string }) {
     {resource.data && <article className="judge-problem">
       <div className="judge-solve-actions"><button ref={expandButton} type="button" className="judge-refresh" onClick={() => setExpanded(true)}>문제 보며 풀기</button></div>
       {!expanded && <>{problemDetails}{solveWorkspace}</>}
-      <dialog ref={dialog} className="judge-solve-dialog" aria-labelledby="judge-solve-heading"
-        onCancel={(event) => { event.preventDefault(); closeExpanded() }} onClose={closeExpanded}>
+      <dialog ref={dialog} className={`judge-solve-dialog${closing ? ' is-closing' : ''}`} aria-labelledby="judge-solve-heading"
+        onCancel={(event) => { event.preventDefault(); closeExpanded() }} onClose={() => { setExpanded(false); setClosing(false); expandButton.current?.focus() }}>
         <header className="judge-solve-dialog-header"><h2 id="judge-solve-heading">문제 보며 풀기</h2>
-          <button type="button" className="judge-refresh" onClick={closeExpanded} autoFocus>닫기</button></header>
+          <button type="button" className="judge-icon-button" aria-label="닫기" onClick={closeExpanded} autoFocus><Icon name="close" size={18} /></button></header>
         {expanded && <div className="judge-solve-dialog-body" style={{ '--judge-reading-width': `${readingWidth}%` } as CSSProperties}>
           <section className="judge-reading-pane" aria-label="문제와 예제">{problemDetails}</section>
           <JudgeResizeHandle label="문제와 풀이 너비 조절" axis="x" value={readingWidth} min={25} max={55} onChange={setReadingWidth} />
@@ -193,4 +204,13 @@ function ProblemSolve({ id }: { id: string }) {
       </dialog>
     </article>}
   </>
+}
+
+function LearningDisclosure({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return <section className={`judge-learning${open ? ' is-open' : ''}`}>
+    <button type="button" className="judge-learning-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{title}<Icon name="chevron-down" size={14} /></button>
+    <div id={id} className="judge-learning-content" aria-hidden={!open} inert={!open}><div>{children}</div></div>
+  </section>
 }

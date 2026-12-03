@@ -38,14 +38,16 @@ describe('algorithm practice', () => {
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
     chooseLanguage('C++17')
     fireEvent.change(screen.getByLabelText('소스 코드'), { target: { value: 'int main() {}' } })
-    fireEvent.click(screen.getByText('닫기', { selector: 'button' }))
-    expect(dialog.open).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+    expect(dialog.open).toBe(true)
+    expect(dialog.classList.contains('is-closing')).toBe(true)
+    await waitFor(() => expect(dialog.open).toBe(false))
     expect((screen.getByLabelText('입력') as HTMLTextAreaElement).value).toBe('')
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('int main() {}')
     expect(document.activeElement).toBe(expand)
     fireEvent.click(expand)
     fireEvent(dialog, new Event('cancel', { cancelable: true }))
-    expect(dialog.open).toBe(false)
+    await waitFor(() => expect(dialog.open).toBe(false))
     chooseLanguage('Python 3')
     expect((screen.getByLabelText('소스 코드') as HTMLTextAreaElement).value).toBe('print(42)')
   })
@@ -61,10 +63,26 @@ describe('algorithm practice', () => {
     fireEvent.click(screen.getByText('문제 보며 풀기', { selector: 'button' }))
     for (const [label, , value] of dimensions) expect(screen.getByLabelText(label).getAttribute('aria-valuenow')).toBe(value)
     fireEvent.keyDown(screen.getByLabelText('문제와 풀이 너비 조절'), { key: 'ArrowRight' })
-    fireEvent.click(screen.getByText('닫기', { selector: 'button' }))
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+    await waitFor(() => expect((screen.getByLabelText('문제 보며 풀기', { selector: 'dialog' }) as HTMLDialogElement).open).toBe(false))
     for (const [label, , value] of dimensions) expect(screen.getByLabelText(label).getAttribute('aria-valuenow')).toBe(value)
     fireEvent.click(screen.getByText('문제 보며 풀기', { selector: 'button' }))
     expect(screen.getByLabelText('문제와 풀이 너비 조절').getAttribute('aria-valuenow')).toBe('34')
+  })
+  it('expands and collapses help and explanation independently', async () => {
+    vi.mocked(judgeApi.problem).mockResolvedValue({ ...problem, learning: {
+      trackId: 'basic', trackTitle: '기초', level: 1, goal: '덧셈 연습', hint: '두 수를 더하세요.', explanation: '합을 출력합니다.',
+    } })
+    open('/education/algorithms/problems/1001')
+    for (const title of ['도움말 보기', '풀이 해설 보기']) {
+      const toggle = await screen.findByRole('button', { name: title })
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      fireEvent.click(toggle)
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+      expect(document.getElementById(toggle.getAttribute('aria-controls')!)?.getAttribute('aria-hidden')).toBe('false')
+      fireEvent.click(toggle)
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    }
   })
   it('prefills sample one, executes edited input and keeps running separate from grading', async () => {
     const queued = { id: 'run', problemId: '1001', title: problem.title, language: 'python', executionMode: 'RUN' as const,

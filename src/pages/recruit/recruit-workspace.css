@@ -259,3 +259,5 @@
 /* 등록 버튼의 연필 아이콘을 글자 왼쪽에 나란히 둔다. */
 .coala-app .recruit-qa-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .coala-app .recruit-qa-submit svg { flex-shrink: 0; }
+
+.coala-content--recruit.recruit-detail-page .recruit-comment:last-child { border-bottom: 0; }

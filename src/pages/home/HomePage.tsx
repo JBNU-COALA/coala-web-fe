@@ -58,7 +58,7 @@ export function HomePage({ onOpenAllPosts, onOpenInfo, onOpenPost, onOpenInfoArt
                 <HomeLink className="home-feed-row" to={routes.community.boardPost(post.boardId, post.postId)} onNavigate={onOpenPost ? () => onOpenPost(post.boardId, post.postId) : undefined}>
                   <span className="home-feed-body">
                     <span className="home-feed-copy"><strong>{post.title}</strong><span>{preview(post.content)}</span></span>
-                    {getPostThumbnail(post) !== '/coala-card-placeholder.png' && <SafeImage className="home-feed-thumb" src={getPostThumbnail(post)} alt="" loading="lazy" />}
+                    {getPostThumbnail(post) !== '/portal-koala-team.png' && <SafeImage className="home-feed-thumb" src={getPostThumbnail(post)} alt="" loading="lazy" />}
                   </span>
                   <span className="home-feed-meta">
                     <span className="home-feed-tag">{post.boardName || '게시판'}</span>

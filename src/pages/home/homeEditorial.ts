@@ -6,11 +6,11 @@ import { extractFirstContentImage, toPlainContentPreview } from '@/utils/content
 export function getPostThumbnail(post: PostListItem) {
   const source = extractFirstContentImage(post.content)
     || (post.thumbnailAttachmentId ? `/api/attachments/${post.thumbnailAttachmentId}/download` : '')
-  return source ? resolveApiAssetUrl(source) : '/coala-card-placeholder.png'
+  return source && !/(?:^|\/)coala-card-placeholder\.png(?:[?#]|$)/.test(source) ? resolveApiAssetUrl(source) : '/portal-koala-team.png'
 }
 
 export function getServiceThumbnail(source?: string) {
-  return source ? resolveApiAssetUrl(source) : '/coala-card-placeholder.png'
+  return source && !/(?:^|\/)coala-card-placeholder\.png(?:[?#]|$)/.test(source) ? resolveApiAssetUrl(source) : '/portal-koala-team.png'
 }
 
 export function preview(content: string, limit = 120) {

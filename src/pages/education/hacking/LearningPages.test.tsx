@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { createCtfApi } from '@/api/ctf'
-import { CtfScoreboard } from './LearningPages'
+import { educationApi } from '@/api/education'
+import { CtfScoreboard, CurriculumPage } from './LearningPages'
 
 it('uses the current account name by user ID and renders podium ranks', async () => {
   const api = createCtfApi()
@@ -32,4 +33,19 @@ it('shows empty podium places without inventing participants', async () => {
   await screen.findByRole('table')
   expect(screen.getAllByText('다음 주인공을 기다려요')).toHaveLength(2)
   expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
+})
+
+it('shows weekly goals, linked practice and official education programs in the roadmap', async () => {
+  const api = createCtfApi()
+  vi.spyOn(api, 'curriculum').mockResolvedValue({ tracks: [{ id: 'intro', slug: 'intro', title: '보안 입문', weeks: [
+    { id: 'week-1', title: '웹 기초', goals: ['HTTP 이해'], tools: ['Python'], challenges: ['cookie'], done: ['cookie'], homework: '요청 분석하기' },
+  ] }] })
+  vi.spyOn(api, 'challenges').mockResolvedValue({ challenges: [{ id: 'cookie', title: 'Cookie Debug', category: 'web', difficulty: 'easy', points: 100, type: 'dynamic', solved: true }] })
+  vi.spyOn(educationApi, 'courses').mockResolvedValue([])
+  render(<MemoryRouter><CurriculumPage api={api} session={{ user: { id: 12, username: '코알라', is_admin: false } }} /></MemoryRouter>)
+  expect(await screen.findByText('HTTP 이해')).toBeTruthy()
+  expect(screen.getByText('요청 분석하기')).toBeTruthy()
+  expect(screen.getByText('1 / 1 해결')).toBeTruthy()
+  expect(screen.getByRole('link', { name: /Cookie Debug/ }).getAttribute('href')).toContain('/challenges/cookie')
+  expect(within(screen.getByRole('region', { name: '보안 교육 프로그램' })).getAllByRole('link')).toHaveLength(3)
 })

@@ -11,7 +11,7 @@ export function getInfoThumbnail(article: InfoArticle) {
   const source = extractFirstContentImage(article.content)
     || article.imageUrl
     || (article.thumbnailAttachmentId ? `/api/attachments/${article.thumbnailAttachmentId}/download` : '')
-  return source ? resolveApiAssetUrl(source) : '/coala-card-placeholder.png'
+  return source && !/(?:^|\/)coala-card-placeholder\.png(?:[?#]|$)/.test(source) ? resolveApiAssetUrl(source) : '/portal-koala-team.png'
 }
 
 export function getInfoAuthorName(article: InfoArticle) {
