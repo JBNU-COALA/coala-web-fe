@@ -40,7 +40,7 @@ it('shows weekly goals, linked practice and official education programs in the r
   vi.spyOn(api, 'curriculum').mockResolvedValue({ tracks: [{ id: 'intro', slug: 'intro', title: '보안 입문', weeks: [
     { id: 'week-1', title: '웹 기초', goals: ['HTTP 이해'], tools: ['Python'], challenges: ['cookie'], done: ['cookie'], homework: '요청 분석하기' },
   ] }] })
-  vi.spyOn(api, 'challenges').mockResolvedValue({ challenges: [{ id: 'cookie', title: 'Cookie Debug', category: 'web', difficulty: 'easy', points: 100, type: 'dynamic', solved: true }] })
+  vi.spyOn(api, 'challenges').mockResolvedValue({ count: 1, challenges: [{ id: 'cookie', title: 'Cookie Debug', category: 'web', difficulty: 'easy', points: 100, type: 'dynamic', solved: true }] })
   vi.spyOn(educationApi, 'courses').mockResolvedValue([])
   render(<MemoryRouter><CurriculumPage api={api} session={{ user: { id: 12, username: '코알라', is_admin: false } }} /></MemoryRouter>)
   expect(await screen.findByText('HTTP 이해')).toBeTruthy()
