@@ -6,6 +6,7 @@ import { mutationError } from '@/api/mutationError'
 import { useAuth } from '@/auth/AuthContext'
 import { routes } from '@/routes/paths'
 import { RichPostEditor } from '@/components/editor/RichPostEditor'
+import { ContentLimitNotice } from '@/components/editor/ContentLimitNotice'
 import { CommunityBanner } from '@/components/layout/CommunityBanner'
 import { WriterCategoryPicker } from '../posts/WriterCategoryPicker'
 import { categoryOptions, FEEDBACK_BANNER } from './feedbackModel'
@@ -69,6 +70,7 @@ function FeedbackWriter() {
 
   return (
     <section className="coala-content coala-content--post-writer coala-content--velog-writer post-writer-has-banner feedback-page">
+      <ContentLimitNotice length={content.length} limit={FEEDBACK_LIMITS.content} />
       <CommunityBanner title={FEEDBACK_BANNER.title} tone="users" description={FEEDBACK_BANNER.description} />
       <form className="post-writer-layout post-writer-layout--velog" onSubmit={submit}>
         <article className="post-writer post-writer--velog">

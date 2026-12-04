@@ -1,0 +1,22 @@
+.chat-menu-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(340px, 90vw); height: 100dvh; max-height: 100dvh; max-width: 90vw; border: 0; border-left: 1px solid #e5e5e5; background: #fff; color: #222; box-shadow: -12px 0 40px #00000014; }
+.chat-menu-drawer[open] { animation: chat-drawer-in 220ms ease-out; }
+.chat-menu-drawer::backdrop { background: #00000040; }
+.chat-menu-content { display: flex; flex-direction: column; min-height: 100%; padding: 24px; box-sizing: border-box; }
+.chat-menu-content header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.chat-menu-content h2 { font-size: 17px; margin: 0; }
+.chat-menu-content h3 { margin: 28px 0 6px; font-size: 15px; overflow-wrap: anywhere; }
+.chat-menu-content p, .chat-menu-content small { color: #737373; font-size: 12px; }
+.chat-menu-content ul { list-style: none; padding: 0; margin: 12px 0 24px; }
+.chat-menu-content li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+.chat-menu-content li > span { min-width: 0; overflow-wrap: anywhere; }
+.chat-menu-content footer { display: grid; gap: 8px; margin-top: auto; padding-top: 20px; }
+.chat-selection-actions { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 16px; }
+.chat-selection-hint { margin: 0; padding: 4px 18px 12px; color: #737373; font-size: 11px; line-height: 1.6; animation: chat-selection-in 180ms ease-out; }
+.chat-room-check { display: grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; border: 1px solid #ccc; border-radius: 5px; color: #fff; animation: chat-selection-in 180ms ease-out; }
+.chat-room[aria-checked=true] .chat-room-check { background: #222; border-color: #222; }
+.chat-room[aria-checked=true] { background: #f3f3f3; }
+.chat-page .chat-room { transition: background-color 160ms, transform 160ms; }
+.chat-page .chat-room:active { transform: scale(.985); }
+@keyframes chat-drawer-in { from { transform: translateX(100%); opacity: .5; } to { transform: translateX(0); opacity: 1; } }
+@keyframes chat-selection-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chat-menu-drawer[open], .chat-selection-hint, .chat-room-check { animation: none; } .chat-page .chat-room { transition: none; transform: none; } }

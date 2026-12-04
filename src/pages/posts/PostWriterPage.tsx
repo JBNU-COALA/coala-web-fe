@@ -1,5 +1,6 @@
 import { TagInput } from '@/components/editor/TagInput'
 import { RichPostEditor } from '@/components/editor/RichPostEditor'
+import { ContentLimitNotice } from '@/components/editor/ContentLimitNotice'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   ChangeEvent,
@@ -445,6 +446,7 @@ function PostWriterSession({ onClose, writerType = 'community', editPostId }: Po
 
   return (
     <section className="coala-content coala-content--post-writer coala-content--velog-writer post-writer-has-banner">
+      <ContentLimitNotice length={contentLength} limit={CONTENT_MAX} />
       <CommunityBanner
         title={writerType === 'info' ? '정보공유' : writerType === 'qna' ? '질문게시판' : '게시판'}
         tone={writerType === 'info' ? 'info' : 'board'}
@@ -515,7 +517,7 @@ function PostWriterSession({ onClose, writerType = 'community', editPostId }: Po
           </div>}
           <footer className="velog-writer-footer" aria-live="polite">
             <button type="button" className="ghost-button writer-cancel-button" disabled={isPublishing} onClick={() => onClose()}>취소</button>
-            <button type="submit" className="write-post-button velog-publish-button" disabled={isPublishing || isEditLoading || isBoardsLoading || uploadCount > 0 || Boolean(loadError || boardError)}>
+            <button type="submit" className="write-post-button velog-publish-button" disabled={contentOverLimit || titleOverLimit || isPublishing || isEditLoading || isBoardsLoading || uploadCount > 0 || Boolean(loadError || boardError)}>
               {isPublishing ? (isEditMode ? '저장 중...' : '작성 중...') : (isEditMode ? '저장하기' : '작성하기')}
             </button>
           </footer>

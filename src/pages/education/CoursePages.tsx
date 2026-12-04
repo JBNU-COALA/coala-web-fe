@@ -59,7 +59,7 @@ export function CourseDetail() {
   return <><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {error && <p role="alert" className="education-message">{error}</p>}
     {course && <article className="education-course-detail">
-      <Link className="education-text-link" to={subjectPath(course.subjectId)}>분야로 돌아가기</Link>
+      <Link className="education-text-link education-course-back" to={subjectPath(course.subjectId)}><span aria-hidden="true">&lt;</span>분야로 돌아가기</Link>
       <div className="education-list-heading"><h2>{course.title}</h2>{course.weeks.length > 0 && <span>{course.weeks.filter((lesson) => isCompleted(lesson.id)).length} / {course.weeks.length}</span>}</div>
       <p className="education-muted">{course.description}</p>
       <div data-color-mode="light" className="education-document"><MDEditor.Markdown source={prepareMarkdownForDisplay(course.content)} skipHtml components={{ a: ({ href, children }) => { const target = documentHref(href); return target ? <a href={target} rel="noopener noreferrer">{children}</a> : <span>{children}</span> } }} /></div>

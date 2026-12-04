@@ -1,0 +1,16 @@
+.research-progress.is-working { margin-top: 0; padding: clamp(18px, 3vw, 28px); background: linear-gradient(145deg, #fafafa, #fff); animation: research-panel-in 240ms ease-out; }
+.research-working-heading { margin-bottom: 22px; }
+.research-working-heading > div { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: #333; }
+.research-working-heading > p { margin-top: 10px; color: #737373; font-size: 13px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.research-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #555; animation: research-pulse 1.8s ease-in-out infinite; }
+.research-progress.is-working > p { padding: 16px 0 4px; font-size: 14px; font-weight: 550; }
+.research-progress .research-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.research-progress .research-counts > span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fff; color: #737373; font-size: 11px; }
+.research-counts strong { color: #333; font-variant-numeric: tabular-nums; animation: research-panel-in 220ms ease-out; }
+.research-working-actions { justify-content: flex-end; margin-top: 22px; }
+.research-progress.is-working .research-phase-track { position: relative; overflow: hidden; }
+.research-progress.is-working .research-phase-track::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffffaa, transparent); animation: research-track-sweep 2s ease-in-out infinite; }
+@keyframes research-panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes research-pulse { 50% { box-shadow: 0 0 0 5px #00000008; opacity: .5; } }
+@keyframes research-track-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .research-progress.is-working, .research-live-dot, .research-counts strong, .research-progress.is-working .research-phase-track::after { animation: none; } }

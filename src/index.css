@@ -70,6 +70,13 @@ body {
   min-height: 100vh;
 }
 
+/* Shared UI policy: link and button labels stay underline-free in every state.
+   Important overrides page-specific hover rules, including nested labels. */
+:is(a, button, [role="button"]),
+:is(a, button, [role="button"]) :is(span, strong, em, b) {
+  text-decoration: none !important;
+}
+
 button,
 input,
 textarea,

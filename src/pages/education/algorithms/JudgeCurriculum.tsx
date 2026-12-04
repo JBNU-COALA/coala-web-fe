@@ -88,8 +88,8 @@ export function JudgeProblems() {
       <section className="judge-catalog-filters" aria-label="문제 필터">
         <div className="judge-catalog-filter-heading"><h3>문제 필터</h3><button type="button" className="judge-catalog-reset judge-catalog-reset-icon" aria-label="필터 초기화" title="필터 초기화" onClick={resetFilters} disabled={!track && !filtered && !search}><Icon name="refresh" size={18} /></button></div>
         <div className="judge-catalog-primary">
-          {!!tracks.length && <div className="judge-filter-field"><span>학습 주제</span><SelectControl label="학습 주제" value={track?.id ?? 'all'} onChange={(value) => setFilter('track', value)} options={[{ value: 'all', label: '전체 문제' }, ...tracks.map((item) => ({ value: item.id, label: item.title }))]} /></div>}
-          <label className="judge-catalog-search">문제 검색<input type="search" placeholder="문제 번호나 제목 또는 학습 개념 검색" value={search} onChange={(event) => setFilter('q', event.target.value)} /></label>
+          {!!tracks.length && <fieldset><legend>학습 주제</legend><SelectControl label="학습 주제" value={track?.id ?? 'all'} onChange={(value) => setFilter('track', value)} options={[{ value: 'all', label: '전체 문제' }, ...tracks.map((item) => ({ value: item.id, label: item.title }))]} /></fieldset>}
+          <fieldset><legend>문제 검색</legend><input aria-label="문제 검색" type="search" placeholder="문제 번호나 제목 또는 학습 개념 검색" value={search} onChange={(event) => setFilter('q', event.target.value)} /></fieldset>
         </div>
         <div className="judge-catalog-facets">
           <fieldset><legend>난이도</legend><div className="judge-catalog-pair">

@@ -14,6 +14,7 @@ import { SelectControl } from '@/components/ui/SelectControl'
 import { CommunityBanner } from '@/components/layout/CommunityBanner'
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton'
 import './directory.css'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 function getPublicUserId(member: ActivityMember, currentUserId?: number) {
   if (member.isMe && currentUserId) return String(currentUserId)
@@ -132,9 +133,11 @@ export function LeaderboardPage() {
     .sort((a, b) => (attendanceCounts[getPublicUserId(b, user?.id)] ?? 0) - (attendanceCounts[getPublicUserId(a, user?.id)] ?? 0) || a.name.localeCompare(b.name, 'ko'))
     .slice(0, 3)
 
+  const revealRef = useScrollReveal(`${filteredMembers.map(member => member.id).join(',')}:${viewMode}:${attendanceLeaders.map(member => member.id).join(',')}`, '.activity-directory-card')
+
   return (
     <section className="coala-content coala-content--activity">
-      <div className="activity-page activity-page--directory">
+      <div ref={revealRef} className="activity-page activity-page--directory">
         <CommunityBanner title="유저" description="함께 만드는 코알라 멤버" tone="users" />
 
         <div className="activity-table-shell">

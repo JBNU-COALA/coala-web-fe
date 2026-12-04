@@ -7,6 +7,7 @@ import { researchSourceUrl } from '@/api/research'
 import { Icon } from '@/components/ui/Icon'
 import { useResearchRun } from './useResearchRun'
 import './researchAssistant.css'
+import './research-progress.css'
 
 function runFailure(code: string | null) {
   if (code === 'queue_timeout') return '대기 시간이 길어 연구를 시작하지 못했습니다. 다시 요청해 주세요.'
@@ -32,7 +33,7 @@ function ResearchSession({ userId }: { userId: number }) {
   const locked = submitting || active || uncertain
 
   return <>
-    <form className="research-form" onSubmit={event => { event.preventDefault(); void research.submit() }}>
+    {!active && !submitting && <form className="research-form" onSubmit={event => { event.preventDefault(); void research.submit() }}>
       <label htmlFor="research-question">어떤 연구가 궁금한가요?</label>
       <textarea id="research-question" value={research.prompt} maxLength={8000} rows={3}
         readOnly={locked} onChange={event => research.setPrompt(event.target.value)}
@@ -47,8 +48,9 @@ function ResearchSession({ userId }: { userId: number }) {
           </button>
         </div>
       </div>
-    </form>
+    </form>}
     {(run || active || submitting) && <div className={`research-progress${active || submitting ? ' is-working' : ''}`}>
+      {(active || submitting) && <div className="research-working-heading"><div><span className="research-live-dot" />연구 진행 중</div><p>{research.submittedPrompt || research.prompt}</p></div>}
       {(active || submitting) && <div className="research-search-motion" aria-hidden="true"><Icon name="search" size={18} /><span /><span /><span /></div>}
       <ol aria-label="연구 진행 단계">{['대기', '자료 검색', '출처 확인', '완료'].map((label, index) =>
         <li key={label} className={index === phase && (active || run?.status === 'succeeded') ? 'is-current' : index < phase ? 'is-done' : ''}
@@ -58,8 +60,9 @@ function ResearchSession({ userId }: { userId: number }) {
       <div className="research-phase-track" aria-hidden="true"><span style={{ width: `${phase / 3 * 100}%` }} /></div>
       <p role={run?.status === 'failed' ? 'alert' : 'status'}><span className="research-status-copy" key={status}>{status}</span></p>
       {active && (progress.searches > 0 || progress.details > 0) && <div className="research-counts">
-        <span>자료 검색 {progress.searches}회</span><span>상세 확인 {progress.details}회</span>
+        <span><Icon name="search" size={15} />자료 검색 <strong key={progress.searches}>{progress.searches}회</strong></span><span>상세 확인 <strong key={progress.details}>{progress.details}회</strong></span>
       </div>}
+      {active && <div className="research-actions research-working-actions"><button type="button" onClick={() => void research.cancel()} disabled={cancelling}>{cancelling ? '취소 중' : '연구 취소'}</button></div>}
     </div>}
     {research.connection !== 'connected' && active && <p className="research-connection" role="status">
       {research.connection === 'retrying' ? '연결을 다시 확인하고 있습니다. 연구 요청은 유지됩니다.' : '진행 상태 확인이 멈췄습니다.'}
@@ -114,8 +117,8 @@ export function ResearchAssistantPanel() {
       onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setOpen(false) } }}>
     <section className="research-assistant">
     <header className="research-header"><span className="research-symbol"><img src="/research-robot.svg" alt="" width={44} height={44} /></span>
-      <div><h2 id="research-assistant-heading">연구 에이전트</h2><p>궁금한 주제를 질문하고 관련 연구와 출처를 살펴보세요.</p></div>
-      <button type="button" className="research-dialog-close" aria-label="연구 에이전트 닫기" onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
+      <div><h2 id="research-assistant-heading">코알라 에이전트</h2><p>궁금한 주제를 질문하고 관련 연구와 출처를 살펴보세요.</p></div>
+      <button type="button" className="research-dialog-close" aria-label="코알라 에이전트 닫기" onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
     </header>
     {started && (isLoggedIn && user ? <ResearchSession key={user.id} userId={user.id} />
       : <p className="research-login"><Link to="/login" state={{ from: location }}>로그인</Link>하면 연구 도우미를 이용할 수 있습니다.</p>

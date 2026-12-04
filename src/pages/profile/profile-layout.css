@@ -88,8 +88,8 @@
 .coala-content--profile .profile-task a:hover { color: #5b5b5b; text-decoration: underline; }
 .coala-content--profile .profile-overview-error { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: #515151; font-size: 14px; }
 .coala-content--profile .profile-content-list { margin: 0; padding: 0; list-style: none; }
-.coala-content--profile .profile-content-list > li { padding: 20px 0; border-bottom: 1px solid var(--coala-line); }
-.coala-content--profile .profile-content-list > li:last-child { border-bottom: 0; }
+.coala-content--profile .profile-content-list > li { box-sizing: border-box; min-height: 190px; padding: 28px 0; border-bottom: 1px solid var(--coala-line); }
+.coala-content--profile .profile-content-list > li:first-child { border-top: 1px solid var(--coala-line); }
 .coala-content--profile .profile-content-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #6e6e6e; }
 .coala-content--profile .profile-content-meta time { margin-left: auto; }
 .coala-content--profile .profile-content-label { color: #585858; font-weight: 650; }
@@ -97,7 +97,7 @@
 .coala-content--profile .profile-content-label--recruit { color: #646464; }
 .coala-content--profile .profile-content-label--service { color: #686868; }
 .coala-content--profile .profile-content-title { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--coala-ink); font-size: 16px; font-weight: 650; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
-.coala-content--profile .profile-content-title svg { margin-left: auto; flex-shrink: 0; }
+.coala-content--profile .profile-content-title svg { margin-left: auto; flex-shrink: 0; width: 26px; height: 26px; }
 .coala-content--profile a.profile-content-title:hover { text-decoration: underline; }
 .coala-content--profile .profile-content-list p { margin: 0; color: #6d6d6d; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .coala-content--profile .section-nav + .profile-section-card { margin-top: 24px; }

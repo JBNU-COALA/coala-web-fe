@@ -27,13 +27,23 @@ const renderPanel = () => {
   return view
 }
 
+it('replaces the question form with progress while submitting', async () => {
+  vi.mocked(researchApi.submit).mockImplementation(() => new Promise(() => {}))
+  renderPanel()
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '강화학습 연구' } })
+  fireEvent.click(screen.getByRole('button', { name: '연구 시작' }))
+  await screen.findByText('연구 진행 중')
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.getByText('강화학습 연구')).toBeTruthy()
+})
+
 it('opens from the toolbar and preserves the question after closing the modal', async () => {
   render(<MemoryRouter><ResearchAssistantPanel /></MemoryRouter>)
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(researchApi.get).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: '에이전트' }))
   fireEvent.change(screen.getByRole('textbox'), { target: { value: '보관할 질문' } })
-  fireEvent.click(screen.getByRole('button', { name: '연구 에이전트 닫기' }))
+  fireEvent.click(screen.getByRole('button', { name: '코알라 에이전트 닫기' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: '에이전트' }))
   expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('보관할 질문')

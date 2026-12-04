@@ -12,8 +12,8 @@
 .management-generations .management-arrow { display: grid; place-items: center; width: 34px; padding: 0; }
 .management-generations button:disabled { opacity: .3; cursor: default; }
 .management-term { margin: -12px 0 24px; text-align: center; color: #737373; font-size: 12px; }
-.management-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1000px; margin: auto; animation: management-enter 180ms ease-out; }
-.management-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 24px 18px 18px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; text-align: center; }
+.management-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2vw, 20px); max-width: 1000px; margin: auto; animation: management-enter 180ms ease-out; }
+.management-card { display: flex; flex: 1 1 260px; flex-direction: column; align-items: center; box-sizing: border-box; min-width: 0; max-width: 320px; padding: 24px 18px 18px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; text-align: center; }
 .management-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #e5e5e5; margin-bottom: 12px; }
 .management-role { border-radius: 20px; padding: 4px 10px; color: #555; background: #f4f4f4; font-size: 11px; }
 .management-card h2 { margin: 10px 0 8px; font-size: 16px; }
@@ -32,7 +32,6 @@
   .management-heading { margin-bottom: 20px; }
   .management-heading h1 { font-size: 20px; margin-bottom: 8px; }
   .management-heading > span { font-size: 12px; }
-  .management-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .management-card { padding: 16px 10px 12px; }
   .management-avatar { width: 56px; height: 56px; }
   .management-card h2 { font-size: 14px; }
@@ -63,9 +62,9 @@
 }
 
 .coala-app .management-page { padding: 0; }
-.management-body { padding: 28px 24px 56px; }
+.management-body { box-sizing: border-box; width: 100%; min-width: 0; padding: 28px clamp(16px, 3vw, 24px) 56px; }
 @media (max-width: 700px) {
-  .management-body { padding: 20px 12px 32px; }
+  .management-body { padding-block: 20px 32px; }
 }
 
 /* Touch feedback mirrors desktop hover, then settles after release. */

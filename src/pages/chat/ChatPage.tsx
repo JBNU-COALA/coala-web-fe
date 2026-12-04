@@ -11,6 +11,7 @@ import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
 import { Icon } from '@/components/ui/Icon'
 import { useChat } from '@/chat/ChatContext'
 import './chat.css'
+import './chat-interactions.css'
 
 function RoomAvatar({ room, userId }: { room: ChatRoom; userId: number }) {
   const other = room.members.find(member => member.userId !== userId)
@@ -94,6 +95,8 @@ function Conversation({ room }: { room: ChatRoom }) {
   const [error, setError] = useState('')
   const [invite, setInvite] = useState(false)
   const [details, setDetails] = useState(false)
+  const menuDialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => { if (details) menuDialog.current?.showModal() }, [details])
   const [leaving, setLeaving] = useState(false)
   const [historyBusy, setHistoryBusy] = useState(false)
   const [awayFromBottom, setAwayFromBottom] = useState(false)
@@ -201,8 +204,13 @@ function Conversation({ room }: { room: ChatRoom }) {
     setHistoryBusy(false)
   }
   return <section className="chat-conversation" aria-label="대화">
-    <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>{room.kind === 'GROUP' && <button aria-label="그룹 관리" aria-expanded={details} onClick={() => setDetails(!details)}><Icon name="settings" /></button>}</header>
-    {details && room.kind === 'GROUP' && <div className="chat-members"><div>{room.ownerId === user!.id && <button disabled={room.members.length >= 100} onClick={() => setInvite(true)}>멤버 초대</button>}<button onClick={() => setLeaving(true)}>그룹 나가기</button></div></div>}
+    <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>{room.kind === 'GROUP' && <button aria-label="채팅방 메뉴" aria-controls="chat-room-menu" aria-expanded={details} onClick={() => setDetails(!details)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>}</header>
+    {details && room.kind === 'GROUP' && <dialog ref={menuDialog} id="chat-room-menu" className="chat-menu-drawer" aria-label="채팅방 메뉴" onClose={() => setDetails(false)} onClick={event => { if (event.target === event.currentTarget) menuDialog.current?.close() }}>
+      <div className="chat-menu-content"><header><h2>채팅방 메뉴</h2><button type="button" aria-label="메뉴 닫기" onClick={() => menuDialog.current?.close()}><Icon name="close" /></button></header>
+      <h3>{roomTitle(room, user!.id)}</h3><p>참여자 {room.members.length}명</p>
+      <ul>{room.members.map(member => <li key={member.userId}><CharacterAvatar name={member.nickname || member.name} seed={member.userId} size="sm" /><span>{member.nickname || member.name}</span>{member.userId === room.ownerId && <small>방장</small>}</li>)}</ul>
+      <footer>{room.ownerId === user!.id && <button disabled={room.members.length >= 100} onClick={() => setInvite(true)}>멤버 초대</button>}<button onClick={() => { menuDialog.current?.close(); setLeaving(true) }}>그룹 나가기</button></footer></div>
+    </dialog>}
     {leaving && <div className="chat-leave" role="alert"><p>그룹을 나가면 대화를 더 이상 볼 수 없습니다. 나가시겠어요?</p><button disabled={busy} onClick={async () => { setBusy(true); try { await chatApi.leave(room.id); store.select(null); await store.refresh() } catch { setError('그룹을 나가지 못했습니다. 다시 시도해 주세요.') } finally { setBusy(false) } }}>나가기</button><button onClick={() => setLeaving(false)}>취소</button></div>}
     <div className="chat-messages" ref={viewport} onWheel={() => { scrollingToLatest.current = false }} onTouchStart={() => { scrollingToLatest.current = false }} onScroll={() => { const node = viewport.current; if (node) { const atBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 60; if (scrollingToLatest.current && !atBottom) return; scrollingToLatest.current = false; pinned.current = atBottom; setAwayFromBottom(!pinned.current); if (pinned.current) setNewMessageCount(0) } }}>
       {older[room.id] && <button className="chat-history" disabled={historyBusy} onClick={() => void loadOlder()}>{historyBusy ? '불러오는 중…' : '이전 메시지 보기'}</button>}
@@ -245,6 +253,24 @@ export function ChatPage() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'ALL' | 'DIRECT' | 'GROUP'>('ALL')
   const [unreadOnly, setUnreadOnly] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [selectedRooms, setSelectedRooms] = useState<string[]>([])
+  const [leaveBusy, setLeaveBusy] = useState(false)
+  const [leaveError, setLeaveError] = useState('')
+  const leaveSelected = async () => {
+    if (leaveBusy || !selectedRooms.length) return
+    setLeaveBusy(true); setLeaveError('')
+    const failed: string[] = []
+    for (const id of selectedRooms) {
+      try { await chatApi.leave(id); if (id === active) store.select(null) }
+      catch { failed.push(id) }
+    }
+    setSelectedRooms(failed)
+    if (failed.length) setLeaveError('일부 채팅방에서 나가지 못했습니다. 다시 시도해 주세요.')
+    else setDeleting(false)
+    try { await store.refresh() } catch { setLeaveError('목록을 새로고침하지 못했습니다.') }
+    setLeaveBusy(false)
+  }
   const onboarding = useChatOnboarding(user!.id)
   useEffect(() => () => store.select(null), [store])
   useEffect(() => {
@@ -283,8 +309,15 @@ export function ChatPage() {
         <label className="chat-search"><Icon name="search" size={16} /><input aria-label="대화 검색" value={query} onChange={e => setQuery(e.target.value)} placeholder="이름, 채팅방 검색" /></label>
         <div className="chat-filters" aria-label="채팅 종류">{([['ALL', '전체'], ['DIRECT', '개인'], ['GROUP', '그룹']] as const).map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
         <label className="chat-unread-filter"><input type="checkbox" checked={unreadOnly} onChange={e => setUnreadOnly(e.target.checked)} />안 읽은 메시지만 보기</label>
+        <div className="chat-selection-actions">
+          <button type="button" disabled={leaveBusy} aria-pressed={deleting} onClick={() => { setDeleting(!deleting); setSelectedRooms([]); setLeaveError('') }}>{deleting ? '취소' : '삭제'}</button>
+          {deleting && <button className="chat-primary" disabled={leaveBusy || !selectedRooms.length} onClick={() => void leaveSelected()}>{leaveBusy ? '나가는 중…' : `선택한 방 나가기 (${selectedRooms.length})`}</button>}
+        </div>
+        {deleting && <p className="chat-selection-hint">나갈 채팅방을 선택하세요. 나간 방의 대화는 더 이상 볼 수 없습니다.</p>}
+        {leaveError && <p className="chat-error" role="alert">{leaveError}</p>}
         <div key={`${filter}:${unreadOnly}`} className="chat-room-list">
-          {loading ? <ChatListSkeleton label="채팅방을 불러오는 중입니다." /> : visibleRooms.map(item => <button className={`chat-room${item.id === active ? ' is-active' : ''}`} key={item.id} onClick={() => store.select(item.id)} aria-current={item.id === active ? 'true' : undefined}>
+          {loading ? <ChatListSkeleton label="채팅방을 불러오는 중입니다." /> : visibleRooms.map(item => <button className={`chat-room${item.id === active ? ' is-active' : ''}`} key={item.id} role={deleting ? 'checkbox' : undefined} aria-checked={deleting ? selectedRooms.includes(item.id) : undefined} disabled={leaveBusy} onClick={() => deleting ? setSelectedRooms(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id]) : store.select(item.id)} aria-current={item.id === active ? 'true' : undefined}>
+            {deleting && <span className="chat-room-check" aria-hidden="true">{selectedRooms.includes(item.id) ? '✓' : ''}</span>}
             <RoomAvatar room={item} userId={user!.id} />
             <span className="chat-room-copy"><strong>{roomTitle(item, user!.id)}{item.kind === 'GROUP' && <em>{item.members.length}</em>}</strong><span>{item.lastMessage?.content || '대화를 시작해 보세요'}</span></span>
             <span className="chat-room-meta">{item.lastMessage && <time dateTime={item.lastMessage.sentAt}>{roomTime(item.lastMessage.sentAt)}</time>}{item.unreadCount > 0 && <span className="chat-unread" aria-label={`안 읽은 메시지 ${item.unreadCount}개`}>{item.unreadCount > 99 ? '99+' : item.unreadCount}</span>}</span>

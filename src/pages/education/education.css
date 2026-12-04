@@ -10,6 +10,25 @@
 .education-document { margin: 24px 0; overflow-wrap: anywhere; }
 .education-document .wmde-markdown { font-family: inherit; font-size: 14px; line-height: 1.9; }
 .education-document pre { max-width: 100%; overflow: auto; }
+.education-course-detail { min-width: 0; max-width: 1040px; margin-inline: auto; }
+.education-course-back { min-height: 36px; margin-bottom: 20px; font-size: 12px; text-decoration: none; color: #666; }
+.education-course-back:hover { color: #111; }
+.education-course-back > span { font-size: 18px; font-weight: 400; }
+.education-course-detail > .education-list-heading { margin-bottom: 12px; padding-bottom: 20px; }
+.education-course-detail > .education-list-heading h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -.03em; }
+.education-course-detail > .education-muted { margin: 0 0 28px; }
+.education-course-detail .education-document { padding: clamp(16px, 3vw, 32px); border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; }
+.education-course-detail .wmde-markdown { background: transparent; color: #333; --color-border-default: #e5e5e5; --color-border-muted: #eee; --color-canvas-subtle: #fafafa; --color-fg-default: #333; --color-fg-muted: #666; --color-accent-fg: #333; }
+.education-course-detail .wmde-markdown :is(h1, h2, h3) { padding: 0 0 12px; color: #222; letter-spacing: -.025em; line-height: 1.5; }
+.education-course-detail .wmde-markdown h1 { font-size: clamp(20px, 2.5vw, 26px); }
+.education-course-detail .wmde-markdown h2 { margin-top: 32px; font-size: 20px; }
+.education-course-detail .wmde-markdown blockquote { margin: 20px 0; padding: 14px 18px; border-left: 3px solid #aaa; border-radius: 0 8px 8px 0; background: #f7f7f7; color: #666; }
+.education-course-detail .wmde-markdown table { display: block; width: 100%; max-width: 100%; overflow-x: auto; margin-block: 24px; border-spacing: 0; font-size: 13px; }
+.education-course-detail .wmde-markdown table :is(th, td) { padding: 12px 16px; border-color: #e5e5e5; line-height: 1.7; }
+.education-course-detail .wmde-markdown table th { background: #f3f3f3; color: #333; font-weight: 600; text-align: left; white-space: nowrap; }
+.education-course-detail .wmde-markdown table tr { background: #fff; border-color: #e5e5e5; }
+.education-course-detail .wmde-markdown table tr:nth-child(2n) { background: #fafafa; }
+.education-course-detail .education-lesson { margin-top: 16px; padding: 20px; border: 1px solid #e5e5e5; border-radius: 12px; }
 .education-lesson { padding: 20px 0; border-top: 1px solid #e5e5e5; font-size: 14px; line-height: 1.8; }
 .education-lesson h3 { font-size: 15px; }
 .education-lesson label { display: flex; gap: 6px; align-items: center; font-size: 12px; flex-shrink: 0; }

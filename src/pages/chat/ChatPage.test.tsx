@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ chat: {} as Record<string, unknown> }))
 vi.mock('@/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
 vi.mock('@/chat/ChatContext', () => ({ useChat: () => mocks.chat }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
-vi.mock('@/api/chat', async original => ({ ...await original<typeof import('@/api/chat')>(), chatApi: { send: vi.fn() } }))
+vi.mock('@/api/chat', async original => ({ ...await original<typeof import('@/api/chat')>(), chatApi: { send: vi.fn(), leave: vi.fn() } }))
 const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
@@ -18,6 +18,30 @@ it('renders message bodies as plain text', () => {
   const view = render(<ChatPage />)
   expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy()
   expect(view.container.querySelector('.chat-bubble img')).toBeNull()
+})
+
+it('opens a group sidebar with its leave action from the menu', async () => {
+  mocks.chat.rooms = [{ ...room, kind: 'GROUP' }]
+  render(<ChatPage />)
+  fireEvent.click(screen.getByRole('button', { name: '채팅방 메뉴' }))
+  const menu = await screen.findByRole('dialog', { name: '채팅방 메뉴' })
+  expect(within(menu).getByRole('button', { name: '그룹 나가기' })).toBeTruthy()
+  expect(within(menu).getByText('참여자 2명')).toBeTruthy()
+})
+
+it('leaves checked rooms and retains failed rooms for retry', async () => {
+  mocks.chat.rooms = [room, { ...room, id: 'group', name: '스터디', kind: 'GROUP' }]
+  vi.mocked(chatApi.leave).mockResolvedValueOnce({} as Awaited<ReturnType<typeof chatApi.leave>>).mockRejectedValueOnce(new Error('network'))
+  render(<ChatPage />)
+  fireEvent.click(screen.getByRole('button', { name: '삭제' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /테스트 대화/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /스터디/ }))
+  fireEvent.click(screen.getByRole('button', { name: '선택한 방 나가기 (2)' }))
+  await screen.findByText('일부 채팅방에서 나가지 못했습니다. 다시 시도해 주세요.')
+  expect(chatApi.leave).toHaveBeenCalledWith('r')
+  expect(chatApi.leave).toHaveBeenCalledWith('group')
+  expect(screen.getByRole('checkbox', { name: /스터디/ }).getAttribute('aria-checked')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: /테스트 대화/ }).getAttribute('aria-checked')).toBe('false')
 })
 it('retries uncertain sends with the same UUID and body', async () => {
   vi.mocked(chatApi.send).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({} as Awaited<ReturnType<typeof chatApi.send>>)

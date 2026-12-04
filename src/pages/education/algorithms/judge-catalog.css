@@ -15,8 +15,8 @@
 .judge-catalog-filters input::placeholder { color: #858585; }
 .judge-catalog-filters input:focus-visible, .judge-catalog-filters select:focus-visible, .judge-catalog-reset:focus-visible { outline: 2px solid #5d5d5d; outline-offset: 2px; }
 .judge-catalog-facets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin-top: 20px; }
-.judge-catalog-facets fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.judge-catalog-facets legend { margin-bottom: 6px; padding: 0; color: #3b3b3b; font-size: 12px; font-weight: 600; }
+.judge-catalog-filters fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; }
+.judge-catalog-filters legend { margin-bottom: 0; padding: 0 5px; color: #3b3b3b; font-size: 12px; font-weight: 600; }
 .judge-catalog-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .judge-catalog .judge-track-summary { margin: 20px 0 0; padding: 16px 0; border: 0; border-bottom: 1px solid #e4e4e4; border-radius: 0; background: transparent; }
 .judge-catalog .judge-track-summary h3 { font-size: 15px; }

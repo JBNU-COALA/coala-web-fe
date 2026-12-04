@@ -644,6 +644,7 @@ export function ServicesPage() {
                       </div>
                       <div className="member-service-card-head">
                         <h3>{service.title}</h3>
+                        {service.tags.length > 0 && <span className="member-service-title-tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</span>}
                         <span className="member-service-status">{service.status}</span>
 
                       </div>
