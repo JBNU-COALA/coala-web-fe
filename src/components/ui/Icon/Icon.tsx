@@ -1,4 +1,7 @@
 export type IconName =
+  | 'cpu-color'
+  | 'memory-color'
+  | 'disk-color'
   | 'send'
   | 'copy-color'
   | 'link-color'
@@ -68,6 +71,12 @@ type IconProps = {
 
 const iconShape = (name: IconName) => {
   switch (name) {
+    case 'cpu-color':
+      return <g><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3" stroke="#7996ca" strokeWidth="2" /><rect x="5" y="5" width="14" height="14" rx="3" fill="#6089cc" stroke="none" /><rect x="8" y="8" width="8" height="8" rx="1.5" fill="#dceaff" stroke="none" /></g>
+    case 'memory-color':
+      return <g stroke="none"><rect x="2" y="5" width="20" height="13" rx="2" fill="#779d78" /><path d="M5 18v3m4-3v3m6-3v3m4-3v3" stroke="#d9b467" strokeWidth="2" /><rect x="5" y="8" width="6" height="6" rx="1" fill="#345a44" /><rect x="13" y="8" width="6" height="6" rx="1" fill="#345a44" /></g>
+    case 'disk-color':
+      return <g stroke="none"><rect x="4" y="2" width="16" height="20" rx="3" fill="#b2a1ce" /><circle cx="12" cy="10" r="5" fill="#eee8f7" /><circle cx="12" cy="10" r="1.5" fill="#8268ad" /><path d="m12 10 5 7" stroke="#8268ad" strokeWidth="2" /><circle cx="8" cy="19" r="1" fill="#fff" /></g>
     case 'image-color':
       return <g stroke="none"><rect x="2" y="3" width="20" height="18" rx="4" fill="#dce9fb" /><circle cx="8" cy="8" r="2" fill="#efbd5c" /><path d="m3 17 5-5 4 4 4-7 5 8v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="#638bce" /><path d="m12 16 4-7 5 8v1a2 2 0 0 1-2 2h-3Z" fill="#91b4df" /></g>
     case 'copy-color':

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import MDEditor from '@uiw/react-md-editor/nohighlight'
 import { Icon } from '@/components/ui/Icon'
 import { useAuth } from '@/auth/AuthContext'
@@ -15,7 +15,7 @@ import { JudgeCodeEditor } from './JudgeCodeEditor'
 import { JudgeResizeHandle } from './JudgeResizeHandle'
 import { judgeFilename, judgeHighlightLanguage } from './judgeLanguage'
 import { JudgeSample } from './JudgeSample'
-import { JudgeVerdict, SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
+import { SubmissionDetail, SubmissionHistory } from './JudgeSubmissions'
 import { SelectControl, type SelectControlOption } from '@/components/ui/SelectControl'
 import { useJudgeProgress } from './useJudgeProgress'
 import { JudgeProblems } from './JudgeCurriculum'
@@ -45,6 +45,7 @@ function Problem() {
 
 const starters = { javascript: '// 표준 입력을 읽고 정답을 출력하세요.\nconst fs = require("fs");\nconst input = fs.readFileSync(0, "utf8").trim();\n', python: '# 표준 입력을 읽고 정답을 출력하세요.\n', cpp17: '#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    \n    return 0;\n}\n' }
 function ProblemSolve({ id }: { id: string }) {
+  const navigate = useNavigate()
   const { isLoggedIn, user } = useAuth()
   const [expanded, setExpanded] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -84,16 +85,13 @@ function ProblemSolve({ id }: { id: string }) {
   const [sources, setSources] = useState(starters)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<JudgeSubmission | null>(null)
   const [customInput, setCustomInput] = useState<string | null>(null)
   const [runBusy, setRunBusy] = useState(false)
   const [runError, setRunError] = useState<string | null>(null)
   const [runResult, setRunResult] = useState<JudgeSubmission | null>(null)
   useJudgeProgress(runResult, setRunResult)
-  useJudgeProgress(result, setResult)
-  const grading = result ? isJudgeActive(result.verdict) : false
   const running = runResult ? isJudgeActive(runResult.verdict) : false
-  const locked = busy || grading || runBusy || running
+  const locked = busy || runBusy || running
   const input = customInput ?? resource.data?.samples[0]?.input ?? ''
   const learning = resource.data?.learning
   const difficulty = learning ? getDifficulty(learning) : null
@@ -101,8 +99,8 @@ function ProblemSolve({ id }: { id: string }) {
   const submit = async () => {
     if (locked || !supported || !isLoggedIn || !user?.verified) return
     if (new TextEncoder().encode(sources[language]).length > 65536) { setError('소스 코드는 64KB 이하로 제출해 주세요.'); return }
-    setBusy(true); setError(null); setResult(null)
-    try { setResult(await judgeApi.submit(id, language, sources[language])) }
+    setBusy(true); setError(null)
+    try { await judgeApi.submit(id, language, sources[language]); navigate(`${base}/submissions`) }
     catch (cause) { setError(featureError(cause)) }
     finally { setBusy(false) }
   }
@@ -162,7 +160,7 @@ function ProblemSolve({ id }: { id: string }) {
           <JudgeResizeHandle label="입력과 출력 높이 조절" axis="y" value={inputHeight} min={35} max={70} onChange={setInputHeight} />
           <section className="judge-output-panel" aria-labelledby="judge-output-title">
             <div className="judge-io-heading"><h4 id="judge-output-title">출력</h4>
-              <span role="status">{runBusy ? '실행 요청 중…' : running ? (runResult?.verdict === 'QUEUED' ? '실행 대기 중…' : '실행 중…')
+              <span role="status" className="judge-run-status">{(runBusy || running) && <span className="judge-verdict-spinner" aria-hidden="true" />}{runBusy ? '실행 요청 중…' : running ? (runResult?.verdict === 'QUEUED' ? '실행 대기 중…' : '실행 중…')
                 : runResult ? (runResult.verdict === 'OK' ? '실행 완료' : runResult.verdict === 'SYSTEM_ERROR' ? '실행 서버 오류. 다시 실행해 주세요.' : verdictText[runResult.verdict] ?? runResult.verdict) : ''}</span></div>
             {runError && <p role="alert" className="education-message">{runError}</p>}
             {runResult && !running ? <>
@@ -176,14 +174,10 @@ function ProblemSolve({ id }: { id: string }) {
         </div>
         {!supported && <p className="education-muted">이 문제의 채점 서버는 선택한 언어를 아직 지원하지 않습니다. 코드 작성은 가능하며, 제출하려면 지원하는 언어를 선택해 주세요.</p>}
         <div className="judge-submit-row">{isLoggedIn && user?.verified
-          ? <><button className="judge-submit-button judge-run-button" disabled={locked || !supported || !sources[language].trim()} onClick={() => void run()}>{runBusy || running ? '실행 중…' : '실행'}</button>
-            <button className="judge-submit-button" disabled={locked || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '제출 중…' : grading ? '채점 중…' : '제출'}</button></>
+          ? <><button className="judge-submit-button judge-run-button" disabled={locked || !supported || !sources[language].trim()} onClick={() => void run()}>{(runBusy || running) && <span className="judge-verdict-spinner" aria-hidden="true" />}{runBusy || running ? '실행 중…' : '실행'}</button>
+            <button className="judge-submit-button" disabled={locked || !supported || !sources[language].trim()} onClick={() => void submit()}>{busy ? '제출 중…' : '제출'}</button></>
           : <PracticeAccessLink className="education-button is-primary" action="제출하기" />}</div>
         {error && <p role="alert" className="education-message">{error}</p>}
-        {busy && <div role="status" className="judge-result"><JudgeVerdict verdict="RUNNING" /><span className="education-muted">코드를 컴파일하고 테스트 케이스로 채점하고 있어요.</span></div>}
-        {result && <div role="status" className="judge-result"><JudgeVerdict verdict={result.verdict} submission={result} />
-          {result.diagnostic && <Link className="judge-diagnostic-link" to={`${base}/submissions/${result.id}`}>컴파일 메시지 보기</Link>}
-          <Link to={`${base}/submissions`}>내 제출 기록 보기</Link></div>}
       </section>
   </>
   return <>

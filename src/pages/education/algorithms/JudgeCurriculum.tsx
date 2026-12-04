@@ -10,6 +10,7 @@ import { judgeApi, type JudgeConcept, type JudgeProblemSummary } from '@/api/jud
 import { useCtfResource } from '../hacking/useCtfResource'
 import { CtfResourceState } from '../hacking/CtfUi'
 import { base, tiers, tierOrder, stages, getDifficulty, levelLabel } from './curriculumDifficulty'
+import '../education-badges.css'
 import './judge-catalog.css'
 
 export function JudgeProblems() {
@@ -132,7 +133,7 @@ function ProblemRow({ problem, trackTitle, showProgress }: { problem: JudgeProbl
   return <li>
     <Link className="judge-problem-link" to={`${base}/problems/${problem.id}`} aria-labelledby={label}
       aria-describedby={[level, context && goal, showProgress && status].filter(Boolean).join(' ')}>
-      <span id={level} className="judge-level">{difficulty ? <><span>{tiers[difficulty.tier]}</span><strong>{difficulty.stage}</strong></> : levelLabel(difficulty)}</span>
+      <span id={level} className="judge-level" data-tier={difficulty?.tier}>{difficulty ? <><span>{tiers[difficulty.tier]}</span><strong>{difficulty.stage}</strong></> : levelLabel(difficulty)}</span>
       <span className="judge-problem-label"><strong id={label}>{problem.title}</strong>
         {context && <small id={goal}>{context}</small>}
       </span>

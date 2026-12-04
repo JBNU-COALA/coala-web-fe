@@ -94,6 +94,5 @@ export function JupyterPage() {
       }} />}
     </div>
     {launchError && <p className="education-message" role="alert">{launchError}</p>}
-    <div className="jupyter-features"><span><strong>01</strong>브라우저에서 바로 실습</span><span><strong>02</strong>내 계정의 개인 공간</span><span><strong>03</strong>JupyterLab 작업 환경</span></div>
   </section>{isLoggedIn && user?.verified && <NotebookGpuPanel key={user.id} href={href} />}</>
 }

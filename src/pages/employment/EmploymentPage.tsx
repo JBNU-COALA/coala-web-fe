@@ -26,7 +26,7 @@ const stages: Record<string, string> = { DOCUMENT: '서류', ASSIGNMENT: '과제
 const outcomeLabel = (outcome: EmploymentOutcome) => outcome === 'ACCEPTED' ? '합격' : '불합격'
 export function EmploymentPage() {
   return <section className="coala-content page-frame employment-page">
-    <CommunityBanner title="졸업생" description="Alumni" headingLevel={1} />
+    <CommunityBanner title="합격 후기 게시판" description="취업과 합격 경험을 함께 나누는 공간입니다." headingLevel={1} />
     <div className="page-container page-frame-body"><Routes>
       <Route index element={<EmploymentListPage />} />
       <Route path="new" element={<RequireAuth><EmploymentEditor /></RequireAuth>} />
@@ -52,7 +52,7 @@ function EmploymentListPage() {
   const resource = useCtfResource(load, revision + (user?.id ?? 0))
   const change = (key: string, value: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); if (key !== 'page') next.delete('page'); setParams(next) }
   return <>
-    <ListingControls label="졸업생 글 검색"
+    <ListingControls label="합격 후기 검색"
       search={<form className="employment-search-form" onSubmit={(event) => { event.preventDefault(); change('q', search.trim()) }}><SearchField value={search} onChange={setSearch} placeholder="회사명이나 제목으로 검색" /></form>}
       actions={<Link className="education-button is-primary" to={isLoggedIn ? `${root}/new` : '/login'}><Icon name="pencil-color" size={16} />글 작성</Link>}
     >
@@ -84,7 +84,7 @@ function EmploymentDetail() {
   const [error, setError] = useState<string | null>(null)
   const review = resource.data
   const remove = async () => { if (!review || busy) return; setBusy(true); try { await employmentApi.delete(review.id); navigate(root) } catch (cause) { setError(featureError(cause)); setBusy(false) } }
-  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />졸업생 게시판</Link><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
+  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />합격 후기 게시판</Link><CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {error && <p role="alert" className="education-message">{error}</p>}
     {review && <article className="employment-detail"><header><span className={`employment-outcome ${review.outcome.toLowerCase()}`}>{outcomeLabel(review.outcome)}</span><h2>{review.title}</h2><p className="employment-review-meta"><span>{review.author}</span><time>{koreanDateKey(review.createdAt)}</time></p></header>
       <dl className="employment-facts">{[['회사', review.company], ['계열', review.industry], ['직무', review.role], ['채용 연도', review.recruitmentYear], ['전형', stages[review.stage]]].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
@@ -110,7 +110,7 @@ function EmploymentEditor({ initial }: { initial?: EmploymentReview }) {
   const [error, setError] = useState<string | null>(null)
   const field = <K extends keyof EmploymentReviewInput>(key: K, value: EmploymentReviewInput[K]) => setForm((current) => ({ ...current, [key]: value }))
   const submit = async (event: FormEvent) => { event.preventDefault(); if (busy) return; setBusy(true); setError(null); try { const saved = await employmentApi.save(form, initial?.id); navigate(`${root}/${saved.id}`) } catch (cause) { setError(featureError(cause)); setBusy(false) } }
-  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />졸업생 게시판</Link><h2 className="employment-editor-title">{initial ? '글 수정' : '졸업생 글 작성'}</h2>
+  return <><Link className="employment-back" to={root}><Icon name="chevron-left" size={14} />합격 후기 게시판</Link><h2 className="employment-editor-title">{initial ? '글 수정' : '합격 후기 작성'}</h2>
     <CtfResourceState {...options} retry={() => setRevision((value) => value + 1)} />
     {error && <p className="education-message" role="alert">{error}</p>}
     {options.data && <form id="employment-review-form" className="employment-form" onSubmit={submit}><fieldset disabled={busy}>

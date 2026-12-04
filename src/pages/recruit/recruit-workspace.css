@@ -261,3 +261,9 @@
 .coala-app .recruit-qa-submit svg { flex-shrink: 0; }
 
 .coala-content--recruit.recruit-detail-page .recruit-comment:last-child { border-bottom: 0; }
+.coala-app .coala-content--recruit > .recruit-list-controls,
+.coala-app .coala-content--recruit > .recruit-page-actions { padding-top: 32px; }
+@media (max-width: 700px) {
+  .coala-app .coala-content--recruit > .recruit-list-controls,
+  .coala-app .coala-content--recruit > .recruit-page-actions { padding-top: 24px; }
+}

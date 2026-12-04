@@ -18,6 +18,7 @@ import { EducationEmptyState } from '../EducationEmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { CtfHint } from './CtfHint'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
+import '../education-badges.css'
 
 export function ChallengeList({ api, session }: CtfWorkspace) {
   const [params, setParams] = useSearchParams()
@@ -56,8 +57,8 @@ export function ChallengeList({ api, session }: CtfWorkspace) {
     {resource.data && <>
       {visible.length ? <div ref={revealRef} className="ctf-table-scroll"><table className="ctf-table"><thead><tr><th>문제</th><th>분야</th><th>난이도</th><th>점수</th><th>풀이 방식</th><th>상태</th></tr></thead><tbody key={pagination.page} className="ctf-challenge-page">
         {pagination.pageItems.map((challenge) => <tr key={challenge.id} className="ctf-challenge-row">
-          <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link><span className="ctf-problem-mode"><small>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td>
-          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : 'ctf-status'}>{challenge.solved ? 'Solved' : session ? '미해결' : '—'}</span></td>
+          <td><Link to={routes.education.hacking.challenge(challenge.id)}>{challenge.title}</Link><span className="ctf-problem-mode"><small className={`education-badge mode-${challenge.type}`}>{challenge.type === 'dynamic' ? '문제에서 환경 생성' : '환경 생성 불필요'}</small></span></td>
+          <td>{categoryLabels[challenge.category] ?? challenge.category}</td><td><span className={`education-badge difficulty-${challenge.difficulty}`}>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</span></td><td>{challenge.points}</td><td>{challenge.type === 'dynamic' ? '서버 실습' : '파일·자료 분석'}</td><td><span className={challenge.solved ? 'ctf-status is-solved' : session ? 'ctf-status is-unsolved' : 'ctf-status'}>{challenge.solved ? 'Solved' : session ? '미해결' : '—'}</span></td>
         </tr>)}
       </tbody></table></div> : <EducationEmptyState icon="search" title={all.length ? '조건에 맞는 문제가 없습니다.' : '등록된 문제가 없습니다.'} />}
       <Pagination {...pagination} onChange={pagination.setPage} />
@@ -104,7 +105,7 @@ function ChallengeDetailContent({ api, session, id }: CtfWorkspace & { id: strin
     </ConfirmDialog>
     {challenge && <article className="ctf-challenge-detail">
       <div className="ctf-view-heading"><h2>{challenge.title}</h2><span>{challenge.solved || solved ? '해결 완료' : `${challenge.points}점`}</span></div>
-      <dl className="ctf-metadata"><div><dt>분야</dt><dd>{categoryLabels[challenge.category] ?? challenge.category}</dd></div><div><dt>난이도</dt><dd>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</dd></div><div><dt>출제</dt><dd>{challenge.author}</dd></div><div><dt>해결</dt><dd>{challenge.solve_count}명</dd></div></dl>
+      <dl className="ctf-metadata"><div><dt>분야</dt><dd>{categoryLabels[challenge.category] ?? challenge.category}</dd></div><div><dt>난이도</dt><dd><span className={`education-badge difficulty-${challenge.difficulty}`}>{difficultyLabels[challenge.difficulty] ?? challenge.difficulty}</span></dd></div><div><dt>출제</dt><dd>{challenge.author}</dd></div><div><dt>해결</dt><dd>{challenge.solve_count}명</dd></div></dl>
       <div className="ctf-detail-layout">
       <ChallengeEnvironment api={api} session={session} challenge={challenge} />
       <div className="ctf-detail-main">

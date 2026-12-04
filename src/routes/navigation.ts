@@ -140,7 +140,7 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
     { id: 'about-recruiting', label: '리크루팅', icon: 'users', path: '/recruiting' },
   ],
   community: [
-    { id: 'community-alumni', label: '졸업생', icon: 'file', path: routes.community.alumni },
+    { id: 'community-alumni', label: '합격 후기 게시판', icon: 'file', path: routes.community.alumni },
     { id: 'community-board', label: '게시판', icon: 'message', path: routes.community.board },
     { id: 'community-qna', label: '질문게시판', icon: 'help-circle', path: routes.community.qna },
     { id: 'community-info', label: '정보공유', icon: 'book', path: routes.community.info },

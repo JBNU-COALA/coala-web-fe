@@ -52,9 +52,6 @@ export function RecruitCard({ item, variant, categoryLabel, application, onSelec
             <CharacterAvatar name={author} seed={item.authorId ?? item.id} size="xs" />
             {author}
           </span>
-          {variant === 'managed' && (
-            <button type="button" className="recruit-listing-action" onClick={() => onSelect(item.id)}>관리</button>
-          )}
           {variant === 'applied' && (
             <span className="recruit-listing-actions">
               <span className={`recruit-application-status recruit-application-status--${application?.status}`}>

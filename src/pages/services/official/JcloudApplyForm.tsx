@@ -84,9 +84,9 @@ export function JcloudApplyForm({ onSubmit }: JcloudApplyFormProps) {
             >
               <p className="jcloud-instance-label">{type.label}</p>
               <ul className="jcloud-spec-list">
-                <li><Icon name="settings" size={11} />{type.specs.cpu}</li>
-                <li><Icon name="layout" size={11} />{type.specs.ram}</li>
-                <li><Icon name="file" size={11} />{type.specs.disk}</li>
+                <li><Icon name="cpu-color" size={14} />{type.specs.cpu}</li>
+                <li><Icon name="memory-color" size={14} />{type.specs.ram}</li>
+                <li><Icon name="disk-color" size={14} />{type.specs.disk}</li>
               </ul>
             </button>
           ))}

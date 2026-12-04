@@ -221,7 +221,12 @@ function Conversation({ room }: { room: ChatRoom }) {
     setHistoryBusy(false)
   }
   return <section className="chat-conversation" aria-label="대화">
-    <header className="chat-conversation-header"><button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button><RoomAvatar room={room} userId={user!.id} /><div><h2>{roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>{room.kind === 'GROUP' && <button aria-label="채팅방 메뉴" aria-controls="chat-room-menu" aria-expanded={details} onClick={() => setDetails(!details)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>}</header>
+    <header className="chat-conversation-header">
+      <button className="chat-back" aria-label="채팅 목록으로" onClick={() => store.select(null)}><Icon name="chevron-left" /></button>
+      {room.kind === 'GROUP' ? <button className="chat-profile-open" aria-label="채팅방 프로필 관리" aria-haspopup="dialog" onClick={() => setDetails(true)}><RoomAvatar room={room} userId={user!.id} /></button> : <RoomAvatar room={room} userId={user!.id} />}
+      <div><h2>{room.kind === 'GROUP' ? <button className="chat-title-open" aria-haspopup="dialog" onClick={() => setDetails(true)}>{roomTitle(room, user!.id)}</button> : roomTitle(room, user!.id)}</h2><RoomPresence room={room} onlineIds={presence.filter(member => member.online && room.members.some(m => m.userId === member.userId)).map(member => member.userId)} /></div>
+      {room.kind === 'GROUP' && <button aria-label="채팅방 메뉴" aria-controls="chat-room-menu" aria-expanded={details} onClick={() => setDetails(!details)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>}
+    </header>
     {details && room.kind === 'GROUP' && <dialog ref={menuDialog} id="chat-room-menu" className="chat-menu-drawer" aria-label="채팅방 메뉴" onClose={() => setDetails(false)} onClick={event => { if (event.target === event.currentTarget) menuDialog.current?.close() }}>
       <div className="chat-menu-content"><header><h2>채팅방 메뉴</h2><button type="button" aria-label="메뉴 닫기" onClick={() => menuDialog.current?.close()}><Icon name="close" /></button></header>
       <h3>{roomTitle(room, user!.id)}</h3><p>참여자 {room.members.length}명</p>
@@ -323,14 +328,10 @@ export function ChatPage() {
         <button aria-label="그룹 채팅 목록" aria-pressed={filter === 'GROUP'} onClick={() => setFilter('GROUP')}><Icon name="users-color" size={21} /></button>
       </nav>
       <aside className="chat-sidebar" aria-label="채팅방 목록">
-        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-talk-wordmark.png" alt="" width="112" height="37" /></h1></div><div className="chat-head-actions"><button className="chat-help" aria-label="코알라톡 사용법" title="사용법" onClick={onboarding.show}><Icon name="help-circle" size={20} /></button><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button></div></header>
+        <header><div className="chat-brand"><img src="/koala-talk-mascot.png" alt="" width="32" height="32" /><h1 className="chat-wordmark" aria-label="Coala Talk"><img src="/coala-talk-wordmark.png" alt="" width="112" height="37" /></h1></div><div className="chat-head-actions"><button className="chat-help" aria-label="코알라톡 사용법" title="사용법" onClick={onboarding.show}><Icon name="help-circle" size={20} /></button><button className="chat-new" aria-label="새 대화" title="새 대화" onClick={() => setCreating(true)}><Icon name="plus" size={20} /></button><button type="button" className="chat-delete" disabled={leaveBusy} aria-label={deleting ? '선택 취소' : '삭제'} title={deleting ? '선택 취소' : '채팅방 선택 삭제'} aria-pressed={deleting} onClick={() => { setDeleting(!deleting); setSelectedRooms([]); setLeaveError('') }}><Icon name="trash-color" size={20} /></button></div></header>
         <label className="chat-search"><Icon name="search" size={16} /><input aria-label="대화 검색" value={query} onChange={e => setQuery(e.target.value)} placeholder="이름, 채팅방 검색" /></label>
         <div className="chat-filters" aria-label="채팅 종류">{([['ALL', '전체'], ['DIRECT', '개인'], ['GROUP', '그룹']] as const).map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>
         <label className="chat-unread-filter"><input type="checkbox" checked={unreadOnly} onChange={e => setUnreadOnly(e.target.checked)} />안 읽은 메시지만 보기</label>
-        <div className="chat-selection-actions">
-          <button type="button" disabled={leaveBusy} aria-pressed={deleting} onClick={() => { setDeleting(!deleting); setSelectedRooms([]); setLeaveError('') }}>{deleting ? '취소' : '삭제'}</button>
-          {deleting && <button className="chat-primary" disabled={leaveBusy || !selectedRooms.length} onClick={() => void leaveSelected()}>{leaveBusy ? '나가는 중…' : `선택한 방 나가기 (${selectedRooms.length})`}</button>}
-        </div>
         {deleting && <p className="chat-selection-hint">나갈 채팅방을 선택하세요. 나간 방의 대화는 더 이상 볼 수 없습니다.</p>}
         {leaveError && <p className="chat-error" role="alert">{leaveError}</p>}
         <div key={`${filter}:${unreadOnly}`} className="chat-room-list">
@@ -342,6 +343,7 @@ export function ChatPage() {
           </button>)}
           {!loading && !visibleRooms.length && <div className="chat-empty"><Icon name="message-color" size={28} /><p>{rooms.length ? '검색 결과가 없습니다.' : '아직 대화가 없습니다.'}</p><small>{rooms.length ? '다른 이름이나 채팅 종류로 찾아보세요.' : '상단의 + 버튼으로 대화를 시작하세요.'}</small></div>}
         </div>
+        {deleting && <div className="chat-selection-actions"><button className="chat-primary" disabled={leaveBusy || !selectedRooms.length} onClick={() => void leaveSelected()}>{leaveBusy ? '나가는 중…' : `선택한 방 나가기 (${selectedRooms.length})`}</button></div>}
         <footer className="chat-sidebar-footer"><span className={`chat-connection is-${connectionState}`} role="status" title={status}><span className="chat-status-dot" aria-hidden="true" />{connectionState === 'live' ? 'Live' : connectionState === 'error' ? '연결 오류' : connectionState === 'unstable' ? '연결 불안정' : '연결 중'}</span></footer>
       </aside>
       {room ? <Conversation key={room.id} room={room} /> : active ? <section className="chat-conversation chat-conversation--loading"><div className="chat-messages"><ChatMessagesSkeleton label="대화를 불러오는 중입니다." /></div><button type="button" className="chat-history" onClick={() => store.select(null)}>목록으로 돌아가기</button></section> : <section className="chat-welcome"><img className="chat-mascot" src="/koala-talk-mascot.png" alt="주황색 말풍선을 안고 있는 코알라" width="180" height="180" /><h2>코알라톡에서 이야기를 나눠요</h2><p>채팅을 선택하거나 새로운 대화를 시작하세요.</p><button className="chat-primary" onClick={() => setCreating(true)}><Icon name="plus" size={15} /> 새 대화</button></section>}

@@ -29,6 +29,15 @@ it('opens a group sidebar with its leave action from the menu', async () => {
   expect(within(menu).getByText('참여자 2명')).toBeTruthy()
 })
 
+it('opens image settings and member invitations from the group profile', async () => {
+  mocks.chat.rooms = [{ ...room, kind: 'GROUP', ownerId: 1 }]
+  render(<ChatPage />)
+  fireEvent.click(screen.getByRole('button', { name: '채팅방 프로필 관리' }))
+  const menu = within(await screen.findByRole('dialog', { name: '채팅방 메뉴' }))
+  expect(menu.getByRole('button', { name: '그룹 이미지 선택 버튼' })).toBeTruthy()
+  expect(menu.getByRole('button', { name: '멤버 초대' })).toBeTruthy()
+})
+
 it('leaves checked rooms and retains failed rooms for retry', async () => {
   mocks.chat.rooms = [room, { ...room, id: 'group', name: '스터디', kind: 'GROUP' }]
   vi.mocked(chatApi.leave).mockResolvedValueOnce({} as Awaited<ReturnType<typeof chatApi.leave>>).mockRejectedValueOnce(new Error('network'))

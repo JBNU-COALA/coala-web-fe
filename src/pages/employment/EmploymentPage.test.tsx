@@ -36,8 +36,8 @@ describe('alumni board', () => {
   it('shows the alumni name and canonical links after opening a saved employment URL', async () => {
     renderAt('/community/employment?outcome=REJECTED&company=Example%20Corp&page=2')
     const post = await screen.findByRole('link', { name: '면접 후기' })
-    expect(screen.getByRole('heading', { name: '졸업생', level: 1 })).toBeTruthy()
-    expect(screen.getByText('Alumni')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: '합격 후기 게시판', level: 1 })).toBeTruthy()
+    expect(screen.getByText('취업과 합격 경험을 함께 나누는 공간입니다.')).toBeTruthy()
     expect(post.getAttribute('href')).toBe('/community/alumni/1')
     expect(employmentApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ outcome: 'REJECTED', company: 'Example Corp', page: 2 }), expect.any(AbortSignal))
   })

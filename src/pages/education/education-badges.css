@@ -1,0 +1,17 @@
+/* User-requested colors distinguish learning difficulty and completion states. */
+.education-page .education-badge,
+.education-page .ctf-status:is(.is-solved, .is-unsolved),
+.education-page .judge-catalog :is(.judge-ac, .judge-unsolved) { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; font-size: 11px; line-height: 1.5; font-weight: 600; white-space: nowrap; }
+.education-page .ctf-status.is-solved,
+.education-page .judge-catalog .judge-ac { background: #b6ff00; color: #172000; }
+.education-page .ctf-status.is-unsolved,
+.education-page .judge-catalog .judge-unsolved { background: #fff0e5; color: #9a4500; }
+.education-page .difficulty-easy,
+.education-page .judge-level[data-tier="BASIC"] { background: #e7f2ff; color: #215ca0; }
+.education-page .difficulty-medium,
+.education-page .judge-level[data-tier="INTERMEDIATE"] { background: #fff2cf; color: #825500; }
+.education-page .difficulty-hard,
+.education-page .judge-level[data-tier="ADVANCED"] { background: #f0e8ff; color: #6b3eaa; }
+.education-page .mode-static { background: #e4f5f1; color: #21675a; }
+.education-page .mode-dynamic { background: #e9edff; color: #4957a4; }
+.education-page .judge-level[data-tier] strong { color: inherit; }

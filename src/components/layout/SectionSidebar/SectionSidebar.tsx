@@ -4,6 +4,7 @@ import { isAdminUser } from '@/auth/adminAccess'
 import { Icon } from '@/components/ui/Icon'
 import { isNavPathActive, sectionIcons, type HeaderNavItem, type HeaderSubNavItem } from '@/routes/navigation'
 import { routes } from '@/routes/paths'
+import './sidebar-motion.css'
 
 type SectionSidebarProps = {
   section: HeaderNavItem

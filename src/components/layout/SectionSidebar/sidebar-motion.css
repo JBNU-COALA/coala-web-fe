@@ -1,0 +1,10 @@
+.coala-sidebar .coala-sidebar-link,
+.coala-sidebar .coala-sidebar-sublink { transition: background-color 200ms ease, color 200ms ease, transform 160ms ease, box-shadow 200ms ease; }
+.coala-sidebar .coala-sidebar-link:active,
+.coala-sidebar .coala-sidebar-sublink:active { transform: scale(.98); }
+.coala-sidebar .coala-sidebar-submenu { animation: sidebar-submenu-in 180ms ease-out; }
+@keyframes sidebar-submenu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .coala-sidebar .coala-sidebar-link, .coala-sidebar .coala-sidebar-sublink { transition: none; transform: none; }
+  .coala-sidebar .coala-sidebar-submenu { animation: none; }
+}

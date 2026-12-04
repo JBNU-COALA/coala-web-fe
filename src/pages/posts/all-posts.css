@@ -15,16 +15,16 @@
 .community-board-search .search-field { width: 100%; max-width: none; }
 .community-board-query { border: 0; background: #f5f5f5; padding: 8px 12px; margin-top: 12px; color: #555555; cursor: pointer; }
 .community-board-posts { list-style: none; margin: 0; padding: 0; }
-.community-board-post { padding: 30px 0; border-bottom: 1px solid #e4e4e4; }
+.community-board-post { padding: 18px 0; border-bottom: 1px solid #e4e4e4; }
 .community-board-post-link { display: flex; gap: 28px; align-items: flex-start; width: 100%; padding: 0; border: 0; text-align: left; color: inherit; background: transparent; cursor: pointer; }
 .community-board-post-copy { min-width: 0; flex: 1; }
 .community-board-post-heading { display: flex; align-items: center; gap: 10px; }
-.community-board-tag { flex-shrink: 0; border: 1px solid #e4e4e4; border-radius: 12px; padding: 3px 8px; font-size: 14px; line-height: 1.5; font-weight: 500; }
-.community-board-post-heading strong { min-width: 0; font-size: 19px; line-height: 1.55; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.community-board-tag { flex-shrink: 0; border: 1px solid #e4e4e4; border-radius: 10px; padding: 2px 6px; font-size: 11px; line-height: 1.5; font-weight: 500; }
+.community-board-post-heading strong { min-width: 0; font-size: 16px; line-height: 1.45; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .community-board-post-link:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.community-board-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-top: 12px; font-size: 15px; line-height: 1.8; color: #7c7c7c; }
+.community-board-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-top: 7px; font-size: 13px; line-height: 1.6; color: #7c7c7c; }
 .community-board-thumbnail { width: 120px; height: 88px; flex: 0 0 120px; object-fit: cover; border-radius: 12px; }
-.community-board-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; color: #878787; }
+.community-board-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: #878787; }
 .community-board-author { display: inline-flex; align-items: center; gap: 9px; max-width: 50%; margin-right: 4px; }
 .community-board-author > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .community-board-post-meta .character-avatar { width: 26px; height: 26px; }
@@ -53,10 +53,10 @@
   .community-board-filters { order: -1; width: 100%; padding: 16px; }
   .community-board-filters h2 { margin-bottom: 12px; }
   .community-board-filters > div { gap: 8px; }
-  .community-board-post { padding-block: 24px; }
+  .community-board-post { padding-block: 16px; }
   .community-board-post-link { gap: 14px; }
   .community-board-post-heading { flex-wrap: wrap; gap: 8px; }
-  .community-board-post-heading strong { width: 100%; font-size: 17px; }
+  .community-board-post-heading strong { width: 100%; font-size: 15px; }
   .community-board-thumbnail { width: 82px; height: 70px; flex-basis: 82px; }
   .community-board-excerpt { font-size: 14px; }
   .community-board-post-meta { gap: 8px; font-size: 12px; }
