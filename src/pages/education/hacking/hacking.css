@@ -294,3 +294,11 @@
 .ctf-help-bubble::before { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; background: #1f2328; transform: translateX(-50%) rotate(45deg); }
 .ctf-help:hover .ctf-help-bubble, .ctf-help:focus-within .ctf-help-bubble, .ctf-help.is-open .ctf-help-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
 @media (prefers-reduced-motion: reduce) { .ctf-help-bubble { transition: none; } }
+
+.coala-app .ctf-environment .ctf-environment-action { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; }
+.ctf-instance-list { display: grid; gap: 12px; }
+.ctf-instance-list > li { display: block; padding: 18px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fafafa; }
+.ctf-instance-list > li > a { display: inline-block; margin-bottom: 12px; color: #262626; font-size: 15px; text-decoration: none; }
+.ctf-instance-list .ctf-instance-actions { margin-top: 8px; }
+.coala-app .ctf-instance-list .ctf-instance-actions .ctf-open-button { flex: 0 1 auto; }
+.coala-app .ctf-instance-list .education-button { align-self: center; min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; background: white; }

@@ -14,6 +14,7 @@ import { educationApi } from '@/api/education'
 import { CourseLinks } from '../CoursePages'
 import { isSameUserId } from '@/auth/userIdentity'
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar'
+import { SecurityPrograms } from './SecurityPrograms'
 import { SearchField } from '@/components/ui/SearchField'
 import './curriculum.css'
 
@@ -35,16 +36,20 @@ export function CurriculumPage({ api, session }: CtfWorkspace) {
     {resource.data && <>
       <FilterTabs className="ctf-track-options" ariaLabel="커리큘럼 트랙" value={track?.slug ?? ''} options={tracks.map((item) => ({ id: item.slug, label: item.title, icon: 'file-color' as const }))} onChange={(slug) => setParams({ track: slug }, { replace: true })} />
       {track && <Link className="education-text-link ctf-course-document" to={`/education/courses/${encodeURIComponent(track.id)}`}><Icon name="file-color" size={20} />과정 문서 · 학습 기록<Icon name="chevron-right" size={14} /></Link>}
-      {track ? <div className="ctf-weeks">{track.weeks.map((week, index) => <details className="ctf-week" key={`${track.slug}:${week.id}`} open={index === 0 ? true : undefined}>
-        <summary><span className="ctf-week-number">{String(index + 1).padStart(2, '0')}</span><strong>{week.title}</strong><span>{week.challenges.length ? (session ? `${week.done.length} / ${week.challenges.length} 해결` : `${week.challenges.length}문제`) : '이론 학습'}</span><Icon name="chevron-down" size={14} /></summary>
-        <div className="ctf-week-content">
-          {week.goals.length > 0 && <section className="ctf-learning-block"><h3><Icon name="award-color" size={21} />학습 목표</h3><ul>{week.goals.map((goal) => <li key={goal}>{goal}</li>)}</ul></section>}
-          {week.tools.length > 0 && <section className="ctf-learning-block"><h3><Icon name="monitor-color" size={21} />도구</h3><div className="ctf-tool-badges">{week.tools.map((tool) => <span key={tool}>{toolLogos[tool.toLowerCase()] && <img src={`/tech-logos/${toolLogos[tool.toLowerCase()]}.svg`} alt="" width={18} height={18} />}{tool}</span>)}</div></section>}
-          {week.challenges.length > 0 && <section className="ctf-learning-block"><h3><Icon name="server-color" size={21} />실습 문제</h3><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}>{challengeById.get(id)?.title ?? id}<Icon name="chevron-right" size={14} /></Link>{session && <span>{week.done.includes(id) ? 'Solved' : '미해결'}</span>}</li>)}</ul></section>}
-          {week.homework && <div className="ctf-homework ctf-learning-block"><h3><Icon name="pencil-color" size={21} />과제</h3><p>{week.homework}</p></div>}
-        </div>
-      </details>)}</div> : <EducationEmptyState title="등록된 커리큘럼이 없습니다." />}
+      {track ? <div className="ctf-roadmap" key={track.slug}>
+        <aside className="ctf-roadmap-track"><span>CURRICULUM</span><h3>{track.title}</h3><p>{track.weeks.length}주 과정</p></aside>
+        <div className="ctf-roadmap-weeks">{track.weeks.map((week, index) => <article className="ctf-roadmap-row" key={week.id}>
+          <header className="ctf-roadmap-week"><span>{String(index + 1).padStart(2, '0')} WEEK</span><h3>{week.title}</h3><small>{week.challenges.length ? (session ? `${week.done.length} / ${week.challenges.length} 해결` : `${week.challenges.length}문제`) : '이론 학습'}</small></header>
+          <div className="ctf-roadmap-content">
+            {week.goals.length > 0 && <section><h4>학습 목표</h4><ul className="ctf-roadmap-goals">{week.goals.map((goal) => <li key={goal}>{goal}</li>)}</ul></section>}
+            {week.tools.length > 0 && <section><h4>사용 도구</h4><div className="ctf-tool-badges">{week.tools.map((tool) => <span key={tool}>{toolLogos[tool.toLowerCase()] && <img src={`/tech-logos/${toolLogos[tool.toLowerCase()]}.svg`} alt="" width={16} height={16} />}{tool}</span>)}</div></section>}
+            {week.challenges.length > 0 && <section><h4>실습 문제</h4><ul className="ctf-curriculum-challenges">{week.challenges.map((id) => <li key={id}><Link to={routes.education.hacking.challenge(id)}><Icon name="monitor-color" size={15} />{challengeById.get(id)?.title ?? id}<Icon name="chevron-right" size={12} /></Link>{session && <span>{week.done.includes(id) ? 'Solved' : '미해결'}</span>}</li>)}</ul></section>}
+            {week.homework && <section className="ctf-roadmap-homework"><h4>과제</h4><p>{week.homework}</p></section>}
+          </div>
+        </article>)}</div>
+      </div> : <EducationEmptyState title="등록된 커리큘럼이 없습니다." />}
     </>}
+    <SecurityPrograms />
     {courses.data && <><h2 className="ctf-section-title">교육 · 진로 자료</h2><CourseLinks courses={courses.data.filter((item) => item.kind === 'GUIDE')} /></>}
   </>
 }
@@ -118,8 +123,7 @@ function AuthenticatedInstances({ api }: CtfWorkspace) {
     {error && <p role="alert" className="education-message">{error}</p>}
     <CtfResourceState {...resource} retry={() => setRevision((value) => value + 1)} />
     {resource.data && (resource.data.instances.length ? <ul className="ctf-instance-list">{resource.data.instances.map((instance) => <li key={instance.id}>
-      <Link to={routes.education.hacking.challenge(instance.challenge_id)}>{instance.challenge_id}</Link><CtfInstancePanel instance={instance} />
-      <button type="button" className="education-button" disabled={!!busy} onClick={() => stop(instance.challenge_id)}><Icon name="close" size={16} />{busy === instance.challenge_id ? '종료 중...' : '환경 종료'}</button>
+      <Link to={routes.education.hacking.challenge(instance.challenge_id)}>{instance.challenge_id}</Link><CtfInstancePanel instance={instance} actionStart={<button type="button" className="education-button" disabled={!!busy} onClick={() => stop(instance.challenge_id)}><Icon name="close" size={16} />{busy === instance.challenge_id ? '종료 중...' : '환경 종료'}</button>} />
     </li>)}</ul> : <><EducationEmptyState icon="server" title="실행 중인 실습 환경이 없습니다." /><Link className="education-button is-primary" to={`${routes.education.hacking.challenges}?mode=dynamic`}>실습환경을 생성할 문제 선택</Link></>)}
   </>
 }

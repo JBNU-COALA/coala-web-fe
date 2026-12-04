@@ -21,7 +21,7 @@ export function AttendanceCard({ record, groupName, search, recruitId }: {
           <span><Icon name="image" size={14} />{record.photos.length}</span>
         </div>}
         {!record.photos?.length && <div className="study-card-photo">
-          <img src="/coala-card-placeholder.png" alt="" loading="lazy" />
+          <img src="/portal-koala-team.png" alt="" loading="lazy" />
         </div>}
         <div className="study-card-context">
           <span className="study-group">{groupName}</span>

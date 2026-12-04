@@ -1,12 +1,12 @@
 import axios from 'axios'
-import { chatApi, mergeMessages, type ChatMessage, type ChatPresence, type ChatRoom } from '@/api/chat'
+import { chatApi, mergeMessages, type ChatImage, type ChatMessage, type ChatPresence, type ChatRoom } from '@/api/chat'
 import { apiBaseUrl, refreshAuthToken } from '@/api/client'
 import { AUTH_SESSION_EVENT, getAccessToken, getRefreshToken } from '@/auth/tokenStorage'
 
 export type ChatConnectionState = 'connecting' | 'live' | 'unstable' | 'error'
 export type ChatState = { typing: Record<string, number[]>; rooms: ChatRoom[]; messages: Record<string, ChatMessage[]>; older: Record<string, boolean>; presence: ChatPresence[]; active: string | null; status: string; connectionState: ChatConnectionState; error: string; loading: boolean }
 export class ChatStore {
-  readonly composers = new Map<string, { draft: string; pending: { id: string; content: string } | null }>()
+  readonly composers = new Map<string, { draft: string; files?: ChatImage[]; pending: { id: string; content: string; attachmentIds?: number[] } | null }>()
   private state: ChatState = { typing: {}, rooms: [], messages: {}, older: {}, presence: [], active: null, status: '연결 중', connectionState: 'connecting', error: '', loading: true }
   private listeners = new Set<() => void>()
   private cursors = new Map<string, number>()

@@ -96,7 +96,7 @@ export function SubmissionHistory() {
       <h2>내 제출</h2>
       <span className="judge-history-actions">
         {running && <span className="judge-live" role="status"><span aria-hidden="true" />채점 결과를 기다리는 중</span>}
-        <button className="judge-refresh" onClick={refresh}>새로고침</button>
+        <button className="judge-icon-button" aria-label="새로고침" title="새로고침" onClick={refresh}><Icon name="refresh" size={18} /></button>
       </span>
     </div>
     {error ? <LoadErrorState message={error} onRetry={retry} />

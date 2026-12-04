@@ -1,6 +1,13 @@
 .chat-menu-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(340px, 90vw); height: 100dvh; max-height: 100dvh; max-width: 90vw; border: 0; border-left: 1px solid #e5e5e5; background: #fff; color: #222; box-shadow: -12px 0 40px #00000014; }
 .chat-menu-drawer[open] { animation: chat-drawer-in 220ms ease-out; }
 .chat-menu-drawer::backdrop { background: #00000040; }
+.coala-app .chat-page .chat-dialog form > .chat-image-picker--group { justify-content: center; margin: 4px auto 20px; }
+.coala-app .chat-page .chat-dialog .chat-image-picker--group .chat-image-add { width: 80px; height: 80px; border-radius: 50%; }
+.chat-dialog .chat-image-picker--group:has(.chat-image-previews) .chat-image-add { display: none; }
+.chat-dialog .chat-image-picker--group .chat-image-previews { margin: 0; }
+.chat-dialog .chat-image-picker--group .chat-image-previews li { width: 80px; height: 80px; }
+.chat-dialog .chat-image-picker--group .chat-private-image { height: 80px; }
+.chat-dialog .chat-image-picker--group .chat-image-previews img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
 .chat-menu-content { display: flex; flex-direction: column; min-height: 100%; padding: 24px; box-sizing: border-box; }
 .chat-menu-content header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .chat-menu-content h2 { font-size: 17px; margin: 0; }

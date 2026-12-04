@@ -78,7 +78,7 @@ function InfoListThumbnail({
         src={imageUrl}
         alt=""
         loading="lazy"
-        fallback={<img src="/coala-card-placeholder.png" alt="" loading="lazy" />}
+        fallback={<img src="/portal-koala-team.png" alt="" loading="lazy" />}
       />
     </div>
   )

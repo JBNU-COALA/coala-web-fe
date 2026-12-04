@@ -240,3 +240,28 @@
   .judge-reading-pane, .judge-solving-pane { padding: 12px; }
   .judge-controls > label, .judge-filters { max-width: 100%; }
 }
+
+/* Compact controls shared by the catalog and problem workspace. */
+.judge-page .judge-level { display: inline-flex; align-items: center; justify-self: start; gap: 5px; padding: 2px 3px 2px 7px; border: 1px solid #dedede; border-radius: 5px; background: #fafafa; color: #525252; font-size: 10px; line-height: 18px; vertical-align: middle; }
+.judge-page .judge-level strong { display: grid; place-items: center; min-width: 18px; height: 18px; margin: 0; border-radius: 3px; background: #262626; color: white; font-size: 10px; }
+.coala-app .judge-page .judge-refresh, .coala-app .judge-page .judge-submit-button { box-sizing: border-box; min-height: 30px; height: 30px; padding: 0 12px; font-size: 12px; line-height: 1; border-radius: 6px; }
+.coala-app .judge-page .judge-icon-button { display: inline-grid; place-items: center; width: 30px; height: 30px; min-height: 30px; padding: 0; border: 0; background: transparent; color: #666; cursor: pointer; }
+.coala-app .judge-page .judge-icon-button:hover { color: #111; }
+.judge-submit-row { gap: 8px; }
+.judge-solve-dialog[open] { animation: judge-dialog-in 180ms ease-out both; }
+.judge-solve-dialog[open].is-closing { animation: judge-dialog-out 180ms ease-in both; }
+.judge-solve-dialog::backdrop { background: #0008; animation: judge-backdrop-in 180ms ease-out both; }
+.judge-solve-dialog.is-closing::backdrop { animation: judge-backdrop-out 180ms ease-in both; }
+@keyframes judge-dialog-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes judge-dialog-out { to { opacity: 0; transform: translateY(8px) scale(.985); } }
+@keyframes judge-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes judge-backdrop-out { to { opacity: 0; } }
+.coala-app .judge-learning-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 28px; padding: 0; border: 0; background: transparent; color: #333; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.judge-learning-toggle svg { transition: transform 200ms; }
+.judge-learning.is-open .judge-learning-toggle svg { transform: rotate(180deg); }
+.judge-learning-content { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 220ms ease, opacity 180ms ease, visibility 220ms; }
+.judge-learning-content > div { min-height: 0; overflow: hidden; }
+.judge-learning.is-open .judge-learning-content { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .judge-solve-dialog[open], .judge-solve-dialog::backdrop { animation: none; } .judge-learning-content, .judge-learning-toggle svg { transition: none; } }
+.judge-attribution > a { display: inline-flex; align-items: center; gap: 7px; color: #737373; font-size: 11px; text-decoration: none; transition: color 150ms; }
+.judge-attribution > a:hover { color: #171717; }

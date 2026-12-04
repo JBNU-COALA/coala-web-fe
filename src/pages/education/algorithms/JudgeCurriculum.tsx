@@ -78,10 +78,6 @@ export function JudgeProblems() {
   }
   return <section ref={revealRef} className="judge-catalog" aria-label="알고리즘 문제 목록">
     <div className="judge-banner"><picture><source media="(max-width: 640px)" srcSet="/coala-algorithms.webp" /><img src="/coala-algorithms-wide.webp" alt="코알라 알고리즘" width={1774} height={507} /></picture></div>
-    <header className="judge-catalog-heading">
-      <h2>문제 목록</h2>
-      {resource.data && <span>전체 {catalog.problems.length.toLocaleString('ko-KR')}문제</span>}
-    </header>
     <CtfResourceState {...resource} retry={() => setRevision((n) => n + 1)} />
     {resource.data && <>
       {!resource.data.available && <p className="education-message">채점 서버를 준비 중입니다. 문제와 입출력 예제를 먼저 살펴보세요.</p>}

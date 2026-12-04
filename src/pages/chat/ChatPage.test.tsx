@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ chat: {} as Record<string, unknown> }))
 vi.mock('@/api/users', () => ({ usersApi: { getUsers: vi.fn() } }))
 vi.mock('@/chat/ChatContext', () => ({ useChat: () => mocks.chat }))
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
-vi.mock('@/api/chat', async original => ({ ...await original<typeof import('@/api/chat')>(), chatApi: { send: vi.fn(), leave: vi.fn() } }))
+vi.mock('@/api/chat', async original => ({ ...await original<typeof import('@/api/chat')>(), chatApi: { send: vi.fn(), leave: vi.fn(), uploadImage: vi.fn(), imageBlob: vi.fn() } }))
 const room: ChatRoom = { id: 'r', kind: 'DIRECT', name: '테스트 대화', ownerId: null, members: [{ userId: 1, name: '나', nickname: null, lastReadSequence: 0 }, { userId: 2, name: '친구', nickname: null, lastReadSequence: 0 }], lastSequence: 1, lastReadSequence: 0, unreadCount: 1, lastMessage: null }
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
@@ -227,4 +227,42 @@ it('sends typing changes and stops on blur, send and unmount', async () => {
   expect(store.stopTyping).toHaveBeenCalledTimes(2)
   view.unmount()
   expect(store.stopTyping).toHaveBeenCalledTimes(3)
+})
+
+
+it('uploads an image and retries an image-only message with the same attachment and UUID', async () => {
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => 'blob:private-image')
+    static revokeObjectURL = vi.fn()
+  })
+  vi.mocked(chatApi.uploadImage).mockResolvedValue({ attachmentId: 42, originalName: 'photo.png' } as Awaited<ReturnType<typeof chatApi.uploadImage>>)
+  vi.mocked(chatApi.imageBlob).mockResolvedValue(new Blob(['image']))
+  vi.mocked(chatApi.send).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({} as Awaited<ReturnType<typeof chatApi.send>>)
+  const view = render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('이미지 첨부'), { target: { files: [new File(['image'], 'photo.png', { type: 'image/png' })] } })
+  await screen.findByAltText('photo.png')
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '다시 전송' }))
+  await waitFor(() => expect(chatApi.send).toHaveBeenCalledTimes(2))
+  expect(vi.mocked(chatApi.send).mock.calls[0]).toEqual(['r', expect.any(String), '', [42]])
+  expect(vi.mocked(chatApi.send).mock.calls[1]).toEqual(vi.mocked(chatApi.send).mock.calls[0])
+  await waitFor(() => expect(screen.queryByAltText('photo.png')).toBeNull())
+  view.unmount()
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:private-image')
+})
+
+it('rejects unsupported image types without uploading them', () => {
+  render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('이미지 첨부'), { target: { files: [new File(['svg'], 'unsafe.svg', { type: 'image/svg+xml' })] } })
+  expect(screen.getByRole('alert').textContent).toContain('PNG, JPEG')
+  expect(chatApi.uploadImage).not.toHaveBeenCalled()
+})
+
+it('shows the server rejection reason and preserves the message draft', async () => {
+  vi.mocked(chatApi.send).mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { message: '유효하지 않은 첨부파일입니다.', errorCode: 'INVALID_ATTACHMENT' } } })
+  render(<ChatPage />)
+  fireEvent.change(screen.getByLabelText('메시지'), { target: { value: '사진 확인' } })
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  expect(await screen.findByText('유효하지 않은 첨부파일입니다. (HTTP 400 · INVALID_ATTACHMENT)')).toBeTruthy()
+  expect((screen.getByLabelText('메시지') as HTMLTextAreaElement).value).toBe('사진 확인')
 })
