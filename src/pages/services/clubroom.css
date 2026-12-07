@@ -1,38 +1,38 @@
-.clubroom-content { max-width: 1280px; margin: 0 auto; padding: 32px 24px 56px; color: #222; }
-.clubroom-notice { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 16px 20px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 12px; font-size: 13px; margin-bottom: 28px; }
+.clubroom-content { max-width: 1120px; margin: 0 auto; padding: 20px 20px 32px; color: #222; }
+.clubroom-notice { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 12px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; font-size: 12px; margin-bottom: 18px; }
 .clubroom-notice span, .clubroom-content p { color: #666; }
-.clubroom-toolbar, .clubroom-controls, .clubroom-form-title, .clubroom-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.clubroom-content h2 { font-size: 20px; margin: 0 0 6px; }
-.clubroom-content p { font-size: 13px; margin: 0; }
-.clubroom-content button, .clubroom-content input, .clubroom-content select { font: inherit; color: inherit; border: 1px solid #ddd; border-radius: 8px; background: #fff; padding: 9px 12px; }
+.clubroom-toolbar, .clubroom-controls, .clubroom-form-title, .clubroom-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.clubroom-content h2 { font-size: 17px; margin: 0 0 4px; }
+.clubroom-content p { font-size: 12px; margin: 0; }
+.clubroom-content button, .clubroom-content input, .clubroom-content select { font: inherit; color: inherit; border: 1px solid #ddd; border-radius: 8px; background: #fff; padding: 6px 10px; }
 .clubroom-controls { justify-content: flex-end; flex-wrap: wrap; font-size: 13px; }
 .clubroom-controls label { display: flex; align-items: center; gap: 10px; }
 .clubroom-content button { cursor: pointer; transition: background .16s ease; }
 .clubroom-content button:hover:not(:disabled) { background: #eee; }
 .clubroom-content :focus-visible { outline: 2px solid #333; outline-offset: 2px; }
-.clubroom-legend { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 24px 0 12px; font-size: 12px; color: #666; }
+.clubroom-legend { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0 8px; font-size: 12px; color: #666; }
 .clubroom-legend i { display: inline-block; width: 9px; height: 9px; background: #222; border-radius: 3px; margin-right: 5px; }
-.clubroom-calendar { overflow: auto; max-height: 590px; border: 1px solid #ddd; border-radius: 12px; }
-.clubroom-calendar table { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+.clubroom-calendar { overflow: auto; max-height: 480px; border: 1px solid #ddd; border-radius: 8px; }
+.clubroom-calendar table { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
 .clubroom-calendar th, .clubroom-calendar td { border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 0; }
 .clubroom-calendar th:last-child, .clubroom-calendar td:last-child { border-right: 0; }
-.clubroom-calendar thead th { position: sticky; top: 0; z-index: 2; background: #f7f7f7; padding: 12px 0; }
-.clubroom-calendar th:first-child { width: 64px; }
+.clubroom-calendar thead th { position: sticky; top: 0; z-index: 2; background: #f7f7f7; padding: 8px 0; }
+.clubroom-calendar th:first-child { width: 52px; }
 .clubroom-calendar thead span, .clubroom-calendar thead strong { display: block; }
-.clubroom-calendar thead strong { font-size: 18px; margin-top: 5px; }
+.clubroom-calendar thead strong { font-size: 15px; margin-top: 3px; }
 .clubroom-calendar th[aria-current] { background: #222; color: white; }
 .clubroom-calendar tbody th { color: #777; background: #fafafa; font-weight: 400; position: sticky; left: 0; z-index: 1; }
-.clubroom-calendar td button { display: block; width: 100%; height: 34px; border: 0; border-radius: 0; padding: 0; color: #aaa; }
+.clubroom-calendar td button { display: block; width: 100%; height: 26px; border: 0; border-radius: 0; padding: 0; color: #aaa; }
 .clubroom-calendar td button:disabled { background: #f4f4f4; color: #ddd; cursor: default; }
 .clubroom-calendar td button[aria-pressed=true], .clubroom-calendar td button[aria-pressed=true]:hover { background: #333; color: white; }
-.clubroom-form { margin-top: 24px; padding: 24px; border: 1px solid #ddd; border-radius: 12px; animation: clubroom-enter .2s ease-out; }
+.clubroom-form { margin-top: 16px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; animation: clubroom-enter .2s ease-out; }
 .clubroom-form-title button { font-size: 12px; }
-.clubroom-fields { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 16px; margin: 24px 0; }
-.clubroom-fields label { display: grid; gap: 8px; font-size: 13px; }
+.clubroom-fields { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 12px; margin: 16px 0; }
+.clubroom-fields label { display: grid; gap: 6px; font-size: 12px; }
 .clubroom-fields input, .clubroom-fields select { width: 100%; min-width: 0; box-sizing: border-box; }
 .clubroom-form-footer button:disabled { background: #eee; color: #777; cursor: not-allowed; white-space: nowrap; }
-.clubroom-hint { text-align: center; padding: 24px; }
+.clubroom-hint { text-align: center; padding: 14px; }
 .clubroom-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes clubroom-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 700px) { .clubroom-content { padding: 24px 16px; } .clubroom-toolbar, .clubroom-form-footer { align-items: flex-start; flex-direction: column; } .clubroom-controls { justify-content: flex-start; } .clubroom-fields { grid-template-columns: 1fr 1fr; } .clubroom-purpose { grid-column: 1 / -1; } .clubroom-form { padding: 18px; } }
+@media (max-width: 700px) { .clubroom-content { padding: 16px 12px; } .clubroom-toolbar, .clubroom-form-footer { align-items: flex-start; flex-direction: column; } .clubroom-controls { justify-content: flex-start; } .clubroom-fields { grid-template-columns: 1fr 1fr; } .clubroom-purpose { grid-column: 1 / -1; } .clubroom-form { padding: 14px; } .clubroom-calendar td button { height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .clubroom-form { animation: none; } .clubroom-content button { transition: none; } }
