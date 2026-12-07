@@ -13,9 +13,10 @@ type Props = {
   hideCancel?: boolean
   className?: string
   headingPrefix?: ReactNode
+  footer?: ReactNode
 }
 
-export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, onConfirm, onCancel, children, hideCancel = false, className = '', headingPrefix }: Props) {
+export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, onConfirm, onCancel, children, hideCancel = false, className = '', headingPrefix, footer }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {
@@ -42,8 +43,8 @@ export function ConfirmDialog({ open, title, description, confirmLabel, cancelLa
       <p id={`${id}-description`}>{description}</p>
       {children}
       <div className="confirm-dialog-actions">
-        {!hideCancel && <button type="button" disabled={!open} autoFocus onClick={onCancel}>{cancelLabel}</button>}
-        <button type="button" disabled={!open} autoFocus={hideCancel} className="confirm-dialog-primary" onClick={onConfirm}>{confirmLabel}</button>
+        {footer ?? <>{!hideCancel && <button type="button" disabled={!open} autoFocus onClick={onCancel}>{cancelLabel}</button>}
+        <button type="button" disabled={!open} autoFocus={hideCancel} className="confirm-dialog-primary" onClick={onConfirm}>{confirmLabel}</button></>}
       </div>
     </dialog>
   )

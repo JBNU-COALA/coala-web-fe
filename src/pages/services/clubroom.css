@@ -21,8 +21,8 @@
 .clubroom-calendar thead span, .clubroom-calendar thead strong { display: block; }
 .clubroom-calendar thead span { font-size: 10px; color: #777; }
 .clubroom-calendar thead strong { font-size: 13px; margin-top: 0; line-height: 18px; }
-.clubroom-calendar th[aria-current] { background: #f0f3f1; color: #254b35; }
-.clubroom-calendar th[aria-current] span { color: #254b35; }
+.clubroom-calendar th[aria-current] { background: #f2f2f2; color: #333; }
+.clubroom-calendar th[aria-current] span { color: #333; }
 .clubroom-calendar tbody th { color: #777; background: #fafafa; font-weight: 400; position: sticky; left: 0; z-index: 1; }
 .clubroom-calendar td button { display: block; width: 100%; height: 26px; border: 0; border-radius: 0; padding: 0; color: #aaa; }
 .clubroom-calendar td button:disabled { background: #f4f4f4; color: #ddd; cursor: default; }
@@ -57,10 +57,10 @@
 .clubroom-content .clubroom-submit:hover:not(:disabled) { background: #444; }
 .clubroom-calendar td button:disabled { border-radius: 0; }
 .clubroom-calendar td button[data-status="예약됨"], .clubroom-legend i.is-reserved { background: #e5e5e5; color: #666; }
-.clubroom-calendar td button[data-status="내 예약"], .clubroom-legend i.is-mine { background: #dce9e0; color: #31513c; }
+.clubroom-calendar td button[data-status="내 예약"], .clubroom-legend i.is-mine { background: #dedede; color: #333; }
 .clubroom-calendar td button[data-status="이용 제한"], .clubroom-legend i.is-blocked { background: repeating-linear-gradient(135deg, #eee, #eee 4px, #f8f8f8 4px, #f8f8f8 8px); color: #777; }
 .clubroom-calendar td button:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #777; border-radius: 0; }
-.clubroom-notice.is-error { border-color: #c4b1a3; background: #faf6f2; }
+.clubroom-notice.is-error { border-color: #ccc; background: #f7f7f7; }
 .clubroom-my, .clubroom-admin { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e5e5e5; }
 .clubroom-empty { padding: 24px 0; }
 .clubroom-tabs, .clubroom-inline-actions, .clubroom-pagination { display: flex; align-items: center; gap: 8px; font-size: 12px; }
@@ -88,7 +88,7 @@
 .clubroom-calendar .clubroom-range-label { display: block; white-space: nowrap; font-size: 10px; font-variant-numeric: tabular-nums; }
 .clubroom-calendar tbody th { font-size: 11px; font-variant-numeric: tabular-nums; }
 .clubroom-calendar td button:disabled[data-status="예약 불가"] { background: #f6f6f6; }
-.clubroom-calendar td button:not(:disabled):not([aria-pressed="true"]):hover { background: #eef2ef; }
+.clubroom-calendar td button:not(:disabled):not([aria-pressed="true"]):hover { background: #f0f0f0; }
 @media (max-width: 700px) { .coala-app.coala-app .clubroom-calendar button.clubroom-slot { height: 32px; } }
 
 /* Match the 32px neutral actions used in the list and service toolbars. */
@@ -98,7 +98,6 @@
 .clubroom-content .clubroom-submit { background: #222; color: #fff; border-color: #222; }
 .clubroom-room-info { margin-bottom: 18px; }
 .clubroom-room-info h2 { font-size: 14px; }
-.clubroom-toolbar > :first-child { margin-right: auto; }
 .clubroom-toolbar h2 { font-size: 16px; }
 .clubroom-toolbar p { font-size: 11px; color: #888; }
 .clubroom-legend { gap: 10px; font-size: 11px; margin: 12px 0 8px; }
@@ -124,7 +123,6 @@
 .clubroom-management { flex-shrink: 0; }
 @media (max-width: 700px) {
   .clubroom-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .clubroom-toolbar > :first-child { flex-basis: 100%; }
   .clubroom-form .clubroom-fields { grid-template-columns: 80px minmax(0, 1fr); }
   .clubroom-form .clubroom-purpose { grid-column: auto; }
   .clubroom-admin-dialog { padding: 18px; }
@@ -139,18 +137,17 @@
 .clubroom-content .clubroom-heading h2 { font-size: 20px; letter-spacing: -.035em; margin: 0; line-height: 1.4; }
 .clubroom-heading p { margin-top: 4px; }
 .clubroom-content .clubroom-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 20px; }
-.clubroom-toolbar > .clubroom-today { justify-self: start; margin: 0; background: #fff; }
-.clubroom-week-heading { display: flex; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.clubroom-week-heading { grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 16px; text-align: center; }
 .clubroom-week-heading h2 { margin: 0; font-size: 18px; }
 .clubroom-week-heading p { margin-top: 3px; }
-.clubroom-toolbar > .clubroom-date { justify-self: end; }
+.clubroom-toolbar > .clubroom-date { grid-column: 3; justify-self: end; }
 .clubroom-content .clubroom-date input { width: 134px; height: 32px; font-size: 12px; border: 1px solid #dedede; border-radius: 6px; background: #fff; }
 .clubroom-content .clubroom-week-heading .clubroom-icon-button { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: #555; }
 .clubroom-content .clubroom-week-heading .clubroom-icon-button:hover:not(:disabled) { background: #f3f3f3; }
 .clubroom-icon-button svg, .clubroom-header-actions svg, .clubroom-my .listing-pagination svg { flex-shrink: 0; }
 .clubroom-calendar tbody tr { height: 27px; }
 .clubroom-calendar td.clubroom-occupied { vertical-align: middle; text-align: center; background: #e8e8e8; color: #555; }
-.clubroom-calendar td.clubroom-occupied[data-status="내 예약"] { background: #dce9e0; color: #31513c; }
+.clubroom-calendar td.clubroom-occupied[data-status="내 예약"] { background: #dedede; color: #333; }
 .clubroom-calendar td.clubroom-occupied[data-status="이용 제한"] { background: repeating-linear-gradient(135deg, #eee, #eee 4px, #f8f8f8 4px, #f8f8f8 8px); color: #666; }
 .clubroom-booking-label { display: block; padding: 4px 8px; font-size: 11px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .clubroom-content .clubroom-my .listing-pagination { justify-content: center; padding-block: 18px 0; }
@@ -162,7 +159,7 @@
 .clubroom-notice-wrap { display: grid; grid-template-rows: 1fr; margin-bottom: 18px; animation: clubroom-notice-in 240ms ease-out both; }
 .clubroom-notice-clip { min-height: 0; overflow: hidden; }
 .clubroom-notice-wrap .clubroom-notice { margin: 0; flex-wrap: nowrap; align-items: center; gap: 8px; }
-.clubroom-success-icon { flex-shrink: 0; color: #35734a; }
+.clubroom-success-icon { flex-shrink: 0; color: #444; }
 .clubroom-notice-wrap.is-leaving { animation: clubroom-notice-out 240ms ease-in both; pointer-events: none; }
 .clubroom-admin-dialog[open] { animation: clubroom-modal-in 240ms cubic-bezier(.2,.7,.2,1) both; }
 .clubroom-admin-dialog[open][data-closing] { animation: clubroom-modal-out 180ms ease-in both; }
@@ -177,11 +174,64 @@
   .clubroom-heading { gap: 8px; }
   .clubroom-content .clubroom-toolbar { grid-template-columns: 1fr 1fr; gap: 12px; }
   .clubroom-week-heading { grid-column: 1 / -1; grid-row: 1; }
-  .clubroom-toolbar > .clubroom-today { grid-row: 2; }
-  .clubroom-toolbar > .clubroom-date { grid-row: 2; }
+  .clubroom-toolbar > .clubroom-date { grid-column: 1 / -1; grid-row: 2; }
   .clubroom-calendar tbody tr { height: 33px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .clubroom-notice-wrap, .clubroom-notice-wrap.is-leaving, .clubroom-admin-dialog[open], .clubroom-admin-dialog[open][data-closing], .clubroom-panel-transition { animation: none; }
   .clubroom-content button:not(.clubroom-slot) { transition: none; }
 }
+
+.clubroom-admin-dialog form.clubroom-cancel-form { margin-top: 16px; padding: 16px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; }
+.clubroom-cancel-form label { display: grid; gap: 8px; font-size: 12px; font-weight: 600; }
+.clubroom-cancel-form textarea { display: block; width: 100%; min-height: 80px; box-sizing: border-box; resize: vertical; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #333; font: inherit; font-weight: 400; line-height: 1.6; }
+.clubroom-cancel-form textarea::placeholder { color: #999; }
+.clubroom-cancel-form textarea:focus { outline: none; box-shadow: none; border-color: #888; }
+.clubroom-cancel-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.clubroom-content .clubroom-cancel-actions .clubroom-submit:disabled { background: #e5e5e5; border-color: #e5e5e5; color: #888; }
+.clubroom-admin-dialog .confirm-dialog-actions .confirm-dialog-primary:hover { background: #e8e8e8; border-color: #ccc; color: #222; }
+.clubroom-admin-dialog .confirm-dialog-actions .confirm-dialog-primary:focus-visible { background: #f5f5f5; border-color: #888; color: #222; box-shadow: none; }
+
+/* Keep modal actions together and visible while the form scrolls. */
+.clubroom-admin-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.clubroom-admin-dialog .clubroom-admin { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.clubroom-admin-dialog .confirm-dialog-actions { flex-shrink: 0; justify-content: space-between; border-top: 1px solid #e5e5e5; margin-top: 18px; padding-top: 16px; }
+.clubroom-admin-dialog .confirm-dialog-actions > button:only-child { margin-right: auto; }
+.clubroom-content button.clubroom-submit, .clubroom-admin-dialog .confirm-dialog-actions button.clubroom-submit { background: #222; border-color: #222; color: #fff; }
+.clubroom-content button.clubroom-submit:hover:not(:disabled), .clubroom-admin-dialog .confirm-dialog-actions button.clubroom-submit:hover:not(:disabled) { background: #444; border-color: #444; color: #fff; }
+.clubroom-content button.clubroom-submit:disabled { background: #e8e8e8; border-color: #e0e0e0; color: #777; }
+.clubroom-booking-label { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.clubroom-booking-label .character-avatar { width: 24px; height: 24px; flex: 0 0 24px; }
+.clubroom-legend { justify-content: flex-end; }
+.clubroom-legend > :first-child { margin-right: 0; }
+.clubroom-calendar thead th { background: #fff; padding: 9px 0; border-bottom: 1px solid #ddd; }
+.clubroom-calendar thead th[aria-current] { background: #fff; color: #222; }
+.clubroom-calendar thead span, .clubroom-calendar thead strong { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.clubroom-calendar thead span { margin-right: 5px; font-size: 11px; color: #777; }
+.clubroom-calendar thead strong { width: 26px; height: 26px; font-size: 13px; border-radius: 50%; }
+.clubroom-calendar thead th[aria-current] strong { background: #222; color: #fff; }
+.clubroom-calendar thead th[aria-current] span { color: #555; }
+.clubroom-week-title, .clubroom-calendar { animation: clubroom-week-forward 220ms ease-out both; }
+.clubroom-week-title[data-direction="backward"], .clubroom-calendar[data-direction="backward"] { animation-name: clubroom-week-backward; }
+.clubroom-form.is-leaving { animation: clubroom-form-out 180ms ease-in both; pointer-events: none; }
+@keyframes clubroom-week-forward { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes clubroom-week-backward { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes clubroom-form-out { to { opacity: 0; transform: translateY(-6px); } }
+
+.clubroom-datepicker { position: relative; grid-column: 3; justify-self: end; z-index: 5; }
+.clubroom-content .clubroom-date-trigger { height: 32px; gap: 8px; background: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
+.clubroom-date-trigger svg { flex-shrink: 0; }
+.clubroom-date-popover { position: absolute; top: calc(100% + 8px); right: 0; width: 272px; padding: 14px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; box-shadow: 0 12px 36px #0002; animation: clubroom-panel-in 180ms ease-out both; }
+.clubroom-date-popover.is-leaving { animation: clubroom-form-out 160ms ease-in both; pointer-events: none; }
+.clubroom-date-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.clubroom-date-month strong { font-size: 14px; }
+.clubroom-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; animation: clubroom-panel-in 160ms ease-out both; }
+.clubroom-date-weekday { text-align: center; padding: 4px 0 8px; font-size: 11px; color: #888; }
+.clubroom-content .clubroom-date-popover button { min-height: 30px; height: 30px; padding: 0; border: 0; background: transparent; font-size: 12px; font-weight: 500; }
+.clubroom-content .clubroom-date-month button { width: 30px; }
+.clubroom-content .clubroom-date-popover button:hover { background: #f2f2f2; }
+.clubroom-content .clubroom-date-grid button[data-outside] { color: #aaa; }
+.clubroom-content .clubroom-date-grid button[aria-pressed="true"] { background: #222; color: #fff; }
+@media (max-width: 700px) { .clubroom-datepicker { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { .clubroom-week-title, .clubroom-calendar, .clubroom-form.is-leaving, .clubroom-date-popover, .clubroom-date-popover.is-leaving, .clubroom-date-grid { animation: none; } }
+.clubroom-booking-label { padding: 0 6px; min-height: 26px; }

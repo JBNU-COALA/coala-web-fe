@@ -31,7 +31,7 @@ export function slotState(room: ClubRoom, schedule: RoomSchedule, date: string, 
   const block = schedule.blocks.find(overlaps)
   if (block) return { unavailable: true, label: '이용 제한', detail: block.reason, periodStart: timeMinutes(block.startTime), periodEnd: timeMinutes(block.endTime) }
   const reservation = schedule.reservations.find(overlaps)
-  if (reservation) return { unavailable: true, label: reservation.mine ? '내 예약' : '예약됨', detail: reservation.purpose, mine: reservation.mine, reserverName: reservation.reserverName, periodStart: timeMinutes(reservation.startTime), periodEnd: timeMinutes(reservation.endTime) }
+  if (reservation) return { unavailable: true, label: reservation.mine ? '내 예약' : '예약됨', detail: reservation.purpose, mine: reservation.mine, reserverName: reservation.reserverName, profileImageUrl: reservation.reserverProfileImageUrl, periodStart: timeMinutes(reservation.startTime), periodEnd: timeMinutes(reservation.endTime) }
   const today = roomToday(new Date(now), room.timeZone)
   const unavailable = date < today || date > addDays(today, room.bookingWindowDays) || new Date(`${date}T${timeLabel(start)}:00+09:00`).getTime() <= now
   return { unavailable, label: unavailable ? '예약 불가' : '시간 선택' }

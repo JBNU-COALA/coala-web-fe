@@ -16,7 +16,7 @@ export type Reservation = ReservationInput & {
 }
 export type ScheduleReservation = {
   date: string; startTime: string; endTime: string; startAt: string; endAt: string; mine: boolean
-  id?: number; headcount?: number; purpose?: string; reserverName?: string
+  id?: number; headcount?: number; purpose?: string; reserverName?: string; reserverProfileImageUrl?: string
 }
 export type RoomBlock = { id: number; date: string; startTime: string; endTime: string; startAt: string; endAt: string; reason: string }
 export type RoomSchedule = { roomId: number; from: string; to: string; canManage: boolean; reservations: ScheduleReservation[]; blocks: RoomBlock[] }
