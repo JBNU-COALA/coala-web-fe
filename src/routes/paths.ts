@@ -59,6 +59,7 @@ export const routes = {
     passwordReset: '/password-reset',
   },
   services: {
+    clubroom: '/services/clubroom',
     root: '/services',
     official: '/services/official',
     officialInstance: '/services/official/instance',

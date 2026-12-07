@@ -34,6 +34,7 @@ const FeedbackWritePage = lazy(() => import('@/pages/feedback/FeedbackWritePage'
 const FeedbackDetailPage = lazy(() => import('@/pages/feedback/FeedbackDetailPage').then((m) => ({ default: m.FeedbackDetailPage })))
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const ServicesPage = lazy(() => import('@/pages/services/ServicesPage').then((m) => ({ default: m.ServicesPage })))
+const ClubroomPage = lazy(() => import('@/pages/services/ClubroomPage').then((m) => ({ default: m.ClubroomPage })))
 const ArchiveEditorPage = lazy(() => import('@/pages/archive/ArchiveEditorPage').then((m) => ({ default: m.ArchiveEditorPage })))
 const ArchiveDetailPage = lazy(() => import('@/pages/archive/ArchiveDetailPage').then((m) => ({ default: m.ArchiveDetailPage })))
 const ArchivePage = lazy(() => import('@/pages/archive/ArchivePage').then((m) => ({ default: m.ArchivePage })))
@@ -422,6 +423,7 @@ export function AppRoutes() {
           <Route path="/services/user/:serviceId" element={<ServicesPage />} />
           <Route path="/services/user" element={<ServicesPage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/clubroom" element={<RequireAuth><ClubroomPage /></RequireAuth>} />
           <Route path="/archive/:category/new" element={<ArchiveEditorPage key={location.pathname} />} />
           <Route path="/archive/:category/:itemId/editor" element={<ArchiveEditorPage key={location.pathname} />} />
           <Route path="/archive/:category/:itemId" element={<ArchiveDetailPage key={location.pathname} />} />

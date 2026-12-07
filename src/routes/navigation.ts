@@ -148,6 +148,7 @@ export const headerSubNavItems: Partial<Record<HeaderRoute, HeaderSubNavItem[]>>
     { id: 'community-activity', label: '활동', icon: 'calendar', path: routes.community.activity },
   ],
   services: [
+    { id: 'services-clubroom', label: '동아리실 예약', icon: 'calendar', path: routes.services.clubroom },
     { id: 'services-coas', label: 'COAS', icon: 'layout', path: routes.services.root },
     {
       id: 'services-instance',
@@ -297,7 +298,7 @@ const toServicesItems = (pathname: string, search = ''): ContextPanelItem[] => {
     kind: 'action',
     value: item.id,
     isActive:
-      item.id === 'services-user'
+      pathname === routes.services.clubroom ? item.id === 'services-clubroom' : item.id === 'services-user'
         ? activeTab === 'user'
         : item.id === 'services-official'
           ? activeTab === 'official'
@@ -426,6 +427,7 @@ export function isNavPathActive(path: string, pathname: string, search = ''): bo
   }
 
   if (targetPath.startsWith('/services') || targetPath === '/service' || targetPath === routes.services.officialDomain) {
+    if (pathname === routes.services.clubroom || targetPath === routes.services.clubroom) return pathname === targetPath
     const activeServicesTab = resolveServicesTab(pathname, search)
 
     if (targetPath === routes.services.official) return activeServicesTab === 'official'
