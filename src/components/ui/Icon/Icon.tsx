@@ -51,6 +51,7 @@ export type IconName =
   | 'link'
   | 'list'
   | 'message'
+  | 'message-dots'
   | 'moon'
   | 'network'
   | 'palette'
@@ -346,6 +347,13 @@ const iconShape = (name: IconName) => {
       return (
         <>
           <path d="M5 5.5h14v10H9l-4 3z" />
+        </>
+      )
+    case 'message-dots':
+      return (
+        <>
+          <path d="M6 4.8h12a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5H9.5L4.3 20v-4.3a2.5 2.5 0 0 1-.8-1.9V7.3A2.5 2.5 0 0 1 6 4.8Z" />
+          <path d="M8 10.6h.01m3.99 0h.01m3.99 0h.01" />
         </>
       )
     case 'help-circle':

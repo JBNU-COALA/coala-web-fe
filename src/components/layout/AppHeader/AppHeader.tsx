@@ -390,7 +390,7 @@ export function AppHeader() {
           {isLoggedIn ? (
             <>
               <button type="button" className="header-icon-button" aria-label={`코알라톡 ${unreadChatCount}개 안 읽음`} title="코알라톡" onClick={() => navigate('/chat')}>
-                <Icon name="message-color" size={28} strokeWidth={1.8} />
+                <Icon name="message-dots" size={28} strokeWidth={1.8} />
                 {unreadChatCount > 0 && <span className="header-notification-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}
               </button>
               <div className="header-notification-menu">
@@ -401,7 +401,7 @@ export function AppHeader() {
                   aria-expanded={notificationMenuOpen}
                   onClick={handleToggleNotifications}
                 >
-                  <Icon name="notification" size={28} strokeWidth={1.8} />
+                  <Icon name="bell" size={28} strokeWidth={1.8} />
                   {headerNotifications.unreadCount > 0 ? (
                     <span className="header-notification-badge">
                       {headerNotifications.unreadCount > 9 ? '9+' : headerNotifications.unreadCount}
