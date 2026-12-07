@@ -274,22 +274,27 @@ describe('writer draft and request boundaries', () => {
   })
 
   it('keeps existing attachments when an edited post adds another image', async () => {
+    const uploading = deferred<Awaited<ReturnType<typeof attachmentsApi.uploadImage>>>()
     vi.mocked(postsApi.getPostDetail).mockResolvedValue({ ...post(1), content: 'Original body\n\n![old](/media/attachments/7/download)', thumbnailAttachmentId: 7 })
-    vi.mocked(attachmentsApi.uploadImage).mockResolvedValue({ attachmentId: 8, url: '/media/attachments/8/download' } as Awaited<ReturnType<typeof attachmentsApi.uploadImage>>)
+    vi.mocked(attachmentsApi.uploadImage).mockReturnValue(uploading.promise)
     render(<PostWriterPage onClose={vi.fn()} editPostId="1-1" />)
     await waitFor(() => expect(titleInput().value).toBe('Post 1'))
+    const editor = contentInput()
+    await waitFor(() => expect(editor.querySelector('img[src$="/api/attachments/7/download"]')).not.toBeNull())
     // Move the cursor into the text so paste adds an image rather than replacing the selected image.
     fireEvent.keyDown(contentInput(), { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 })
     pasteContent('', [new File(['image'], 'image.png', { type: 'image/png' })])
-    // 업로드 후 편집기에 이미지가 들어가기까지 CI에서는 1초(기본 대기)를 넘길 때가 있어 여유를 둔다.
-    await waitFor(() => expect(contentInput().querySelector('img[src$="/api/attachments/8/download"]')).not.toBeNull(), { timeout: 5000 })
+    expect(attachmentsApi.uploadImage).toHaveBeenCalledTimes(1)
+    await act(async () => uploading.resolve({ attachmentId: 8, url: '/media/attachments/8/download' } as Awaited<ReturnType<typeof attachmentsApi.uploadImage>>))
+    await waitFor(() => expect(editor.querySelector('img[src$="/api/attachments/8/download"]')).not.toBeNull(), { timeout: 5000 })
     expect(contentInput().querySelector('img[src$="/api/attachments/7/download"]')).not.toBeNull()
     submit()
     expect(postsApi.updatePost).toHaveBeenCalledWith(1, expect.objectContaining({ attachmentIds: [7, 8], thumbnailAttachmentId: 7 }))
     const savedContent = vi.mocked(postsApi.updatePost).mock.calls[0][1].content
     expect(savedContent).toContain('/media/attachments/7/download')
     expect(savedContent).toContain('/media/attachments/8/download')
-  })
+    // Allow setup and assertions in addition to the bounded image insertion wait.
+  }, 10000)
 
   it('does not insert a late upload into a new draft', async () => {
     const uploading = deferred<Awaited<ReturnType<typeof attachmentsApi.uploadImage>>>()
