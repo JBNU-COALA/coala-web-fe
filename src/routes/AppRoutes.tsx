@@ -423,6 +423,7 @@ export function AppRoutes() {
           <Route path="/services/user/:serviceId" element={<ServicesPage />} />
           <Route path="/services/user" element={<ServicesPage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/club-room" element={<Navigate to="/services/clubroom" replace />} />
           <Route path="/services/clubroom" element={<RequireAuth><ClubroomPage /></RequireAuth>} />
           <Route path="/archive/:category/new" element={<ArchiveEditorPage key={location.pathname} />} />
           <Route path="/archive/:category/:itemId/editor" element={<ArchiveEditorPage key={location.pathname} />} />

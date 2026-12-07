@@ -1,6 +1,6 @@
 import client from './client'
 
-export type NotificationType = 'COMMENT' | 'REPLY' | 'LIKE' | 'INTERESTED_INFO' | 'RECRUIT' | 'FEEDBACK'
+export type NotificationType = 'COMMENT' | 'REPLY' | 'LIKE' | 'INTERESTED_INFO' | 'RECRUIT' | 'FEEDBACK' | 'CLUB_ROOM'
 
 export type NotificationItem = {
   id: number
