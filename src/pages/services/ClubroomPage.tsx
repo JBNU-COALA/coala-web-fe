@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { CommunityBanner } from '@/components/layout/CommunityBanner'
+import { useAuth } from '@/auth/AuthContext'
+import { ClubroomNotice } from './ClubroomNotice'
 import { Icon } from '@/components/ui/Icon'
 import { clubRoomsApi, clubRoomError } from '@/api/clubRooms'
-import { addDays, dateKey, rangeError, roomSlots, roomToday, slotState, timeLabel, weekDays } from './clubroomTime'
+import { addDays, dateKey, rangeError, roomSlots, roomToday, slotState, timeLabel, timeMinutes, weekDays } from './clubroomTime'
 import { useClubroomResource } from './useClubroomResource'
 import { ClubroomReservations } from './ClubroomReservations'
 import { ClubroomAdmin } from './ClubroomAdmin'
@@ -13,6 +15,7 @@ import './clubroom.css'
 type Selection = { date: string; start: number; end: number }
 export function ClubroomPage() {
   const redirectToLogin = useClubroomLogin()
+  const { user } = useAuth()
   const [date, setDate] = useState(() => roomToday())
   const [roomId, setRoomId] = useState<number | null>(null)
   const [roomRevision, setRoomRevision] = useState(0)
@@ -36,7 +39,6 @@ export function ClubroomPage() {
   const scheduleResource = useClubroomResource(`${activeId}:${from}:${to}:${revision}`, loadSchedule)
   const schedule = scheduleResource.data
   const today = roomToday(new Date(now), room?.timeZone)
-  const lastDay = room ? addDays(today, room.bookingWindowDays) : today
   const slots = room ? roomSlots(room) : []
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000)
@@ -96,18 +98,22 @@ export function ClubroomPage() {
   return <section className="clubroom-page">
     <CommunityBanner title="동아리실 예약" description="함께 공부하고 모이는 공간, 코알라 동아리실" tone="service" headingLevel={1} />
     <div className="clubroom-content">
-      {message && <div className={`clubroom-notice${message.error ? ' is-error' : ''}`} role={message.error ? 'alert' : 'status'}>{message.text}</div>}
+      <ClubroomNotice message={message} />
       {rooms.loading ? <p role="status">동아리실을 불러오는 중입니다.</p> : rooms.error ? <div role="alert"><p>{rooms.error}</p><button type="button" onClick={refresh}>다시 시도</button></div> : !room ? <p className="clubroom-empty">등록된 동아리실이 없습니다.</p> : <>
-        <div className="clubroom-room-info"><div><h2>{room.name}</h2><p>{room.location}</p></div>{rooms.data!.length > 1 && <label>동아리실 선택<select disabled={busy} value={room.id} onChange={e => { setRoomId(Number(e.target.value)); clearSelection() }}>{rooms.data!.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}</div>
-        <div className="clubroom-toolbar">
-          <div><h2>{days[0].getUTCFullYear()}년 {days[0].getUTCMonth() + 1}월</h2><p>{from} — {to}</p></div>
-          <div className="clubroom-controls">
-            <label className="clubroom-date"><span className="clubroom-sr-only">날짜 선택</span><input type="date" value={date} disabled={busy} onChange={e => changeDate(e.target.value)} /></label>
-            <button className="clubroom-today" type="button" disabled={busy} onClick={() => changeDate(today)}>오늘</button>
-            <div className="clubroom-week-nav" role="group" aria-label="주 이동"><button type="button" disabled={busy} aria-label="이전 주" onClick={() => changeDate(addDays(date, -7))}><Icon name="chevron-left" size={16} /></button><button type="button" disabled={busy} aria-label="다음 주" onClick={() => changeDate(addDays(date, 7))}><Icon name="chevron-right" size={16} /></button></div>
-            <button type="button" disabled={busy} aria-label="시간표 새로고침" onClick={refresh}><Icon name="refresh" size={16} /></button>
+        <header className="clubroom-room-info">
+          <div className="clubroom-heading"><span className="clubroom-heading-icon"><Icon name="calendar-color" size={36} /></span><div><h2>{room.name} 예약</h2>{room.location && <p>{room.location}</p>}</div></div>
+          <div className="clubroom-header-actions">{rooms.data!.length > 1 && <label><span className="clubroom-sr-only">동아리실 선택</span><select disabled={busy} value={room.id} onChange={e => { setRoomId(Number(e.target.value)); clearSelection() }}>{rooms.data!.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+            {schedule?.canManage && <ClubroomAdmin key={`${room.id}:${room.version}`} room={room} schedule={schedule} busy={busy} run={run} message={message} />}
           </div>
-          {schedule?.canManage && <ClubroomAdmin key={`${room.id}:${room.version}`} room={room} schedule={schedule} busy={busy} run={run} message={message} />}
+        </header>
+        <div className="clubroom-toolbar">
+          <button className="clubroom-today" type="button" disabled={busy} onClick={() => changeDate(today)}>오늘</button>
+          <div className="clubroom-week-heading" role="group" aria-label="주 이동">
+            <button className="clubroom-icon-button" type="button" disabled={busy} aria-label="이전 주" onClick={() => changeDate(addDays(date, -7))}><Icon name="chevron-left" size={18} /></button>
+            <div><h2>{days[0].getUTCFullYear()}년 {days[0].getUTCMonth() + 1}월</h2><p>{from.slice(5).replace('-', '.')} — {to.slice(5).replace('-', '.')}</p></div>
+            <button className="clubroom-icon-button" type="button" disabled={busy} aria-label="다음 주" onClick={() => changeDate(addDays(date, 7))}><Icon name="chevron-right" size={18} /></button>
+          </div>
+          <label className="clubroom-date"><span className="clubroom-sr-only">날짜 선택</span><input type="date" value={date} disabled={busy} onChange={e => changeDate(e.target.value)} /></label>
         </div>
         <div className="clubroom-legend"><span>{anchor ? '마지막 시간 선택' : '시작 → 마지막 시간 선택'}</span><span><i className="is-reserved" />예약됨</span><span><i className="is-mine" />내 예약</span><span><i className="is-blocked" />이용 제한</span></div>
         {scheduleResource.loading ? <p role="status" className="clubroom-empty">시간표를 불러오는 중입니다.</p> : scheduleResource.error ? <div role="alert"><p>{scheduleResource.error}</p><button type="button" onClick={refresh}>시간표 다시 불러오기</button></div> : schedule && <>
@@ -118,14 +124,22 @@ export function ClubroomPage() {
               const selected = selection?.date === key && start >= selection.start && start < selection.end
               const rangeStart = selected && start === selection.start
               const rangeEnd = selected && start + room.slotMinutes === selection.end
-              const previousState = start > slots[0] ? slotState(room, schedule, key, start - room.slotMinutes, now) : null
-              const statusLabel = state.label === '예약 불가' || state.label === '시간 선택' || previousState?.label === state.label ? null : state.label
-              return <td key={key} data-selected={selected || undefined} data-range-end={rangeEnd || undefined}><button className="clubroom-slot" type="button" disabled={busy || state.unavailable} data-status={state.label} data-range-start={rangeStart || undefined} data-range-end={rangeEnd || undefined} aria-pressed={selected} title={state.detail} aria-label={`${key} ${timeLabel(start)} ${state.label}`} onClick={() => selectTime(key, start)}>{selected ? rangeStart ? <span className="clubroom-range-label">{timeLabel(selection.start)}–{timeLabel(selection.end)}</span> : null : statusLabel}</button></td>
+              if (state.periodStart !== undefined && state.periodEnd !== undefined) {
+                const first = Math.max(state.periodStart, timeMinutes(room.openTime))
+                if (start !== first) return null
+                const rowSpan = Math.max(1, (Math.min(state.periodEnd, timeMinutes(room.closeTime)) - first) / room.slotMinutes)
+                const name = state.reserverName?.trim() || (state.mine ? user?.name?.trim() : '')
+                const label = state.label === '이용 제한' ? state.detail || state.label : name || '예약자 비공개'
+                return <td key={key} rowSpan={rowSpan} className="clubroom-occupied" data-status={state.label}>
+                  <span className="clubroom-booking-label" title={state.detail} aria-label={`${key} ${timeLabel(first)}–${timeLabel(state.periodEnd)} ${label}`}>{label}</span>
+                </td>
+              }
+              return <td key={key} data-selected={selected || undefined} data-range-end={rangeEnd || undefined}><button className="clubroom-slot" type="button" disabled={busy || state.unavailable} data-status={state.label} data-range-start={rangeStart || undefined} data-range-end={rangeEnd || undefined} aria-pressed={selected} title={state.detail} aria-label={`${key} ${timeLabel(start)} ${state.label}`} onClick={() => selectTime(key, start)}>{selected ? rangeStart ? <span className="clubroom-range-label">{timeLabel(selection.start)}–{timeLabel(selection.end)}</span> : null : null}</button></td>
             })}</tr>)}</tbody></table></div>
           {selection ? <form className="clubroom-form" onSubmit={submit} aria-label="예약 정보"><div className="clubroom-form-title"><div><h2>예약하기</h2><p>{selection.date} · {timeLabel(selection.start)}–{timeLabel(selection.end)} · {selection.end - selection.start}분</p></div><button type="button" disabled={busy} onClick={clearSelection}>선택 해제</button></div>
             <fieldset disabled={busy} className="clubroom-fields"><label>이용 인원<input type="number" min={1} max={room.capacity} step={1} value={headcount} onChange={e => setHeadcount(e.target.value)} required /></label><label className="clubroom-purpose">이용 목적<input maxLength={100} value={purpose} onChange={e => setPurpose(e.target.value)} placeholder="예: 알고리즘 스터디" required /></label></fieldset>
             <div className="clubroom-form-footer"><p>{room.cancelDeadlineMinutes === 0 ? '시작 시각까지 취소할 수 있습니다.' : `시작 ${room.cancelDeadlineMinutes}분 전까지 취소할 수 있습니다.`}</p><button className="clubroom-submit primary-button" type="submit" disabled={busy || !!rangeError(room, schedule, selection.date, selection.start, selection.end, now)}>{busy ? '처리 중…' : '예약 확정'}</button></div>
-          </form> : <p className="clubroom-hint">{today} ~ {lastDay} 예약 가능</p>}
+          </form> : null}
 
         </>}
         <ClubroomReservations revision={revision} busy={busy} run={run} />

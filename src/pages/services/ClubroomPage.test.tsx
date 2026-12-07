@@ -6,6 +6,8 @@ import { ClubroomPage } from './ClubroomPage'
 import { clubRoomsApi, type ClubRoom, type RoomSchedule, type Reservation } from '@/api/clubRooms'
 import { addDays, dateKey, rangeError, roomToday, roomSlots, slotState, weekDays } from './clubroomTime'
 
+vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { name: '최홍석' } }) }))
+
 vi.mock('@/auth/tokenStorage', async importOriginal => ({ ...await importOriginal<typeof import('@/auth/tokenStorage')>(), clearAuthSession: vi.fn() }))
 
 vi.mock('@/api/clubRooms', async importOriginal => ({
@@ -76,6 +78,21 @@ describe('clubroom reservation API flow', () => {
     await screen.findByText('예약이 확정되었습니다. 내 예약에서 확인할 수 있습니다.')
     expect(screen.queryByRole('form', { name: '예약 정보' })).toBeNull()
   })
+  it('merges each reservation into a centered cell and uses reserver names', async () => {
+    vi.mocked(clubRoomsApi.schedule).mockResolvedValue({ ...schedule, reservations: [
+      { ...reservation, startTime: '09:00', endTime: '10:00', mine: true },
+      { ...reservation, id: 43, startTime: '10:00', endTime: '11:00', mine: false, reserverName: '김코알라' },
+    ] })
+    renderPage()
+    const mine = await screen.findByText('최홍석')
+    const other = screen.getByText('김코알라')
+    expect(mine.closest('td')?.rowSpan).toBe(2)
+    expect(other.closest('td')?.rowSpan).toBe(2)
+    expect(mine.closest('td')).not.toBe(other.closest('td'))
+    expect(screen.getAllByText('최홍석')).toHaveLength(1)
+    expect(screen.queryByText(/예약 가능$/)).toBeNull()
+    expect(screen.queryByRole('navigation', { name: '목록 페이지' })).toBeNull()
+  })
   it('prevents a range from crossing a reservation and starts a new range on another date', async () => {
     vi.mocked(clubRoomsApi.schedule).mockResolvedValue({ ...schedule, reservations: [{ ...reservation, startTime: '10:30', endTime: '11:00', mine: false }] })
     await renderCalendar()
@@ -83,7 +100,7 @@ describe('clubroom reservation API flow', () => {
     fireEvent.click(button('11:00'))
     expect(screen.getByRole('alert').textContent).toContain('최대 60분')
     expect(button('11:00').getAttribute('aria-pressed')).toBe('false')
-    expect((screen.getByLabelText('2026-12-08 10:30 예약됨') as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText('예약자 비공개').closest('td')?.rowSpan).toBe(1)
     fireEvent.click(button('10:00', '2026-12-09'))
     expect(button('10:00').getAttribute('aria-pressed')).toBe('false')
     expect(button('10:00', '2026-12-09').getAttribute('aria-pressed')).toBe('true')

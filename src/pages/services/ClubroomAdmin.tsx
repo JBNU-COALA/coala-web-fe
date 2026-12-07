@@ -26,9 +26,10 @@ export function ClubroomAdmin({ room, schedule, busy, run, message }: {
   return <div className="clubroom-management">
     <button className="ghost-button" type="button" disabled={busy} onClick={() => setOpen(true)}><Icon name="settings" size={14} />관리</button>
     <ConfirmDialog open={open} title="동아리실 관리" description={`${schedule.from} — ${schedule.to}`} confirmLabel="닫기" cancelLabel="닫기" hideCancel onConfirm={() => { if (!busy) setOpen(false) }} onCancel={() => { if (!busy) setOpen(false) }} className="clubroom-admin-dialog">
-    {open && <div className="clubroom-admin">
+    <div className="clubroom-admin">
       <div className="clubroom-tabs" role="group" aria-label="관리 항목">{([{ value: 'reservations', label: '예약' }, { value: 'blocks', label: '이용 제한' }, { value: 'policy', label: '설정' }] as const).map(item => <button key={item.value} type="button" disabled={busy} aria-pressed={tab === item.value} onClick={() => setTab(item.value)}>{item.label}</button>)}</div>
       {message?.error && <p role="alert" className="clubroom-notice is-error">{message.text}</p>}
+    <div className="clubroom-panel-transition" key={tab}>
     {tab === 'policy' && <>
 
     <form onSubmit={event => { event.preventDefault(); void run(() => clubRoomsApi.update(room.id, { ...policy, name: policy.name.trim(), location: policy.location?.trim() || null }), '운영 정책을 저장했습니다.', true) }}>
@@ -54,9 +55,10 @@ export function ClubroomAdmin({ room, schedule, busy, run, message }: {
     </>}
     {tab === 'reservations' && <>
     {schedule.reservations.length === 0 && <p className="clubroom-empty">이번 주 예약이 없습니다.</p>}<ul className="clubroom-reservations">{schedule.reservations.map((item, index) => <li key={item.id ?? index}><div><strong>{item.date} {item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)} · {item.reserverName ?? '회원'}</strong><p>{item.purpose} · {item.headcount}명</p></div>{item.id !== undefined && <button type="button" disabled={busy} onClick={() => { setCancelId(item.id!); setReason('') }}>관리자 취소</button>}</li>)}</ul>
-    {cancelId !== null && <form onSubmit={async e => { e.preventDefault(); if (await run(() => clubRoomsApi.cancel(cancelId, reason.trim()), '예약을 취소하고 회원에게 알렸습니다.')) setCancelId(null) }}><label>관리자 취소 사유<input value={reason} onChange={e => setReason(e.target.value)} required /></label><button type="submit" disabled={busy}>예약 취소 확정</button><button type="button" onClick={() => setCancelId(null)}>돌아가기</button></form>}
+    {cancelId !== null && <form className="clubroom-panel-transition" onSubmit={async e => { e.preventDefault(); if (await run(() => clubRoomsApi.cancel(cancelId, reason.trim()), '예약을 취소하고 회원에게 알렸습니다.')) setCancelId(null) }}><label>관리자 취소 사유<input value={reason} onChange={e => setReason(e.target.value)} required /></label><button type="submit" disabled={busy}>예약 취소 확정</button><button type="button" onClick={() => setCancelId(null)}>돌아가기</button></form>}
     </>}
-    </div>}
+    </div>
+    </div>
     </ConfirmDialog>
   </div>
 }
