@@ -1,8 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { clearAuthSession } from '@/auth/tokenStorage'
 import { ClubroomPage } from './ClubroomPage'
 import { clubRoomsApi, type ClubRoom, type RoomSchedule, type Reservation } from '@/api/clubRooms'
 import { addDays, dateKey, rangeError, roomToday, roomSlots, slotState, weekDays } from './clubroomTime'
+
+vi.mock('@/auth/tokenStorage', async importOriginal => ({ ...await importOriginal<typeof import('@/auth/tokenStorage')>(), clearAuthSession: vi.fn() }))
 
 vi.mock('@/api/clubRooms', async importOriginal => ({
   ...await importOriginal<typeof import('@/api/clubRooms')>(),
@@ -25,8 +29,15 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.resetAllMocks() })
 
+function LoginDestination() {
+  const location = useLocation()
+  return <div>로그인 화면<output>{location.state?.from?.pathname}{location.state?.from?.search}{location.state?.from?.hash}</output></div>
+}
+function renderPage() {
+  return render(<MemoryRouter initialEntries={['/services/clubroom?week=current#calendar']}><Routes><Route path="/services/clubroom" element={<ClubroomPage />} /><Route path="/login" element={<LoginDestination />} /></Routes></MemoryRouter>)
+}
 async function renderCalendar() {
-  render(<ClubroomPage />)
+  renderPage()
   await screen.findByLabelText('2026-12-08 10:00 시간 선택')
 }
 describe('clubroom time policy', () => {
@@ -53,6 +64,9 @@ describe('clubroom reservation API flow', () => {
     fireEvent.click(button('10:00'))
     expect(button('10:00').getAttribute('aria-pressed')).toBe('true')
     expect(button('10:30').getAttribute('aria-pressed')).toBe('true')
+    expect(button('10:00').textContent).toBe('10:00–11:00')
+    expect(button('10:30').textContent).toBe('')
+    expect(screen.queryByLabelText('종료 시간')).toBeNull()
     expect(button('11:00').getAttribute('aria-pressed')).toBe('false')
     expect((screen.getByLabelText('이용 인원') as HTMLInputElement).max).toBe('3')
     fireEvent.change(screen.getByLabelText('이용 인원'), { target: { value: '2' } })
@@ -69,11 +83,11 @@ describe('clubroom reservation API flow', () => {
     fireEvent.click(button('11:00'))
     expect(screen.getByRole('alert').textContent).toContain('최대 60분')
     expect(button('11:00').getAttribute('aria-pressed')).toBe('false')
-    expect((screen.getByLabelText('종료 시간') as HTMLSelectElement).options).toHaveLength(1)
+    expect((screen.getByLabelText('2026-12-08 10:30 예약됨') as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(button('10:00', '2026-12-09'))
     expect(button('10:00').getAttribute('aria-pressed')).toBe('false')
     expect(button('10:00', '2026-12-09').getAttribute('aria-pressed')).toBe('true')
-    expect(screen.queryByText('동아리실 관리')).toBeNull()
+    expect(screen.queryByRole('button', { name: '관리' })).toBeNull()
   })
   it('rejects an otherwise valid-duration range containing a block', () => {
     const blocked = { ...schedule, blocks: [{ id: 7, date: '2026-12-08', startTime: '10:30', endTime: '11:00', startAt: '', endAt: '', reason: '행사' }] }
@@ -92,7 +106,7 @@ describe('clubroom reservation API flow', () => {
   it('ignores an old schedule response after navigating to another week', async () => {
     let resolve!: (value: RoomSchedule) => void
     vi.mocked(clubRoomsApi.schedule).mockReturnValueOnce(new Promise(done => { resolve = done })).mockResolvedValueOnce({ ...schedule, from: '2026-12-14', to: '2026-12-20' })
-    render(<ClubroomPage />)
+    renderPage()
     await waitFor(() => expect(clubRoomsApi.schedule).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('table')).toBeNull()
     fireEvent.click(screen.getByLabelText('다음 주'))
@@ -118,11 +132,12 @@ describe('clubroom reservation API flow', () => {
     vi.mocked(clubRoomsApi.schedule).mockResolvedValue({ ...schedule, canManage: true })
     vi.mocked(clubRoomsApi.block).mockRejectedValueOnce(conflict('CLUB_ROOM_BLOCK_CONFLICT')).mockResolvedValueOnce({ block: { id: 7, date: '2026-12-08', startTime: '09:00', endTime: '12:00', startAt: '', endAt: '', reason: '행사' }, cancelledReservations: 1 })
     await renderCalendar()
-    fireEvent.click(screen.getByText('동아리실 관리'))
+    fireEvent.click(screen.getByRole('button', { name: '관리' }))
+    fireEvent.click(screen.getByRole('button', { name: '이용 제한' }))
     fireEvent.change(screen.getByLabelText('제한 날짜'), { target: { value: '2026-12-08' } })
     fireEvent.change(screen.getByLabelText('제한 사유'), { target: { value: '행사' } })
     fireEvent.click(screen.getByRole('button', { name: '이용 제한 등록' }))
-    await screen.findByText('확정 예약과 겹칩니다. 함께 취소하려면 해당 옵션을 선택해 주세요.')
+    await screen.findAllByText('확정 예약과 겹칩니다. 함께 취소하려면 해당 옵션을 선택해 주세요.')
     expect(clubRoomsApi.block).toHaveBeenLastCalledWith(1, { date: '2026-12-08', reason: '행사', cancelConflicts: false })
     fireEvent.click(screen.getByLabelText('겹치는 확정 예약도 취소하고 회원에게 알림'))
     fireEvent.click(screen.getByRole('button', { name: '이용 제한 등록' }))
@@ -140,9 +155,26 @@ describe('clubroom reservation API flow', () => {
     await screen.findByText('예약을 취소했습니다.')
     expect(clubRoomsApi.cancel).toHaveBeenCalledWith(42)
   })
+  it.each(['list', 'schedule', 'mine'] as const)('opens login instead of an error when %s returns 401', async method => {
+    vi.mocked(clubRoomsApi[method]).mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
+    renderPage()
+    await screen.findByText('로그인 화면')
+    expect(screen.getByText('/services/clubroom?week=current#calendar')).toBeTruthy()
+    expect(clearAuthSession).toHaveBeenCalled()
+    expect(screen.queryByText('로그인이 필요합니다. 다시 로그인해 주세요.')).toBeNull()
+  })
+  it('opens login when submitting a reservation returns 401', async () => {
+    vi.mocked(clubRoomsApi.reserve).mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
+    await renderCalendar()
+    fireEvent.click(button('10:00'))
+    fireEvent.change(screen.getByLabelText('이용 목적'), { target: { value: '스터디' } })
+    fireEvent.submit(screen.getByRole('form', { name: '예약 정보' }))
+    await screen.findByText('로그인 화면')
+    expect(clearAuthSession).toHaveBeenCalled()
+  })
   it('renders a permission error instead of an empty available calendar', async () => {
     vi.mocked(clubRoomsApi.schedule).mockRejectedValue({ isAxiosError: true, response: { status: 403, data: { errorCode: 'EMAIL_NOT_VERIFIED' } } })
-    render(<ClubroomPage />)
+    renderPage()
     await screen.findByText('이메일 인증을 완료한 뒤 이용해 주세요.')
     expect(screen.queryByRole('table')).toBeNull()
   })
@@ -150,7 +182,9 @@ describe('clubroom reservation API flow', () => {
     vi.mocked(clubRoomsApi.schedule).mockResolvedValue({ ...schedule, canManage: true })
     vi.mocked(clubRoomsApi.update).mockResolvedValue({ ...room, capacity: 5, version: 5 })
     await renderCalendar()
-    fireEvent.click(screen.getByText('동아리실 관리'))
+    fireEvent.click(screen.getByRole('button', { name: '관리' }))
+    expect(screen.queryByLabelText('정원')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '설정' }))
     fireEvent.change(screen.getByLabelText('정원'), { target: { value: '5' } })
     fireEvent.click(screen.getByRole('button', { name: '정책 저장' }))
     await screen.findByText('운영 정책을 저장했습니다.')
