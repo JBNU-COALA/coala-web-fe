@@ -9,7 +9,6 @@ export function PrivateChatImage({ file, avatar = false, onLoad }: { file: ChatI
   const [state, setState] = useState<{ id: number; userId: number | undefined; url?: string; error?: boolean } | null>(null)
   useEffect(() => {
     const controller = new AbortController(); let url = ''
-    setState(null)
     chatApi.imageBlob(file.attachmentId, controller.signal).then(blob => {
       if (controller.signal.aborted) return
       url = URL.createObjectURL(blob); setState({ id: file.attachmentId, userId: user?.id, url })

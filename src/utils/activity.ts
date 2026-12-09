@@ -51,6 +51,15 @@ export function parseDate(value: string): Date | null {
   return !Number.isNaN(date.getTime()) && dateKey(date) === value ? date : null
 }
 
+/** 3. 9. (월) 형태의 짧은 활동 날짜. 날짜 형식이 아니면 원문을 그대로 보여 준다. */
+export function formatActivityDate(value: string) {
+  return parseDate(value)?.toLocaleDateString('ko-KR', {
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+  }) ?? value
+}
+
 export function mondayOf(value: string) {
   const date = parseDate(value) ?? new Date()
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7))

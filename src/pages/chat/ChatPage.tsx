@@ -3,7 +3,7 @@ import axios from 'axios'
 import { ChatListSkeleton, ChatMessagesSkeleton } from './ChatSkeleton'
 import { ChatOnboarding } from './ChatOnboarding'
 import { useChatOnboarding } from './useChatOnboarding'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { chatApi, roomTitle, type ChatRoom, type ChatImage } from '@/api/chat'
 import { usersApi, type ActivityMember } from '@/api/users'
 import { useAuth } from '@/auth/AuthContext'
@@ -88,7 +88,9 @@ function MemberPicker({ room, onClose, onDone }: { room?: ChatRoom; onClose: () 
 function Conversation({ room }: { room: ChatRoom }) {
   const { user } = useAuth()
   const { store, messages, older, presence, typing } = useChat()
-  const items = messages[room.id] || []
+  const roomMessages = messages[room.id]
+  // A stable empty list keeps the effects below from re-running on every render of an empty room.
+  const items = useMemo(() => roomMessages ?? [], [roomMessages])
   const typists = room.members.filter(member => member.userId !== user!.id && (typing[room.id] || []).includes(member.userId))
   const typingLabel = typists.length > 2 ? `${typists.slice(0, 2).map(member => member.nickname || member.name).join(', ')} 외 ${typists.length - 2}명이 입력 중`
     : `${typists.map(member => member.nickname || member.name).join(', ')} 입력 중`
