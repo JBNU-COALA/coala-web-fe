@@ -10,7 +10,6 @@ export function useAdminResource<T>(loader: () => Promise<T>, refreshKey = 0) {
   useEffect(() => {
     let current = true
     // A refresh invalidates the editor until the requested server state arrives.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError('')
     loader().then((result) => { if (current) setData(result) })

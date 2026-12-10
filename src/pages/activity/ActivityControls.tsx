@@ -1,7 +1,7 @@
 import { ListingControls } from '@/components/ui/ListingControls'
 import { Icon } from '@/components/ui/Icon'
 import { SelectControl } from '@/components/ui/SelectControl'
-import { parseDate, shiftDate, type StudyGroup } from '@/utils/activity'
+import { formatActivityDate, parseDate, shiftDate, type StudyGroup } from '@/utils/activity'
 
 type ActivityControlsProps = {
   groups: StudyGroup[]
@@ -11,13 +11,6 @@ type ActivityControlsProps = {
   layout: 'card' | 'calendar'
   onFilter: (name: string, value: string) => void
 }
-
-const formattedDate = (value: string) =>
-  parseDate(value)?.toLocaleDateString('ko-KR', {
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short',
-  }) ?? value
 
 export function ActivityControls({
   groups,
@@ -69,7 +62,7 @@ export function ActivityControls({
                 {parseDate(start)!.getDate()}일 주간
               </strong>
               <span>
-                {formattedDate(start)} ~ {formattedDate(end)}
+                {formatActivityDate(start)} ~ {formatActivityDate(end)}
               </span>
             </div>
             <button

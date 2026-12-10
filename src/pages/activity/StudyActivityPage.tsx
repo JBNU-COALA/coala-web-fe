@@ -13,6 +13,7 @@ import {
   mondayOf,
   shiftDate,
   parseDate,
+  formatActivityDate,
   type ActivityData,
   type StudyRecord
 } from '@/utils/activity'
@@ -35,12 +36,6 @@ import { ActivityRecordActions } from './ActivityRecordActions'
 import { useAuth } from '@/auth/AuthContext'
 
 const root = routes.community.activity
-const formattedDate = (value: string) =>
-  parseDate(value)?.toLocaleDateString('ko-KR', {
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short'
-  }) ?? value
 
 export function StudyActivityPage({
   mode = 'list'
@@ -223,7 +218,7 @@ function ActivityContent({
               </div>
               <h1>{record.title}</h1>
               <div className="study-detail-meta">
-                <time dateTime={record.date}>{formattedDate(record.date)}</time>
+                <time dateTime={record.date}>{formatActivityDate(record.date)}</time>
               </div>
             </header>
             <div className={`study-detail-layout${record.attendance.length ? '' : ' study-detail-layout--standalone'}`}>
@@ -299,7 +294,7 @@ function ActivityContent({
                 }}
               />
               <h2 className="study-day-heading">
-                {formattedDate(selectedDate)}
+                {formatActivityDate(selectedDate)}
               </h2>
             </>
           )}
