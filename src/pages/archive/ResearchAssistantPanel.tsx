@@ -10,10 +10,10 @@ import './researchAssistant.css'
 import './research-progress.css'
 
 function runFailure(code: string | null) {
-  if (code === 'queue_timeout') return '대기 시간이 길어 연구를 시작하지 못했습니다. 다시 요청해 주세요.'
-  if (code === 'interrupted') return '연구가 중단되었습니다. 질문을 확인하고 다시 요청해 주세요.'
+  if (code === 'queue_timeout') return '대기 시간이 길어 답변 작성을 시작하지 못했습니다. 다시 요청해 주세요.'
+  if (code === 'interrupted') return '답변 작성이 중단되었습니다. 질문을 확인하고 다시 요청해 주세요.'
   if (code && ['token_budget_exhausted', 'step_limit_exhausted', 'run_timeout', 'tool_loop_detected'].includes(code)) {
-    return '질문을 끝까지 조사하지 못했습니다. 범위를 좁혀 다시 요청해 주세요.'
+    return '자료를 끝까지 찾지 못했습니다. 범위를 좁혀 다시 요청해 주세요.'
   }
   return '답변을 완성하지 못했습니다. 질문을 수정하거나 잠시 후 다시 요청해 주세요.'
 }
@@ -26,10 +26,10 @@ function ResearchSession({ userId }: { userId: number }) {
   const phase = run?.status === 'succeeded' ? 3 : progress.stage === 'verifying' ? 2 : run?.status === 'running' ? 1 : 0
   const status = submitting ? '질문을 접수하고 있습니다.'
     : active && !run ? '진행 상태를 불러오고 있습니다.'
-      : run?.status === 'queued' ? '연구 시작을 기다리고 있습니다.'
+      : run?.status === 'queued' ? '순서를 기다리고 있습니다.'
         : run?.status === 'running' ? progress.stage === 'verifying' ? '답변의 출처 목록을 확인하고 있습니다.' : '관련 연구 자료를 찾고 있습니다.'
-          : run?.status === 'succeeded' ? '연구 결과가 준비되었습니다.'
-            : run?.status === 'cancelled' ? '연구 요청을 취소했습니다.'
+          : run?.status === 'succeeded' ? '답변이 준비되었습니다.'
+            : run?.status === 'cancelled' ? '요청을 취소했습니다.'
               : run?.status === 'failed' ? runFailure(run.error) : ''
   const locked = submitting || active || uncertain
 
@@ -48,17 +48,17 @@ function ResearchSession({ userId }: { userId: number }) {
         aria-describedby="research-question-help" />
       <div className="research-form-footer">
         <div className="research-actions">
-          {active && <button type="button" onClick={() => void research.cancel()} disabled={cancelling}>{cancelling ? '취소 중' : '연구 취소'}</button>}
+          {active && <button type="button" onClick={() => void research.cancel()} disabled={cancelling}>{cancelling ? '취소 중' : '요청 취소'}</button>}
           <button className="research-submit" type="submit" disabled={submitting || active || !research.prompt.trim()}>
-            {submitting ? '접수 중' : uncertain ? '접수 다시 확인' : run ? '다시 연구하기' : '연구 시작'}
+            {submitting ? '접수 중' : uncertain ? '접수 다시 확인' : run ? '다시 질문하기' : '질문하기'}
           </button>
         </div>
       </div>
     </form>}
     {(run || active || submitting) && <div className={`research-progress${active || submitting ? ' is-working' : ''}`}>
-      {(active || submitting) && <div className="research-working-heading"><div><span className="research-live-dot" />연구 진행 중</div><p>{research.submittedPrompt || research.prompt}</p></div>}
+      {(active || submitting) && <div className="research-working-heading"><div><span className="research-live-dot" />답변 작성 중</div><p>{research.submittedPrompt || research.prompt}</p></div>}
       {(active || submitting) && <div className="research-search-motion" aria-hidden="true"><Icon name="search" size={18} /><span /><span /><span /></div>}
-      <ol aria-label="연구 진행 단계">{['대기', '자료 검색', '출처 확인', '완료'].map((label, index) =>
+      <ol aria-label="답변 작성 단계">{['대기', '자료 검색', '출처 확인', '완료'].map((label, index) =>
         <li key={label} className={index === phase && (active || run?.status === 'succeeded') ? 'is-current' : index < phase ? 'is-done' : ''}
           aria-current={index === phase && (active || run?.status === 'succeeded') ? 'step' : undefined}>
           <span aria-hidden="true">{index < phase ? '✓' : index + 1}</span>{label}
@@ -68,16 +68,16 @@ function ResearchSession({ userId }: { userId: number }) {
       {active && (progress.searches > 0 || progress.details > 0) && <div className="research-counts">
         <span><Icon name="search" size={15} />자료 검색 <strong key={progress.searches}>{progress.searches}회</strong></span><span>상세 확인 <strong key={progress.details}>{progress.details}회</strong></span>
       </div>}
-      {active && <div className="research-actions research-working-actions"><button type="button" onClick={() => void research.cancel()} disabled={cancelling}>{cancelling ? '취소 중' : '연구 취소'}</button></div>}
+      {active && <div className="research-actions research-working-actions"><button type="button" onClick={() => void research.cancel()} disabled={cancelling}>{cancelling ? '취소 중' : '요청 취소'}</button></div>}
     </div>}
     {research.connection !== 'connected' && active && <p className="research-connection" role="status">
-      {research.connection === 'retrying' ? '연결을 다시 확인하고 있습니다. 연구 요청은 유지됩니다.' : '진행 상태 확인이 멈췄습니다.'}
+      {research.connection === 'retrying' ? '연결을 다시 확인하고 있습니다. 요청은 유지됩니다.' : '진행 상태 확인이 멈췄습니다.'}
       <button type="button" onClick={research.reconnect}>다시 연결</button>
     </p>}
     {research.error && <p className="research-error" role="alert">{research.error}</p>}
     {uncertain && !submitting && !research.error && <p className="research-connection" role="status">이전 질문의 접수 여부를 다시 확인해 주세요.</p>}
-    {run?.status === 'succeeded' && run.result && <article className="research-result" aria-label="연구 답변">
-      <div className="research-result-heading"><h3>연구 답변</h3>{run.result.evidenceChecked && <span>출처 목록 확인</span>}</div>
+    {run?.status === 'succeeded' && run.result && <article className="research-result" aria-label="답변">
+      <div className="research-result-heading"><h3>답변</h3>{run.result.evidenceChecked && <span>출처 목록 확인</span>}</div>
       <p className="research-answered-question">{research.submittedPrompt}</p>
       <div data-color-mode="light"><MDEditor.Markdown source={run.result.answer} skipHtml components={{
         a: ({ href, children }) => {
@@ -127,7 +127,7 @@ export function ResearchAssistantPanel() {
       <button type="button" className="research-dialog-close" aria-label="코알라 에이전트 닫기" onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
     </header>
     {started && (isLoggedIn && user ? <ResearchSession key={user.id} userId={user.id} />
-      : <p className="research-login"><Link to="/login" state={{ from: location }}>로그인</Link>하면 연구 도우미를 이용할 수 있습니다.</p>
+      : <p className="research-login"><Link to="/login" state={{ from: location }}>로그인</Link>하면 코알라 에이전트를 이용할 수 있습니다.</p>
     )}
     </section></dialog>
   </>
