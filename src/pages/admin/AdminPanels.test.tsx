@@ -149,6 +149,22 @@ describe('admin management panels', () => {
     expect(create).toHaveBeenCalledWith({ boardName: '익명', boardType: 'ANONYMOUS', description: '' })
   })
 
+  it('deletes a service after confirmation and removes it from the list', async () => {
+    const service: MemberService = { id: 'svc-1', title: '서비스', category: 'learning', owner: '운영자', summary: '요약', url: 'https://example.com', githubUrl: '', imageUrl: '', additionalImageUrls: [], tags: ['학습'], status: '운영중', audience: '', visibility: '', period: '', description: '', features: [], stack: [] }
+    const remove = vi.spyOn(adminApi, 'deleteMemberService').mockResolvedValue(undefined)
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    const onChange = vi.fn()
+    render(<AdminServicesPanel services={[service]} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /서비스.*운영자/ }))
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }))
+    expect(remove).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }))
+    await screen.findByText('서비스를 삭제했습니다.')
+    expect(remove).toHaveBeenCalledWith('svc-1')
+    expect(onChange).toHaveBeenCalledWith([])
+    confirm.mockRestore()
+  })
+
   it('retains service media, owner and completed status when saving', async () => {
     const service: MemberService = { id: 'svc-1', title: '서비스', category: 'learning', owner: '운영자', summary: '요약', url: 'https://example.com', githubUrl: 'https://github.com/example/service', imageUrl: '/service.png', additionalImageUrls: ['/second.png'], tags: ['학습'], status: '운영완료', audience: '', visibility: '', period: '', description: '', features: [], stack: [] }
     const update = vi.spyOn(adminApi, 'updateMemberService').mockResolvedValue(service)

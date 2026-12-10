@@ -123,7 +123,7 @@ export const servicesApi = {
   updateMemberService: (serviceId: string, data: MemberServicePayload) =>
     client.patch<MemberService>(`/api/services/${serviceId}`, data).then((response) => response.data),
 
-  retireMemberService: (serviceId: string) =>
+  deleteMemberService: (serviceId: string) =>
     client.delete<void>(`/api/services/${serviceId}`).then((response) => response.data),
 
   getInstanceApplications: () =>

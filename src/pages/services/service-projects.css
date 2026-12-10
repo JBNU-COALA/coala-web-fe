@@ -24,9 +24,10 @@
 .coala-app .service-project-prose p, .coala-app .service-project-prose li { font-size: 12px; line-height: 1.9; color: #444; white-space: pre-wrap; overflow-wrap: anywhere; }
 .coala-app .service-project-prose ul { padding-left: 18px; }
 .coala-app .service-project-prose p { tab-size: 4; }
-.service-project-edit-footer { display: flex; justify-content: flex-end; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
+.service-project-edit-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
 .coala-app .service-project-edit-footer button { min-height: 34px; padding: 6px 14px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; color: #262626; font: inherit; font-size: 12px; cursor: pointer; }
-.service-project-edit-footer button:hover { background: #f5f5f5; }
+.service-project-edit-footer button:hover:not(:disabled) { background: #f5f5f5; }
+.coala-app .service-project-edit-footer button:disabled { opacity: .45; cursor: not-allowed; }
 .coala-app .service-project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .coala-app .service-project-tags > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; font-size: 11px; border-radius: 3px; background: #f5f5f5; color: #555; }
 .coala-app .service-project-tags img { width: 14px; height: 14px; object-fit: contain; }

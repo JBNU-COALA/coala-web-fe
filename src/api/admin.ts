@@ -172,7 +172,7 @@ export const adminApi = {
   updateMemberService: (serviceId: string, data: AdminServicePayload) =>
     client.patch<MemberService>(`/api/services/${serviceId}`, data).then((r) => r.data),
 
-  retireMemberService: servicesApi.retireMemberService,
+  deleteMemberService: servicesApi.deleteMemberService,
   getInstanceApplications: servicesApi.getInstanceApplications,
   updateInstanceApplication: servicesApi.updateInstanceApplication,
 

@@ -16,7 +16,7 @@ test('shared management methods reuse the existing public API functions', () => 
     [adminApi.getBoards, boardsApi.getBoards], [adminApi.createBoard, boardsApi.createBoard], [adminApi.updateBoard, boardsApi.updateBoard],
     [adminApi.getInfoArticle, infoApi.getArticle], [adminApi.updateInfoArticle, infoApi.updateArticle],
     [adminApi.getRecruit, recruitsApi.getRecruit], [adminApi.updateRecruit, recruitsApi.updateRecruit], [adminApi.deleteRecruit, recruitsApi.deleteRecruit],
-    [adminApi.getMemberServices, servicesApi.getMemberServices], [adminApi.retireMemberService, servicesApi.retireMemberService],
+    [adminApi.getMemberServices, servicesApi.getMemberServices], [adminApi.deleteMemberService, servicesApi.deleteMemberService],
     [adminApi.getInstanceApplications, servicesApi.getInstanceApplications], [adminApi.updateInstanceApplication, servicesApi.updateInstanceApplication],
     [adminApi.getDomainApplications, servicesApi.getDomainApplications], [adminApi.updateDomainApplication, servicesApi.updateDomainApplication],
   ]
