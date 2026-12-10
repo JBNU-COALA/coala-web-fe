@@ -34,11 +34,11 @@ export function AdminServicesPanel({ services, onChange }: { services: MemberSer
       <select className="admin-inline-select" aria-label="서비스 상태" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">전체 상태</option>{['운영중', '운영중지', '운영완료'].map((value) => <option key={value}>{value}</option>)}</select>
       <div className="admin-list">{filtered.map((service) => <button type="button" key={service.id} className={`admin-list-row${selectedId === service.id ? ' is-active' : ''}`} disabled={busy} aria-pressed={selectedId === service.id} onClick={() => { setSelectedId(service.id); setEditorOpen(true) }}><span>{service.title}</span><small>{service.category} · {service.owner}</small><b>{service.status}</b></button>)}{!filtered.length && <p className="admin-empty">조건에 맞는 서비스가 없습니다.</p>}</div>
     </section>
-    {editorOpen && <AdminDetail key={`${selectedId ?? 'new'}-${generation}`} busy={busy} onClose={() => { setEditorOpen(false); setSelectedId(null) }}><ServiceEditor key={selected?.id ?? 'new'} service={selected} onBusy={setBusy} onSave={(saved) => { onChange(services.some((item) => item.id === saved.id) ? services.map((item) => item.id === saved.id ? saved : item) : [...services, saved]); setSelectedId(saved.id); setFeedback('서비스를 저장했습니다.') }} /></AdminDetail>}
+    {editorOpen && <AdminDetail key={`${selectedId ?? 'new'}-${generation}`} busy={busy} onClose={() => { setEditorOpen(false); setSelectedId(null) }}><ServiceEditor key={selected?.id ?? 'new'} service={selected} onBusy={setBusy} onDelete={(id) => { onChange(services.filter((item) => item.id !== id)); setSelectedId(null); setEditorOpen(false); setFeedback('서비스를 삭제했습니다.') }} onSave={(saved) => { onChange(services.some((item) => item.id === saved.id) ? services.map((item) => item.id === saved.id ? saved : item) : [...services, saved]); setSelectedId(saved.id); setFeedback('서비스를 저장했습니다.') }} /></AdminDetail>}
   </div>
 }
 
-function ServiceEditor({ service, onSave, onBusy }: { service?: MemberService; onSave: (saved: MemberService) => void; onBusy: (value: boolean) => void }) {
+function ServiceEditor({ service, onSave, onDelete, onBusy }: { service?: MemberService; onSave: (saved: MemberService) => void; onDelete: (id: string) => void; onBusy: (value: boolean) => void }) {
   const [draft, setDraft] = useState(() => serviceDraft(service))
   const [tags, setTags] = useState(service?.tags.join(', ') ?? '')
   const [images, setImages] = useState(service?.additionalImageUrls?.join('\n') ?? '')
@@ -63,6 +63,12 @@ function ServiceEditor({ service, onSave, onBusy }: { service?: MemberService; o
     } catch { setMessage('서비스 저장에 실패했습니다. 입력 내용은 유지됩니다.') }
     finally { setSaving(false); onBusy(false) }
   }
+  async function remove() {
+    if (!service || saving || !window.confirm(`"${service.title}" 서비스를 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return
+    setSaving(true); onBusy(true); setMessage('')
+    try { await adminApi.deleteMemberService(service.id); onBusy(false); onDelete(service.id) }
+    catch { setMessage('서비스를 삭제하지 못했습니다.'); setSaving(false); onBusy(false) }
+  }
   async function upload(files: File[], additional: boolean) {
     if (saving || files.length === 0) return
     if (files.some((file) => !/^image\/(png|jpeg|webp|gif)$/.test(file.type))) { setMessage('PNG, JPG, WebP, GIF 이미지를 선택하세요.'); return }
@@ -80,7 +86,7 @@ function ServiceEditor({ service, onSave, onBusy }: { service?: MemberService; o
     finally { setSaving(false); onBusy(false) }
   }
   return <form className="admin-panel admin-form" onSubmit={(event) => void save(event)}>
-    <div className="admin-panel-header"><h3>{service ? '서비스 수정' : '서비스 추가'}</h3></div>
+    <div className="admin-panel-header"><h3>{service ? '서비스 수정' : '서비스 추가'}</h3>{service && <button type="button" className="admin-danger-button" disabled={saving} onClick={() => void remove()} aria-label="삭제" title="삭제"><Icon name="trash-color" size={18} /></button>}</div>
     <fieldset className="admin-fieldset" disabled={saving}>
       <Field label="서비스 이름"><input required maxLength={100} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
       <div className="admin-field-row"><Field label="카테고리"><input required maxLength={50} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} /></Field>

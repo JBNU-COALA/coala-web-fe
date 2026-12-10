@@ -7,9 +7,11 @@ import type { MemberService } from './ServicesPage'
 const categoryNames: Record<string, string> = { productivity: '생산성', ai: 'AI', community: '커뮤니티', learning: '교육' }
 const externalUrl = (url: string) => /^https?:\/\//i.test(url) ? url : `https://${url}`
 
-export function ServiceProjectDetail({ service, error, onEdit }: {
+export function ServiceProjectDetail({ service, error, deleting, onEdit, onDelete }: {
   service: MemberService; error: string | null;
+  deleting: boolean;
   onEdit: () => void;
+  onDelete: () => void;
 }) {
   const technologies = service.stack ?? []
   const makers = [...new Set(service.owner.split(/[,，\n]/).map((name) => name.trim()).filter(Boolean))]
@@ -35,7 +37,8 @@ export function ServiceProjectDetail({ service, error, onEdit }: {
         {technologies.length ? <div className="service-project-tags">{technologies.map((name) => <span key={name}><TechLogo name={name} />{name}</span>)}</div> : <p className="service-project-muted">등록된 기술 스택이 없습니다.</p>}
       </section>
       {service.canEdit && <footer className="service-project-edit-footer">
-        <button type="button" onClick={onEdit}>편집하기</button>
+        <button type="button" disabled={deleting} onClick={onDelete}>{deleting ? '삭제 중' : '삭제하기'}</button>
+        <button type="button" disabled={deleting} onClick={onEdit}>편집하기</button>
       </footer>}
     </main>
     <aside className="service-project-sidebar" aria-label="프로젝트 정보">

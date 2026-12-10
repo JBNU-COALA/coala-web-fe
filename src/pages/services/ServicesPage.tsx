@@ -128,6 +128,7 @@ export function ServicesPage() {
   const [viewMode, setViewMode] = useState<UserServiceViewMode>('card')
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingServiceId, setEditingServiceId] = useState<string | null>(null)
+  const [deletingServiceId, setDeletingServiceId] = useState<string | null>(null)
   const [memberServices, setMemberServices] = useState<MemberService[]>([])
   const [serviceError, setServiceError] = useState<string | null>(null)
   const [listError, setListError] = useState<string | null>(null)
@@ -206,6 +207,21 @@ export function ServicesPage() {
     setServiceError(null)
     setShowAddForm(true)
     navigate(routes.services.user)
+  }
+
+  const handleDeleteService = async (service: MemberService) => {
+    if (deletingServiceId || !window.confirm(`"${service.title}" 서비스를 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return
+    setDeletingServiceId(service.id)
+    setServiceError(null)
+    try {
+      await servicesApi.deleteMemberService(service.id)
+      setMemberServices((current) => current.filter((item) => item.id !== service.id))
+      navigate(routes.services.user)
+    } catch {
+      setServiceError('삭제 권한이 없거나 서비스를 삭제하지 못했습니다.')
+    } finally {
+      setDeletingServiceId(null)
+    }
   }
 
   const closeServiceForm = () => {
@@ -418,7 +434,9 @@ export function ServicesPage() {
                       목록으로 돌아가기
                     </button>
               <ServiceProjectDetail service={selectedService} error={serviceError}
-                onEdit={() => startEditService(selectedService)} />
+                deleting={deletingServiceId === selectedService.id}
+                onEdit={() => startEditService(selectedService)}
+                onDelete={() => void handleDeleteService(selectedService)} />
           </>
         ) : serviceId ? (
               <section className="surface-card member-service-detail-empty">
