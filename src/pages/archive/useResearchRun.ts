@@ -99,7 +99,7 @@ export function useResearchRun(userId: number) {
           setRequest(null)
           setRun(null)
           remember(storageKey, null)
-          setError('이전 연구 요청을 찾을 수 없습니다. 질문을 확인하고 다시 요청해 주세요.')
+          setError('이전 요청을 찾을 수 없습니다. 질문을 확인하고 다시 요청해 주세요.')
         } else if (stop) setError('로그인 상태와 이용 권한을 확인해 주세요.')
         failures++
       }
@@ -135,7 +135,7 @@ export function useResearchRun(userId: number) {
       if (status && [400, 401, 403, 404, 409, 422, 429].includes(status)) {
         setRequest(null)
         remember(storageKey, null)
-        setError(status === 429 ? '연구 요청이 많습니다. 잠시 후 다시 시도해 주세요.'
+        setError(status === 429 ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.'
             : [401, 403].includes(status) ? '로그인 상태와 이용 권한을 확인해 주세요.'
               : '요청을 접수하지 못했습니다. 질문을 확인하고 다시 시도해 주세요.')
       } else setError('접수 여부를 확인하지 못했습니다. 같은 요청으로 다시 확인해 주세요.')
