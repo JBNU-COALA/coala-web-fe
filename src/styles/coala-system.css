@@ -3033,8 +3033,7 @@ textarea {
   font-size: 30px;
 }
 
-.recruit-detail-page .recruit-progress-fill,
-.recruit-detail-page .recruit-trust-fill {
+.recruit-detail-page .recruit-progress-fill {
   background: var(--coala-green-700);
 }
 
@@ -3077,11 +3076,6 @@ textarea {
 
 .recruit-detail-page .recruit-host-name {
   font-size: 15px;
-}
-
-.recruit-detail-page .recruit-trust-desc {
-  color: #818181;
-  line-height: 1.6;
 }
 
 @media (max-width: 1120px) {

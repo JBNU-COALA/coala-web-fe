@@ -345,19 +345,6 @@ export function RecruitDetailPage({ recruitId, onBack, onApply }: RecruitDetailP
                 <p className="recruit-host-role">{item.hostRole}</p>
               </div>
             </div>
-
-            <div className="recruit-trust-section">
-              <div className="recruit-trust-header">
-                <span className="recruit-trust-label">신뢰도</span>
-                <span className="recruit-trust-value">{item.trustScore.toFixed(1)}%</span>
-              </div>
-              <div className="recruit-trust-track">
-                <div className="recruit-trust-fill" style={{ width: `${item.trustScore}%` }} />
-              </div>
-              <p className="recruit-trust-desc">
-                최근 6개월 내 프로젝트 운영/리뷰 이력과 피드백 응답 속도를 기준으로 산정한 지표입니다.
-              </p>
-            </div>
           </section>
         </aside>
         </>}
